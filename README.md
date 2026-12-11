@@ -1,6 +1,6 @@
 # Figure Check
 
-A business user's workbook says Canadian retail sales were $81.0 billion in September 2026. Statistics Canada says $75.3 billion. This repo finds out why, for one real table: Claude profiles the sheet and proposes a mapping, plain code decides what matches, and every number traces back to the CSV line and the sentence in The Daily it came from. The gap is $5.7 billion, exactly September's e-commerce sales, added on top of a total that already contains them.
+A business user's workbook says Canadian retail sales were $81.0 billion in September 2026. Statistics Canada says $75.3 billion. This repo finds out why, for one real table: Claude profiles the sheet and proposes a mapping, plain code decides what matches, and every number traces back to the CSV line it came from, plus the sentence in The Daily where a release prints it. The gap is $5.7 billion, exactly September's e-commerce sales, added on top of a total that already contains them.
 
 Built by Abdallah Safi for an application to Nexaminds (AI-Native Data Engineer). Nexaminds did not ask for it and is not involved.
 

@@ -45,7 +45,7 @@ function Gap({ onStart }: { onStart: () => void }) {
           <p>
             Your posting asks for data that "reconciles with trusted figures" with differences in definitions or timing found early, so I built the
             check for one real table: Claude profiles the sheet and proposes the mapping, plain code decides what matches, and every number traces back
-            to the row and the release it came from. Click the red row first.
+            to the table row it came from, plus the release sentence where a release prints it. Click the red row first.
           </p>
           <p>
             The workbook is a mock with errors I planted; the Statistics Canada data and releases are real. Claude ran beforehand and the page shows
