@@ -32,7 +32,7 @@ units:
 
 time:
   ref_date: Reference month (YYYY-MM), the month the sales happened. Not the release date.
-  release: The Daily publishes a month about seven weeks after it ends. In each release the latest month is preliminary and the month before it is revised.
+  release: The Daily publishes a month about seven weeks after it ends. Each release flags its latest month p (preliminary) and the month before it r (revised). No month is marked final; The Daily says seasonally adjusted data remain subject to revision.
   latest_month_status: provisional
 
 columns:
@@ -93,9 +93,9 @@ columns:
     allowed: [A, B, C, D, E]
   - name: release_status
     type: string
-    description: provisional for the latest month (marked p in The Daily's Table 1), revised for the month before it (marked r), final for older months in this release (still open to StatCan's annual revision).
+    description: "From the flags the release prints on its Table 1 columns: provisional for the latest month (p, preliminary), revised for the month before it (r). Earlier months carry no flag: subject to revision, never final, because The Daily says seasonally adjusted data remain subject to revision."
     required: true
-    allowed: [provisional, revised, final]
+    allowed: [provisional, revised, subject to revision]
   - name: csv_line
     type: integer
     description: 1-based line number of this row in the original 20100056.csv (line 1 is the header).

@@ -5,17 +5,18 @@
   "row_count": 990,
   "commit": {
     "version": 0,
-    "timestamp_utc": "2026-12-11T12:20:09Z",
+    "timestamp_utc": "2026-12-11T13:22:26Z",
     "operation": "WRITE",
     "operationParameters": {
       "mode": "Overwrite"
     },
     "clientVersion": "delta-rs.py-1.7.0",
     "source_sha256": "86f2fe8316bfa9cd2e4853db32b48d38f3acf09a9d79bd8bda5ca63aa8657591",
+    "rows_sha256": "4f7ad11dd6c9c83cbd07c02f6ff7d16be8718b297b840cbca789f9825a498e0e",
     "source_url": "https://www150.statcan.gc.ca/n1/tbl/csv/20100056-eng.zip",
     "retrieved_utc": "2026-12-11T12:18:32Z",
     "operationMetrics": {
-      "execution_time_ms": 7,
+      "execution_time_ms": 3,
       "num_added_files": 1,
       "num_added_rows": 990,
       "num_partitions": 0,
@@ -26,13 +27,13 @@
   "history": [
     {
       "version": 0,
-      "timestamp_utc": "2026-12-11T12:20:09Z",
+      "timestamp_utc": "2026-12-11T13:22:26Z",
       "operation": "WRITE",
       "source_sha256": "86f2fe8316bfa9cd2e4853db32b48d38f3acf09a9d79bd8bda5ca63aa8657591",
       "retrieved_utc": "2026-12-11T12:18:32Z"
     }
   ],
   "files": [
-    "part-00000-b9986f8c-fa92-4a4a-8447-677bc69d986b-c000.snappy.parquet"
+    "part-00000-a11e626b-f130-476c-a426-3a31a6f2b11a-c000.snappy.parquet"
   ]
 }

@@ -88,13 +88,19 @@ def revision_check(t: pd.DataFrame, releases: dict, delta_version: int) -> dict:
     oct_, nov = releases["2026-10-23"], releases["2026-11-20"]
     rows = []
     t1 = oct_["table1"]
-    aug_col = next(j for j, c in enumerate(t1["columns"]) if c.startswith("August 2026"))
-    jul_col = next(j for j, c in enumerate(t1["columns"]) if c.startswith("July 2026"))
+    cols = daily_refs.level_columns(t1)
+    # First published = the month the release flags p (its new month). A column
+    # flagged r (July 2026 in October) was already revised: not a first value.
+    first_cols = [(j, m) for j, m, flag in cols if flag == "p"]
+    not_first = [{"release": "2026-10-23", "column": t1["columns"][j], "ref_date": m,
+                  "reason": "flagged r (revised) in this release, so it is not the first-published value; "
+                            "the release that first published it is not on file"}
+                 for j, m, flag in cols if flag == "r"]
     for geo_row in t1["rows"]:
         geo = geo_row[0]
         if geo not in daily_refs.ABBREV:
             continue   # census metropolitan areas are outside the subset
-        for col, month in ((aug_col, "2026-08"), (jul_col, "2026-07")):
+        for col, month in first_cols:
             first = int(geo_row[col].replace(",", ""))
             now = _row(t, geo, TOTAL, SA, month)
             rows.append({
@@ -109,15 +115,16 @@ def revision_check(t: pd.DataFrame, releases: dict, delta_version: int) -> dict:
     head_oct = oct_["sentences"][0]
     ecom_oct = _sentence(oct_, "e-commerce sales", "billion")
     nov_t1_can = next(r for r in nov["table1"]["rows"] if r[0] == "Canada")
-    nov_aug_col = next(j for j, c in enumerate(nov["table1"]["columns"]) if c.startswith("August 2026"))
+    nov_aug_col = next(j for j, m, _ in daily_refs.level_columns(nov["table1"]) if m == "2026-08")
     ecom_now = _row(t, "Canada", ECOM, SA, "2026-08")
     next_release = _sentence(nov, "will be released on")
     latest = sorted(t.ref_date.unique())[-1]
+    latest_col = next(nov["table1"]["columns"][j] for j, m, _ in daily_refs.level_columns(nov["table1"]) if m == latest)
     return {
         "headline": {
             "what": "Canada retail sales, August 2026, seasonally adjusted",
             "first_published": {"release": "2026-10-23", "millions": can_aug["first_published_millions"],
-                                "flag": "p (preliminary)", "text": head_oct["text"], "text_id": head_oct["id"],
+                                "flag": "p (preliminary)", "column": can_aug["first_published_column"], "text": head_oct["text"], "text_id": head_oct["id"],
                                 "text_value_billions": _num(r"to \$([\d.]+) billion", head_oct["text"]),
                                 "source": oct_["table1"]["url"]},
             "today": {"thousands": can_aug["today_thousands"], "millions_rounded": round(can_aug["today_thousands"] / 1000),
@@ -137,8 +144,9 @@ def revision_check(t: pd.DataFrame, releases: dict, delta_version: int) -> dict:
             "note": "The Daily gives e-commerce only in billions, so the revision is visible only at that precision.",
         },
         "by_geography": rows,
+        "not_first_published": not_first,
         "latest_month": {"ref_date": latest, "release_status": "provisional",
-                         "evidence": f"The Daily 2026-11-20, Table 1 column '{nov['table1']['columns'][3]}' (p = preliminary)",
+                         "evidence": f"The Daily 2026-11-20, Table 1 column '{latest_col}' (p = preliminary)",
                          "next_release_sentence": next_release["text"]},
         "today_matches_nov_release": int(nov_t1_can[nov_aug_col].replace(",", "")) == round(can_aug["today_thousands"] / 1000),
     }

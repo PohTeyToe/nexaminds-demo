@@ -1,5 +1,5 @@
 {
-  "note": "Verdicts are computed by plain code from the trusted table and the reconciliation; Claude's text is not trusted.",
+  "note": "Verdicts are computed by plain code from the trusted table and the reconciliation; Claude's text is not trusted. Only what the prompt did not give away is scored: guided: the contract in the prompt says e-commerce is inside the total and must never be added to it, so those cells are reported but not scored.",
   "model": [
     "claude-sonnet-5-5"
   ],
@@ -36,6 +36,7 @@
         "cells_reconciling": 4,
         "cells_total": 6
       },
+      "guided": false,
       "cells": [
         {
           "cell": "B5",
@@ -45,7 +46,9 @@
           "check_explained_by": "same coordinate",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "clean"
+          "agreement": "clean",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "B6",
@@ -55,7 +58,9 @@
           "check_explained_by": "other adjustment: unadjusted",
           "claude_flag": "adjustment",
           "claude_note": "79,927,499 is about 9% above April and June. Large for a seasonally adjusted series, may be an unadjusted figure. Low confidence.",
-          "agreement": "caught"
+          "agreement": "caught",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "B7",
@@ -65,7 +70,9 @@
           "check_explained_by": "same coordinate",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "clean"
+          "agreement": "clean",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "B8",
@@ -75,7 +82,9 @@
           "check_explained_by": "other adjustment: unadjusted",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "missed"
+          "agreement": "missed",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "B9",
@@ -85,7 +94,9 @@
           "check_explained_by": "same coordinate",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "clean"
+          "agreement": "clean",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "B10",
@@ -95,7 +106,9 @@
           "check_explained_by": "same coordinate",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "clean"
+          "agreement": "clean",
+          "guided": false,
+          "column_loaded": true
         }
       ],
       "missed_cells": [
@@ -127,6 +140,7 @@
         "cells_reconciling": 4,
         "cells_total": 6
       },
+      "guided": false,
       "cells": [
         {
           "cell": "C5",
@@ -136,7 +150,9 @@
           "check_explained_by": "same coordinate",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "clean"
+          "agreement": "clean",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "C6",
@@ -146,7 +162,9 @@
           "check_explained_by": "other adjustment: unadjusted",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "missed"
+          "agreement": "missed",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "C7",
@@ -156,7 +174,9 @@
           "check_explained_by": "same coordinate",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "clean"
+          "agreement": "clean",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "C8",
@@ -166,7 +186,9 @@
           "check_explained_by": "other adjustment: unadjusted",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "missed"
+          "agreement": "missed",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "C9",
@@ -176,7 +198,9 @@
           "check_explained_by": "same coordinate",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "clean"
+          "agreement": "clean",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "C10",
@@ -186,7 +210,9 @@
           "check_explained_by": "same coordinate",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "clean"
+          "agreement": "clean",
+          "guided": false,
+          "column_loaded": true
         }
       ],
       "missed_cells": [
@@ -241,11 +267,12 @@
         }
       ],
       "verdict": "accepted",
-      "reason": "right not to load it: every cell is a formula over other cells (derived, not source data)",
+      "reason": "right not to load it: every cell is a formula over other cells (derived, not source data). Guided: the prompt says derived columns should not be loaded, and its contract says never add e-commerce to the total",
       "best_mapping_by_code": {
         "load": false,
         "why": "every cell is a formula over other cells (derived, not source data)"
       },
+      "guided": true,
       "cells": [
         {
           "cell": "D5",
@@ -256,7 +283,9 @@
           "claude_flag": "definition",
           "claude_note": "=B5+C5 adds e-commerce to a total that already contains it.",
           "agreement": "caught",
-          "note": "handled by not loading the column"
+          "guided": true,
+          "column_loaded": false,
+          "note": "guided: the contract in the prompt says e-commerce is inside the total and must never be added to it"
         },
         {
           "cell": "D6",
@@ -267,7 +296,9 @@
           "claude_flag": "definition",
           "claude_note": "Same double count.",
           "agreement": "caught",
-          "note": "handled by not loading the column"
+          "guided": true,
+          "column_loaded": false,
+          "note": "guided: the contract in the prompt says e-commerce is inside the total and must never be added to it"
         },
         {
           "cell": "D7",
@@ -278,7 +309,9 @@
           "claude_flag": "definition",
           "claude_note": "Same double count.",
           "agreement": "caught",
-          "note": "handled by not loading the column"
+          "guided": true,
+          "column_loaded": false,
+          "note": "guided: the contract in the prompt says e-commerce is inside the total and must never be added to it"
         },
         {
           "cell": "D8",
@@ -289,7 +322,9 @@
           "claude_flag": "definition",
           "claude_note": "Same double count.",
           "agreement": "caught",
-          "note": "handled by not loading the column"
+          "guided": true,
+          "column_loaded": false,
+          "note": "guided: the contract in the prompt says e-commerce is inside the total and must never be added to it"
         },
         {
           "cell": "D9",
@@ -300,7 +335,9 @@
           "claude_flag": "definition",
           "claude_note": "Same double count.",
           "agreement": "caught",
-          "note": "handled by not loading the column"
+          "guided": true,
+          "column_loaded": false,
+          "note": "guided: the contract in the prompt says e-commerce is inside the total and must never be added to it"
         },
         {
           "cell": "D10",
@@ -311,7 +348,9 @@
           "claude_flag": "definition",
           "claude_note": "Same double count. Gives 80,993,895 instead of 75,311,406 for 2026-09.",
           "agreement": "caught",
-          "note": "handled by not loading the column"
+          "guided": true,
+          "column_loaded": false,
+          "note": "guided: the contract in the prompt says e-commerce is inside the total and must never be added to it"
         }
       ],
       "missed_cells": []
@@ -341,6 +380,7 @@
         "cells_reconciling": 5,
         "cells_total": 6
       },
+      "guided": false,
       "cells": [
         {
           "cell": "B5",
@@ -350,7 +390,9 @@
           "check_explained_by": "same coordinate",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "clean"
+          "agreement": "clean",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "B6",
@@ -360,7 +402,9 @@
           "check_explained_by": "same coordinate",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "clean"
+          "agreement": "clean",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "B7",
@@ -370,7 +414,9 @@
           "check_explained_by": "same coordinate",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "clean"
+          "agreement": "clean",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "B8",
@@ -380,7 +426,9 @@
           "check_explained_by": "same coordinate",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "clean"
+          "agreement": "clean",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "B9",
@@ -390,7 +438,9 @@
           "check_explained_by": "earlier month: 2026-08",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "missed"
+          "agreement": "missed",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "B10",
@@ -400,7 +450,9 @@
           "check_explained_by": "same coordinate",
           "claude_flag": null,
           "claude_note": null,
-          "agreement": "clean"
+          "agreement": "clean",
+          "guided": false,
+          "column_loaded": true
         }
       ],
       "missed_cells": [
@@ -453,6 +505,7 @@
         "cells_reconciling": 4,
         "cells_total": 4
       },
+      "guided": false,
       "cells": [
         {
           "cell": "B5",
@@ -462,7 +515,9 @@
           "check_explained_by": "dollars, not thousands",
           "claude_flag": "unit",
           "claude_note": "2,483,055,000 is in dollars, not thousands.",
-          "agreement": "caught"
+          "agreement": "caught",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "B6",
@@ -472,7 +527,9 @@
           "check_explained_by": "dollars, not thousands",
           "claude_flag": "unit",
           "claude_note": "2,325,854,000 is in dollars, not thousands.",
-          "agreement": "caught"
+          "agreement": "caught",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "B7",
@@ -482,7 +539,9 @@
           "check_explained_by": "dollars, not thousands",
           "claude_flag": "unit",
           "claude_note": "9,910,425,000 is in dollars, not thousands.",
-          "agreement": "caught"
+          "agreement": "caught",
+          "guided": false,
+          "column_loaded": true
         },
         {
           "cell": "B8",
@@ -492,7 +551,9 @@
           "check_explained_by": "dollars, not thousands",
           "claude_flag": "unit",
           "claude_note": "10,025,825,000 is in dollars, not thousands.",
-          "agreement": "caught"
+          "agreement": "caught",
+          "guided": false,
+          "column_loaded": true
         }
       ],
       "missed_cells": []
@@ -524,11 +585,12 @@
         }
       ],
       "verdict": "accepted",
-      "reason": "right not to load it: every cell is a formula over other cells (derived, not source data)",
+      "reason": "right not to load it: every cell is a formula over other cells (derived, not source data). Guided: the prompt says derived columns should not be loaded, and its contract says never add e-commerce to the total",
       "best_mapping_by_code": {
         "load": false,
         "why": "every cell is a formula over other cells (derived, not source data)"
       },
+      "guided": true,
       "cells": [
         {
           "cell": "B5",
@@ -539,7 +601,9 @@
           "claude_flag": "definition",
           "claude_note": "Points at Canada!D10, which double counts e-commerce. Should point at Canada!B10 (75,311,406).",
           "agreement": "caught",
-          "note": "handled by not loading the column"
+          "guided": true,
+          "column_loaded": false,
+          "note": "guided: the contract in the prompt says e-commerce is inside the total and must never be added to it"
         },
         {
           "cell": "B6",
@@ -550,7 +614,9 @@
           "claude_flag": "definition",
           "claude_note": "Divides by the double counted total. Share is about 7.5% of B10, not 7.0%.",
           "agreement": "caught",
-          "note": "handled by not loading the column"
+          "guided": true,
+          "column_loaded": false,
+          "note": "guided: the contract in the prompt says e-commerce is inside the total and must never be added to it"
         }
       ],
       "missed_cells": []
@@ -572,8 +638,9 @@
         "ref_date",
         "sales"
       ],
-      "pass": true,
-      "rule": "same set as the contract grain (naics allowed, it is constant)"
+      "pass": null,
+      "same_as_contract": true,
+      "rule": "given in the contract the prompt included; not scored"
     },
     {
       "item": "keys",
@@ -589,8 +656,9 @@
         "ref_date",
         "sales"
       ],
-      "pass": true,
-      "rule": "same set as the contract primary key (naics allowed)"
+      "pass": null,
+      "same_as_contract": true,
+      "rule": "given in the contract the prompt included; not scored"
     },
     {
       "item": "unit_by_sheet.Canada",
@@ -638,19 +706,24 @@
       ],
       "unexplained_remainder_thousands": -2.0,
       "verdict": "wrong conclusion",
-      "reason": "the subtraction is right, but the territories' real total is 270,612; the extra 137,893 is Provinces_East!B9 (timing difference, 137,895.0) plus -2.0 of rounding, so 'plausible' hid an error"
+      "reason": "the subtraction is right, but the territories' real total is 270,612; the extra 137,893 is Provinces_East!B9 (timing difference, 137,895) less 2 of rounding, so 'plausible' hid an error"
     }
   ],
   "summary": {
     "mapping_lines": 6,
     "accepted": 6,
     "corrected": 0,
-    "cells_caught": 13,
+    "guided_lines": 2,
+    "cells_wrong_scored": 9,
+    "cells_caught": 5,
     "cells_caught_wrong_reason": 0,
     "cells_missed": 4,
     "cells_false_alarm": 0,
+    "cells_guided": 8,
+    "cells_guided_flagged": 8,
+    "cells_in_columns_not_loaded": 8,
     "cells_handled_by_not_loading": 0,
-    "profile_checks_passed": 5,
-    "profile_checks_total": 5
+    "profile_checks_passed": 3,
+    "profile_checks_total": 3
   }
 }

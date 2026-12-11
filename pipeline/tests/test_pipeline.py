@@ -44,9 +44,55 @@ def test_daily_text_is_clean():
         assert re.search(r"Retail sales (increased|decreased) [\d.]+% to \$[\d.]+ billion", txt)
 
 
+def test_table1_cites_level_columns_only():
+    """'September 2025 to September 2026' is a % change column; it must not be read as September 2025's level."""
+    nov = daily_refs.load_releases()["2026-11-20"]
+    cols = [nov["table1"]["columns"][j] for j, _, _ in daily_refs.level_columns(nov["table1"])]
+    assert cols == ["September 2025", "August 2026 r", "September 2026 p"]
+    refs = daily_refs.refs_for(daily_refs.load_releases(), "Canada", "Total retail sales", "Seasonally adjusted", "2025-09")
+    assert [(r["id"], r["printed"], r["printed_unit"]) for r in refs] == [("Table 1, Canada, September 2025", 70059.0, "CAD millions")]
+
+
+def test_release_status_comes_from_the_source_flags(table):
+    status = table.groupby("ref_date").release_status.agg(set).to_dict()
+    assert status["2026-09"] == {"provisional"} and status["2026-08"] == {"revised"}
+    assert all(v == {"subject to revision"} for m, v in status.items() if m < "2026-08")
+    assert "final" not in set(table.release_status)       # nothing in the source marks a month final
+    with pytest.raises(ValueError, match="preliminary"):
+        subset.release_status(pd.Series(["2026-08", "2026-09"]), {"2026-08": "p"})
+
+
+def test_only_the_p_column_counts_as_first_published(out):
+    rev = out["revision.json"]
+    assert {r["ref_date"] for r in rev["by_geography"]} == {"2026-08"}
+    assert all(r["first_published_column"] == "August 2026 p" for r in rev["by_geography"])
+    assert [(x["column"], x["ref_date"]) for x in rev["not_first_published"]] == [("July 2026 r", "2026-07")]
+
+
+def test_extract_follows_the_zip(tmp_path, monkeypatch):
+    """A refresh that brings a new zip re-extracts instead of keeping the old CSV."""
+    import zipfile
+    monkeypatch.setattr(paths, "SOURCES", tmp_path / "sources")
+    monkeypatch.setattr(paths, "CACHE", tmp_path / "cache")
+    (tmp_path / "sources").mkdir()
+
+    def pin(text):
+        with zipfile.ZipFile(sources.pinned_zip(), "w") as z:
+            for n in sources.CSV_NAMES:
+                z.writestr(n, text)
+        return sources._sha256(sources.pinned_zip().read_bytes())
+
+    sha_a = pin("old release\n")
+    assert sources.ensure_extracted(sha_a).read_text() == "old release\n"
+    sha_b = pin("new release\n")
+    assert sources.ensure_extracted(sha_b).read_text() == "new release\n"
+    with pytest.raises(ValueError, match="differs from retrieval.json"):
+        sources.ensure_extracted(sha_a)
+
+
 # ---------- Delta ----------
 
-def test_delta_writes_a_new_version_only_when_the_source_changes(tmp_path, monkeypatch, table):
+def test_delta_writes_a_new_version_only_when_the_rows_change(tmp_path, monkeypatch, table):
     monkeypatch.setattr(paths, "DELTA", tmp_path / "t")
     a = delta_store.write_if_changed(table, "sha-a", "u", "r")
     b = delta_store.write_if_changed(table, "sha-a", "u", "r")
@@ -56,6 +102,11 @@ def test_delta_writes_a_new_version_only_when_the_source_changes(tmp_path, monke
     assert c["version"] == 1
     assert delta_store.read(0).value.sum() == table.value.sum()     # time travel keeps the old vintage
     assert delta_store.read(1).value.sum() == changed.value.sum()
+    # Same source file, but the code now derives a column differently: a new version, not a stale one.
+    relabelled = changed.assign(release_status="subject to revision")
+    d = delta_store.write_if_changed(relabelled, "sha-b", "u", "r")
+    assert (d["version"], d["written_this_run"]) == (2, True)
+    assert set(delta_store.read(2).release_status) == {"subject to revision"}
 
 
 def test_delta_commit_records_the_source(out):
@@ -115,10 +166,30 @@ def test_an_unknown_error_is_unexplained(table, out):
            "value": 28717773, "mock": True,
            "claimed": {"geo": "Ontario", "sales": "Total retail sales", "adjustment": "Seasonally adjusted",
                        "ref_date": "2026-09", "unit": "thousands"}}
-    r = reconcile.run(reconcile.connect(table), [fig], out["delta_commit.json"], sources.csv_path(),
-                      daily_refs.load_releases())
+    rel = daily_refs.load_releases()
+    r = reconcile.run(reconcile.connect(table, daily_refs.printed_figures(table, rel)), [fig], out["delta_commit.json"],
+                      sources.csv_path(), rel)
     assert r["figures"][0]["chip"] == "unexplained"
     assert r["figures"][0]["difference"] == 36
+
+
+def _claim(value, geo, month, sales="Total retail sales"):
+    return {"figure_id": "X!B1", "row_label": geo, "column_label": "Retail sales", "formula": None, "value": value, "mock": True,
+            "claimed": {"geo": geo, "sales": sales, "adjustment": "Seasonally adjusted", "ref_date": month, "unit": "thousands"}}
+
+
+def test_reconciler_names_printed_figures_and_later_months(table, out):
+    """A pasted first-published value, a rounded headline and a month filed one too early all get a cause."""
+    rel = daily_refs.load_releases()
+    con = reconcile.connect(table, daily_refs.printed_figures(table, rel))
+    figs = [_claim(74567000, "Canada", "2026-08"), _claim(74600000, "Canada", "2026-08"),
+            _claim(75300000, "Canada", "2026-09"), _claim(16431182, "Quebec", "2026-08")]
+    r = {f["workbook_value"]: f for f in reconcile.run(con, figs, out["delta_commit.json"], sources.csv_path(), rel)["figures"]}
+    assert (r[74567000]["chip"], r[74567000]["explained_by"]) == (
+        "timing difference", "first-published figure in The Daily 2026-10-23 (74,567 million), revised since")
+    assert r[74600000]["explained_by"] == "first-published figure in The Daily 2026-10-23 ($74.6 billion), revised since"
+    assert (r[75300000]["chip"], r[75300000]["explained_by"]) == ("match", "rounded figure printed in The Daily 2026-11-20 ($75.3 billion)")
+    assert (r[16431182]["chip"], r[16431182]["explained_by"]) == ("timing difference", "later month: 2026-09")
 
 
 def test_trace_reaches_csv_line_and_daily_sentence(out):
@@ -175,6 +246,15 @@ def test_generated_file_matches_contract():
         assert f"def {t['test']}(ds):" in src
 
 
+def test_non_numeric_text_fails_the_numeric_rules():
+    """'oops' coerces to NaN, which a plain comparison would pass."""
+    df = pd.DataFrame({"value": [10, "oops", "12.5", None]})
+    assert checks.integer(df, "value").index.tolist() == [1, 2]
+    assert checks.min_value(df, "value", 0).index.tolist() == [1]
+    assert checks.required(df, "value", numeric=True).index.tolist() == [1, 3]
+    assert checks.required(df, "value").index.tolist() == [3]
+
+
 # ---------- checks on Claude ----------
 
 def _wb_recon(out):
@@ -194,6 +274,20 @@ def test_mapping_check_corrects_a_wrong_multiplier(out, table):
     assert [l["verdict"] for l in v["lines"]] == ["corrected", "corrected"]
     assert "0.001" in v["lines"][0]["reason"] and "not be loaded" in v["lines"][1]["reason"]
     assert v["lines"][0]["missed_cells"] == ["B5", "B6", "B7", "B8"]
+
+
+def test_claude_is_scored_only_on_what_the_prompt_did_not_give(out):
+    """The contract in its prompt said e-commerce is inside the total: the double count is guided, not scored."""
+    v = out["ai/profile_mapping_verdicts.json"]
+    s = v["summary"]
+    assert (s["cells_wrong_scored"], s["cells_caught"], s["cells_missed"], s["cells_guided"]) == (9, 5, 4, 8)
+    assert s["cells_in_columns_not_loaded"] == 8 and s["cells_handled_by_not_loading"] == 0
+    guided = {c["figure_id"] for l in v["lines"] for c in l["cells"] if c["guided"]}
+    assert guided == {f"Canada!D{i}" for i in range(5, 11)} | {"Summary!B5", "Summary!B6"}
+    given = {p["item"]: p for p in v["profile_checks"]}
+    assert given["grain_columns"]["pass"] is None and given["keys"]["pass"] is None
+    assert (s["profile_checks_passed"], s["profile_checks_total"]) == (3, 3)
+    assert "less 2 of rounding" in v["observation_checks"][0]["reason"]
 
 
 def test_extraction_check_fails_invented_or_wrong_figures(table):

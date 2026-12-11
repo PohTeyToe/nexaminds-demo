@@ -15,6 +15,14 @@ from . import paths
 
 UA = {"User-Agent": "figure-check-demo/1.0 (public data reconciliation demo)"}
 MANIFEST = paths.SOURCES / "retrieval.json"
+ZIP_NAME = "20100056-eng.zip"
+CSV_NAMES = ("20100056.csv", "20100056_MetaData.csv")
+
+
+def pinned_zip():
+    """The StatCan zip the data is built from. It lives in data/sources (committed),
+    so a clean checkout and a local build read the same file."""
+    return paths.SOURCES / ZIP_NAME
 
 
 def _now() -> str:
@@ -36,7 +44,7 @@ def fetch_all(refresh: bool = False) -> dict:
     Returns the retrieval manifest (URL, UTC time, sha256, Last-Modified)."""
     paths.ensure_dirs()
     manifest = json.loads(MANIFEST.read_text("utf-8")) if MANIFEST.exists() else {}
-    targets = {"statcan_20100056_zip": (paths.ZIP_URL, paths.CACHE / "20100056-eng.zip")}
+    targets = {"statcan_20100056_zip": (paths.ZIP_URL, pinned_zip())}
     for date, rel in paths.RELEASES.items():
         targets[rel["slug"]] = (rel["url"], paths.CACHE / f"{rel['slug']}.htm")
         targets[rel["slug"] + "_table1"] = (rel["table1_url"], paths.CACHE / f"{rel['slug']}_table1.htm")
@@ -54,17 +62,29 @@ def fetch_all(refresh: bool = False) -> dict:
             "last_modified": r.headers.get("Last-Modified"),
         }
     MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", "utf-8")
-    _extract_zip()
+    ensure_extracted(manifest["statcan_20100056_zip"]["sha256"])
     return manifest
 
 
-def _extract_zip() -> None:
+def ensure_extracted(expected_sha256: str | None = None):
+    """Extract the CSVs from the pinned zip, again whenever the zip changes.
+
+    The extract folder keeps the sha256 of the zip it came from; a refresh that
+    brings a new zip re-extracts instead of pairing the new hash with old CSVs.
+    With expected_sha256 (from retrieval.json) a zip that differs is refused."""
+    sha = _sha256(pinned_zip().read_bytes())
+    if expected_sha256 and sha != expected_sha256:
+        raise ValueError(f"{pinned_zip().name} sha256 {sha} differs from retrieval.json {expected_sha256}")
     out = paths.CACHE / "extract"
-    out.mkdir(exist_ok=True)
-    with zipfile.ZipFile(paths.CACHE / "20100056-eng.zip") as z:
-        for name in ("20100056.csv", "20100056_MetaData.csv"):
-            if not (out / name).exists():
+    marker = out / "source.sha256"
+    current = marker.exists() and marker.read_text("utf-8").strip() == sha and all((out / n).exists() for n in CSV_NAMES)
+    if not current:
+        out.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(pinned_zip()) as z:
+            for name in CSV_NAMES:
                 z.extract(name, out)
+        marker.write_text(sha + "\n", "utf-8")
+    return out / CSV_NAMES[0]
 
 
 def csv_path():

@@ -97,20 +97,35 @@
       "display": "0",
       "source": "data/ai/profile_mapping_verdicts.json summary"
     },
+    "guided_lines": {
+      "value": 2,
+      "display": "2",
+      "source": "mapping lines whose answer the prompt gave (do not load the derived columns)"
+    },
+    "cells_scored": {
+      "value": 9,
+      "display": "9",
+      "source": "wrong cells the prompt did not point at (scored)"
+    },
     "cells_caught": {
-      "value": 13,
-      "display": "13",
-      "source": "cells Claude flagged with the same issue the reconciliation found"
+      "value": 5,
+      "display": "5 of 9",
+      "source": "scored wrong cells Claude flagged with the same issue the reconciliation found"
     },
     "cells_missed": {
       "value": 4,
       "display": "4",
-      "source": "cells the reconciliation found wrong that Claude did not flag (in loaded columns)"
+      "source": "scored wrong cells Claude did not flag"
     },
     "cells_false_alarm": {
       "value": 0,
       "display": "0",
       "source": "cells Claude flagged that reconcile exactly"
+    },
+    "cells_guided": {
+      "value": 8,
+      "display": "8 of 8 flagged, guided",
+      "source": "double-count cells; the contract in the prompt said never add e-commerce to the total, so they are not scored"
     },
     "wrong_conclusions": {
       "value": 1,
@@ -118,8 +133,8 @@
       "source": "data/ai/profile_mapping_verdicts.json observation_checks"
     },
     "profile_checks": {
-      "value": "5/5",
-      "display": "5 of 5",
+      "value": "3/3",
+      "display": "3 of 3",
       "source": "data/ai/profile_mapping_verdicts.json profile_checks"
     }
   },
@@ -258,11 +273,11 @@
     },
     "pipeline_tests": {
       "value": {
-        "passed": 22,
+        "passed": 29,
         "failed": 0,
         "skipped": 0
       },
-      "display": "22 passed, 0 failed",
+      "display": "29 passed, 0 failed",
       "source": "data/pipeline_test_results.json (python -m pytest tests)"
     }
   }

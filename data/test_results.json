@@ -1475,7 +1475,39 @@
         "outcome": "passed"
       },
       "mutant_latest_not_provisional": {
-        "outcome": "passed"
+        "outcome": "failed",
+        "failing": [
+          "csv line 80912",
+          "csv line 80913",
+          "csv line 80914",
+          "csv line 80915",
+          "csv line 80974",
+          "csv line 80975",
+          "csv line 81005",
+          "csv line 81006",
+          "csv line 81036",
+          "csv line 81037",
+          "csv line 81067",
+          "csv line 81068",
+          "csv line 81098",
+          "csv line 81099",
+          "csv line 81220",
+          "csv line 81221",
+          "csv line 81312",
+          "csv line 81313",
+          "csv line 81373",
+          "csv line 81374",
+          "csv line 81404",
+          "csv line 81405",
+          "csv line 81495",
+          "csv line 81496",
+          "csv line 81557",
+          "csv line 81558",
+          "csv line 81588",
+          "csv line 81589",
+          "csv line 81619",
+          "csv line 81620"
+        ]
       },
       "mutant_bad_geo_label": {
         "outcome": "passed"
@@ -2735,7 +2767,8 @@
         "test_parts_sum_to_canada"
       ],
       "mutant_latest_not_provisional": [
-        "test_latest_month_is_provisional"
+        "test_latest_month_is_provisional",
+        "test_release_status_allowed_values"
       ],
       "mutant_missing_month": [
         "test_no_missing_months"

@@ -26,9 +26,10 @@ Pipeline tests alone: `.venv/Scripts/python.exe -m pytest tests` (needs one `run
 | Step | Code | Writes |
 | --- | --- | --- |
 | Download the table zip and two releases of The Daily, pin time and sha256 | `figcheck/sources.py` | `data/sources/` |
-| Keep the subset (Canada, provinces, territories; total and e-commerce; both adjustments; 2024-01 to 2026-09) with the original CSV line, VECTOR and COORDINATE | `figcheck/subset.py` | `data/statcan_subset.csv`, `.json` |
-| Store it as a Delta table; a new version only when the source file changes | `figcheck/delta_store.py` | `data/delta/`, `data/delta_commit.json` |
-| Trusted figures checked against The Daily; August first published vs today | `figcheck/trusted.py` | `data/trusted_figures.json`, `data/revision.json` |
+| Keep the subset (Canada, provinces, territories; total and e-commerce; both adjustments; 2024-01 to 2026-09) with the original CSV line, VECTOR and COORDINATE, and the release status from the release's own p and r flags | `figcheck/subset.py` | `data/statcan_subset.csv`, `.json` |
+| Store it as a Delta table; a new version only when the rows change (source sha256 and a hash of the rows are kept in the commit) | `figcheck/delta_store.py` | `data/delta/`, `data/delta_commit.json` |
+| Every figure The Daily prints, keyed to its row with its precision | `figcheck/daily_refs.py` | `data/printed_figures.json` |
+| Trusted figures checked against The Daily; August first published (the column flagged p) vs today | `figcheck/trusted.py` | `data/trusted_figures.json`, `data/revision.json` |
 | Build the mock workbook with four planted errors | `figcheck/workbook.py` | `data/mock_workbook.xlsx`, `.csv`, `.json`, `data/workbook_as_declared.csv` |
 | Reconcile each workbook figure with one DuckDB query; code picks the chip | `figcheck/reconcile.py` | `data/reconciliation.json` |
 | Claude steps (only with `--ai`) | `figcheck/ai_steps.py`, `prompts/` | `data/ai/<step>.json` |
@@ -44,8 +45,8 @@ The generated tests run on three kinds of data. The trusted Delta table must pas
 
 ## Not in git
 
-`.venv/` and `cache/` (raw downloads) stay local; `.gitignore` here lists them. Everything under `../data/` is committed, including a pinned copy of the StatCan zip (`../data/sources/20100056-eng.zip`, the exact file the data was built from).
+`.venv/` and `cache/` (The Daily's HTML and the CSVs extracted from the zip) stay local; `.gitignore` here lists them. Everything under `../data/` is committed, including the StatCan zip (`../data/sources/20100056-eng.zip`). That zip is the one copy: `--refresh` downloads into it, and the CSVs are extracted from it again whenever its sha256 changes, so a new download is never paired with old CSVs.
 
 ## CI on a clean checkout
 
-There is no download cache in CI. `tests/conftest.py` extracts the original CSV from the pinned zip after checking its sha256 against `../data/sources/retrieval.json`. `python ci_check.py` re-runs the generated data tests on the committed Delta table, the workbook and the seeded faults and requires the outcomes to equal `../data/test_results.json` (the trusted table must pass all of them). Then `python -m pytest tests` runs the pipeline tests. Both run in `../.github/workflows/ci.yml`.
+There is no download cache in CI. `tests/conftest.py` extracts the original CSV from the pinned zip with the same function the build uses, after checking its sha256 against `../data/sources/retrieval.json`. `python ci_check.py` re-runs the generated data tests on the committed Delta table, the workbook and the seeded faults and requires the outcomes to equal `../data/test_results.json` (the trusted table must pass all of them). Then `python -m pytest tests` runs the pipeline tests. Both run in `../.github/workflows/ci.yml`.

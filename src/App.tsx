@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Agents } from './Agents'
 import { Extraction, Profile } from './Claude'
-import { CLI, MODEL, REPO, figures, headline, workbook } from './data'
+import { REPO, headline } from './data'
 import { Revision, Tests } from './Evidence'
-import { Reconcile } from './Reconcile'
+import { Reconcile, stacked } from './Reconcile'
 import { Step, billions, n } from './ui'
 
 const NAV = [
@@ -17,66 +17,72 @@ const g = headline.gap
 function Gap({ onStart }: { onStart: () => void }) {
   return (
     <section className="step" id="gap" aria-labelledby="gap-h">
-      <div className="gap-head">
-        <p className="kicker">Canadian retail sales, September 2026, seasonally adjusted</p>
-        <h1 id="gap-h">The workbook says {billions(g.workbook_total.value)}. Statistics Canada says {billions(g.trusted_total.value)}.</h1>
-      </div>
+      <p className="kicker">Canadian retail sales, September 2026, seasonally adjusted</p>
+      <h1 id="gap-h">A business user's workbook is {billions(g.gap.value)} off Statistics Canada.</h1>
 
       <div className="gap-grid">
-      <div className="ledger" role="table" aria-label="The gap">
-        <div className="ledger-row is-wrong" role="row">
-          <div className="who" role="cell">Business user's workbook, <code>{RED}</code><span className="tag mock">mock</span>
-            <small>Holds <code>=Canada!D10</code>, and <code>Canada!D10</code> is <code>=B10+C10</code>.</small></div>
-          <div className="amt" role="cell"><big>{billions(g.workbook_total.value)}</big><small>{n(g.workbook_total.value)} thousand</small></div>
+        <div>
+          <div className="ledger" aria-label="The gap">
+            <button type="button" className="ledger-row is-wrong" onClick={onStart} aria-label={`Trace the workbook cell ${RED}`}>
+              <span className="who">Business user's workbook<span className="tag mock">mock</span>
+                <small>Cell <code>{RED}</code>. Trace it</small></span>
+              <span className="amt"><big>{billions(g.workbook_total.value)}</big><small>{n(g.workbook_total.value)} thousand</small></span>
+            </button>
+            <div className="ledger-row">
+              <span className="who">Statistics Canada<span className="tag">provisional</span>
+                <small>The Daily, 2026-11-20</small></span>
+              <span className="amt"><big>{billions(g.trusted_total.value)}</big><small>{n(g.trusted_total.value)} thousand</small></span>
+            </div>
+            <div className="ledger-row total">
+              <span className="who">The gap<small>The sheet added online sales on top of a total that already includes them.</small></span>
+              <span className="amt"><big className="miss">{billions(g.gap.value)}</big><small>{n(g.gap.value)} thousand</small></span>
+            </div>
+          </div>
+          <button type="button" className="start-here" onClick={onStart}><span className="swatch" aria-hidden />Start here: trace the red row</button>
         </div>
-        <div className="ledger-row" role="row">
-          <div className="who" role="cell">Statistics Canada, September 2026<span className="tag">provisional</span>
-            <small>Table 20-10-0056-01, seasonally adjusted, vector v1446859483. The Daily, 2026-11-20: "Retail sales increased 0.8% to $75.3 billion in September."</small></div>
-          <div className="amt" role="cell"><big>{billions(g.trusted_total.value)}</big><small>{n(g.trusted_total.value)} thousand</small></div>
-        </div>
-        <div className="ledger-row total" role="row">
-          <div className="who" role="cell">The gap
-            <small>Equals September e-commerce, {n(g.ecommerce_september.value)} thousand, to the thousand dollars: e-commerce added on top of a total that already contains it.</small></div>
-          <div className="amt" role="cell"><big className="miss">{billions(g.gap.value)}</big><small>{n(g.gap.value)} thousand</small></div>
+
+        <div className="prose gap-text">
+          <p>
+            Your posting asks for data that "reconciles with trusted figures" with differences in definitions or timing found early, so I built the
+            check for one real table: Claude profiles the sheet and proposes the mapping, plain code decides what matches, and every number traces back
+            to the row and the release it came from. Click the red row first.
+          </p>
+          <p>Pasted the pre-revision number? <a href="#revision">The tool says it was revised and by how much.</a></p>
+          <p>
+            The workbook is a mock with errors I planted; the Statistics Canada data and releases are real. Claude ran beforehand and the page shows
+            its saved output, including where it was wrong. It runs on Python, DuckDB and the open-source deltalake package on my PC, not Databricks
+            or Azure. Nexaminds didn't ask for this.
+          </p>
+          <p className="muted">
+            On a Databricks and Azure stack I would map it like this: the Delta table becomes a catalog table, the contract's column descriptions
+            become column comments, and the MCP tools sit behind catalog permissions.
+          </p>
         </div>
       </div>
 
-      <div className="gap-side">
-      <div className="prose gap-text">
-        <p>
-          A business user's workbook says Canadian retail sales were {billions(g.workbook_total.value).replace('B', ' billion')} in September 2026.
-          Statistics Canada says {billions(g.trusted_total.value).replace('B', ' billion')}. Your posting asks for data that "reconciles with trusted figures"
-          with differences in definitions or timing found early, so I built the check for one real table: Claude profiles the sheet and proposes the mapping,
-          plain code decides what matches, and every number traces back to the row and the release it came from. Click the red row first.
-        </p>
-        <p>
-          The workbook is a mock with errors I planted; the Statistics Canada data and releases are real. Claude ran beforehand and the page shows its saved
-          output, including where it was wrong. It runs on Python, DuckDB and the open-source deltalake package on my PC, not Databricks or Azure.
-          Nexaminds didn't ask for this.
-        </p>
-      </div>
-      <button type="button" className="start-here" onClick={onStart}><span className="swatch" aria-hidden />Start here: trace the red row, <code>{RED}</code></button>
-      </div>
-      </div>
-
-      <dl className="facts">
-        <div><dt>Real</dt><dd>Statistics Canada table 20-10-0056-01 (990 rows: Canada, provinces and territories, 2024-01 to 2026-09) and two releases of The Daily, retrieved 2026-12-11.</dd></div>
-        <div><dt>Mock</dt><dd>The workbook: {Object.keys(workbook.sheets).length} sheets, {figures.length} figures, {workbook.planted_errors.length} kinds of error planted on purpose. Labelled mock wherever it appears.</dd></div>
-        <div><dt>Claude</dt><dd><code>{MODEL}</code> through the {CLI}, run beforehand. The page shows its saved output and the checks on it; it never calls a model.</dd></div>
-        <div><dt>Runs on</dt><dd>Python (pandas, DuckDB) and the open-source <code>deltalake</code> package on a PC; this static TypeScript/React site and one read-only MCP endpoint on Vercel.</dd></div>
-        <div><dt>Does not use</dt><dd>Databricks, Spark, Unity Catalog, Delta Sharing or Azure.</dd></div>
-        <div><dt>Who asked</dt><dd>Nobody. Built for an application to Nexaminds (AI-Native Data Engineer). Nexaminds is not involved.</dd></div>
-      </dl>
     </section>
   )
 }
 
+/** The page renders after the browser's own jump to #hash, so jump again once it exists. */
+function useHashOnLoad() {
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1))
+    if (!id) return
+    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' as ScrollBehavior }))
+  }, [])
+}
+
 export default function App() {
   const [selected, setSelected] = useState(RED)
+  useHashOnLoad()
   const start = () => {
     setSelected(RED)
-    document.getElementById('reconcile')?.scrollIntoView()
-    requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('.cell[aria-pressed=true]')?.focus({ preventScroll: true }))
+    requestAnimationFrame(() => {
+      const target = stacked() ? document.querySelector('.trace') : document.getElementById('reconcile')
+      target?.scrollIntoView()
+      document.querySelector<HTMLButtonElement>('.cell[aria-pressed=true]')?.focus({ preventScroll: true })
+    })
   }
   return (
     <>
@@ -92,11 +98,11 @@ export default function App() {
       <main id="main">
         <Gap onStart={start} />
         <Step id="profile" no={2} title="Profile and mapping"
-          lede="Claude's saved profile of the workbook it had never seen, and a verdict on every mapping line it proposed.">
+          lede="Claude's saved profile of a workbook it had never seen, and a verdict on every mapping line it proposed.">
           <Profile />
         </Step>
         <Step id="reconcile" no={3} title="Reconcile every figure"
-          lede="Each workbook figure gets one chip. Click a cell to follow it from the workbook to the SQL, the Delta row, the StatCan CSV line and the sentence in The Daily.">
+          lede="Each workbook figure gets one chip. Click a cell to follow it to the SQL, the Delta row, the StatCan CSV line and the sentence in The Daily.">
           <Reconcile selected={selected} onSelect={setSelected} />
         </Step>
         <Step id="extraction" no={4} title="Extraction check"

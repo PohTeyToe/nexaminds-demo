@@ -1,11 +1,13 @@
 """Store the subset as a Delta table with the open-source deltalake package.
 
-A new version is committed only when the source file changes (its sha256 is
-kept in the commit metadata), so re-running on the same download keeps the
-same version, and the next StatCan release lands as a new version next to
-the old one (time travel keeps both)."""
+A new version is committed only when the rows change: the commit metadata keeps
+the source file's sha256 and a hash of the rows written. Re-running on the same
+download with the same code keeps the same version; the next StatCan release, or
+a code change that alters a derived column, lands as a new version next to the
+old one (time travel keeps both)."""
 from __future__ import annotations
 
+import hashlib
 from datetime import datetime, timezone
 
 import pandas as pd
@@ -19,11 +21,17 @@ def _latest_meta(dt: DeltaTable) -> dict:
     return next(iter(dt.history(1)))
 
 
+def rows_sha256(df: pd.DataFrame) -> str:
+    return hashlib.sha256(pd.util.hash_pandas_object(df, index=False).values.tobytes()).hexdigest()
+
+
 def write_if_changed(df: pd.DataFrame, source_sha256: str, source_url: str, retrieved_utc: str) -> dict:
     uri = str(paths.DELTA)
+    rows = rows_sha256(df)
     if DeltaTable.is_deltatable(uri):
         dt = DeltaTable(uri)
-        if _latest_meta(dt).get("source_sha256") == source_sha256:
+        last = _latest_meta(dt)
+        if last.get("source_sha256") == source_sha256 and last.get("rows_sha256") == rows:
             return describe(dt, written=False)
     write_deltalake(
         uri,
@@ -33,6 +41,7 @@ def write_if_changed(df: pd.DataFrame, source_sha256: str, source_url: str, retr
         description="Subset of Statistics Canada table 20-10-0056-01 (retail trade, Canada, provinces and territories, 2024-01 to 2026-09)",
         commit_properties=CommitProperties(custom_metadata={
             "source_sha256": source_sha256,
+            "rows_sha256": rows,
             "source_url": source_url,
             "retrieved_utc": retrieved_utc,
         }),
@@ -54,7 +63,7 @@ def describe(dt: DeltaTable, written: bool) -> dict:
         "row_count": len(dt.to_pandas(columns=["csv_line"], engine="datafusion")),
         "commit": {k: h.get(k) for k in (
             "version", "timestamp_utc", "operation", "operationParameters", "clientVersion",
-            "source_sha256", "source_url", "retrieved_utc", "operationMetrics")},
+            "source_sha256", "rows_sha256", "source_url", "retrieved_utc", "operationMetrics")},
         "history": [{"version": c["version"], "timestamp_utc": _iso(c["timestamp"]), "operation": c["operation"],
                      "source_sha256": c.get("source_sha256"), "retrieved_utc": c.get("retrieved_utc")}
                     for c in list(dt.history())],

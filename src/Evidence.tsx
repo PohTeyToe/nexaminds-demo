@@ -1,33 +1,50 @@
-import { ACTIONS, contract, headline, pipelineTests, revision, testResults, testsVerdicts } from './data'
-import { Tally, n, signed } from './ui'
+import { ACTIONS, contract, figures, headline, pipelineTests, revision, session, testResults, testsVerdicts } from './data'
+import { ChipTag, Tally, n, signed } from './ui'
+import type { Chip } from './data'
+
+// The tool's own answer to a pasted first-published number, as returned in the recorded Claude session.
+const PASTED = 74_567_000
+const pastedCall = session.turns.flatMap(t => t.steps as { kind: string; tool?: string; input?: { value?: number }; result?: string }[])
+  .find(s => s.tool === 'explain_difference' && s.input?.value === PASTED)
+const pastedAnswer = pastedCall?.result ? (JSON.parse(pastedCall.result) as { chip: Chip; sentence: string }) : null
 
 export function Revision() {
   const h = revision.headline
-  const aug = revision.by_geography.filter(g => g.ref_date === '2026-08')
+  const aug = revision.by_geography
+  const notFirst = revision.not_first_published[0]
   return (
     <>
-      <div className="ledger" style={{ maxWidth: '40rem', marginTop: 0 }}>
+      <div className="ledger wide-amt">
         <div className="ledger-row">
-          <div className="who">August, as first published<small>The Daily, {h.first_published.release}, Table 1, "{aug[0].first_published_column}". Text: "{h.first_published.text}"</small></div>
-          <div className="amt"><big>{n(h.first_published.millions)}</big><small>CAD millions</small></div>
+          <span className="who">August, as first published<small>The Daily, {h.first_published.release}, Table 1, "{h.first_published.column}"; the text said ${h.first_published.text_value_billions} billion</small></span>
+          <span className="amt"><big>{n(h.first_published.millions)}</big><small>CAD millions</small></span>
         </div>
         <div className="ledger-row">
-          <div className="who">August, in today's table<small>Delta v{h.today.delta_version}, csv line {h.today.csv_line}, vector {h.today.vector}. The 2026-11-20 Table 1 shows it as "{h.today.nov_table1_column}".</small></div>
-          <div className="amt"><big>{(h.today.thousands / 1000).toLocaleString('en-US', { minimumFractionDigits: 3 })}</big><small>CAD millions</small></div>
+          <span className="who">August, in today's table<small>Delta v{h.today.delta_version}, csv line {h.today.csv_line}, vector {h.today.vector}. The 2026-11-20 Table 1 shows it as "{h.today.nov_table1_column}".</small></span>
+          <span className="amt"><big>{(h.today.thousands / 1000).toLocaleString('en-US', { minimumFractionDigits: 3 })}</big><small>CAD millions</small></span>
         </div>
         <div className="ledger-row total">
-          <div className="who">Revision<small>{h.precision_note}</small></div>
-          <div className="amt"><big className="miss">{signed(Math.round(h.revision_millions))}</big><small>CAD millions, {signed(h.revision_pct, 1)}%</small></div>
+          <span className="who">Revision<small>Good to about half a million: the first value is printed to the million.</small></span>
+          <span className="amt"><big className="miss">{signed(Math.round(h.revision_millions))}</big><small>CAD millions, {signed(h.revision_pct, 1)}%</small></span>
         </div>
       </div>
+
+      {pastedAnswer && (
+        <div className="note plain mt-2">
+          <span className="label">Pasted the pre-revision number? The tool answers (recorded)</span>
+          <p><code>explain_difference({PASTED}, Canada, total, 2026-08)</code> <ChipTag chip={pastedAnswer.chip} /></p>
+          <p className="mt-1">{pastedAnswer.sentence}</p>
+        </div>
+      )}
+
       <div className="prose mt-2">
         <p>
-          Read at The Daily's precision, the headline moved from $74.6 billion to $74.7 billion. E-commerce for August went from "$5.6 billion" in the October text to{' '}
-          {n(revision.ecommerce_august.today_thousands)} thousand ($5.7 billion) today. {revision.ecommerce_august.note}
+          The headline moved from $74.6 billion to $74.7 billion. August e-commerce went from "$5.6 billion" to $5.7 billion; The Daily prints it only in billions.
         </p>
         <p>
-          September 2026 is the latest month and the tool marks it <b>provisional</b> everywhere it appears ({revision.latest_month.evidence}).
-          The next release will revise it: "{revision.latest_month.next_release_sentence}"
+          Status comes from the source's own flags: September is <b>provisional</b> (p), August <b>revised</b> (r), earlier months unflagged and
+          <b> subject to revision</b>. Nothing is called final: The Daily says seasonally adjusted data remain subject to revision.
+          {notFirst && <> July in the October release is flagged r, so it is not treated as first published.</>}
         </p>
       </div>
 
@@ -56,19 +73,18 @@ export function Revision() {
 }
 
 const checkDesc = new Map([...contract.checks, ...contract.claude_tests_kept].map(c => [c.test, c.description]))
+const chipOf = new Map(figures.map(f => [f.figure_id, f.chip]))
 
 export function Tests() {
   const s = testResults.summary
   const mutants = Object.entries(testResults.mutants) as [string, string][]
   const caughtBy = s.mutant_caught_by as Record<string, string[]>
   const failing = s.workbook_failing_cells as Record<string, string[]>
+  const uncaught = s.mutants_uncaught.map(id => testResults.mutants[id as keyof typeof testResults.mutants])
+  const kept = testsVerdicts.tests.filter(t => t.verdict === 'kept')
+  const dropped = testsVerdicts.tests.filter(t => t.verdict !== 'kept')
   return (
     <>
-      <p className="prose">
-        One file, <code>{contract.contract_file}</code>, holds the grain, keys, units, time convention, allowed values and column descriptions.
-        Code turns it into <code>{contract.generated_tests_file}</code> (one pytest test per rule) and into the column table below. The same
-        tests run on the trusted Delta table, on the workbook read the way its labels claim, and on {s.mutants_total} copies of the trusted table with one seeded fault each.
-      </p>
       <Tally items={[
         { k: 'generated tests', v: s.tests },
         { k: 'trusted table passes', v: `${s.trusted.passed} of ${s.tests}` },
@@ -76,85 +92,104 @@ export function Tests() {
         { k: 'seeded faults caught', v: `${s.mutants_caught} of ${s.mutants_total}` },
         { k: 'pipeline tests', v: `${pipelineTests.counts.passed} passed` },
       ]} />
+      {uncaught.length > 0 && (
+        <p className="prose"><b>The one miss:</b> {uncaught.join('; ')}. A 9-thousand-dollar typo passes every rule; the exact reconciliation still flags it.</p>
+      )}
+      <p className="prose mt-1">
+        One file, <code>{contract.contract_file}</code>, holds grain, keys, units, allowed values and column descriptions. Code turns it into one pytest
+        test per rule and the docs table, then runs them on the trusted table, the workbook and {s.mutants_total} seeded faults.
+      </p>
 
-      <h3 className="sub">The {s.workbook_failed_tests.length} tests the workbook fails</h3>
+      <details>
+      <summary>The {s.workbook_failed_tests.length} named tests the workbook fails, and the cells each flags</summary>
       <div className="table-wrap">
         <table className="data stack">
           <thead><tr><th>Test</th><th>What it checks</th><th>Workbook cells it flags</th></tr></thead>
           <tbody>
-            {s.workbook_failed_tests.map(t => (
-              <tr key={t}>
-                <td data-k="Test"><code>{t}</code>{t.startsWith('test_claude_') && <span className="tag">from Claude</span>}</td>
-                <td data-k="Checks" className="why">{checkDesc.get(t)}</td>
-                <td data-k="Flags" className="miss small"><code>{failing[t].join(', ')}</code></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="small muted mt-1 prose">{s.workbook_as_declared.skipped} tests skip on the workbook: 12 need source columns a spreadsheet does not have (vector, coordinate, status, release status, CSV line), and the parts-sum test needs all 13 provinces and territories in one month.</p>
-
-      <h3 className="sub">Seeded faults: which tests catch each one</h3>
-      <div className="table-wrap">
-        <table className="data stack">
-          <thead><tr><th>Fault seeded into the trusted table</th><th>Caught by</th></tr></thead>
-          <tbody>
-            {mutants.map(([id, desc]) => {
-              const by = caughtBy[id] ?? []
+            {s.workbook_failed_tests.map(t => {
+              const right = failing[t].filter(c => chipOf.get(c) === 'match')
               return (
-                <tr key={id} className={by.length ? undefined : 'is-miss'}>
-                  <td data-k="Fault">{desc} <span className="muted small">(<code>{id.replace('mutant_', '')}</code>)</span></td>
-                  <td data-k="Caught by">{by.length
-                    ? <code className="small">{by.join(', ')}</code>
-                    : <span><b>No test catches it.</b> A two-digit typo of 9 thousand dollars passes every rule; the reconciliation, which is exact, still marks such a cell unexplained.</span>}</td>
+                <tr key={t}>
+                  <td data-k="Test"><code>{t}</code>{t.startsWith('test_claude_') && <span className="tag">from Claude</span>}</td>
+                  <td data-k="Checks" className="why">{checkDesc.get(t)}</td>
+                  <td data-k="Flags" className="small">
+                    <code className="miss">{failing[t].join(', ')}</code>
+                    {right.length > 0 && t === 'test_one_row_per_grain' && (
+                      <div className="why mt-half">{right.join(', ')} are right: column D also claims total retail sales for the same months, so each pair collides.</div>
+                    )}
+                  </td>
                 </tr>
               )
             })}
           </tbody>
         </table>
       </div>
+      <p className="small muted mt-1 prose">{s.workbook_as_declared.skipped} tests skip on the workbook: 12 need source columns a spreadsheet does not have, and the parts-sum test needs all 13 provinces and territories in one month.</p>
+      </details>
 
       <h3 className="sub">Claude's proposed tests: {testsVerdicts.summary.kept} kept, {testsVerdicts.summary.dropped} dropped</h3>
-      <p className="prose small muted">{testsVerdicts.note}</p>
-      <div className="table-wrap mt-1">
-        <table className="data stack">
-          <thead><tr><th>Proposed test</th><th>Verdict</th><th>Reason</th></tr></thead>
-          <tbody>
-            {testsVerdicts.tests.map(t => (
-              <tr key={t.name}>
-                <td data-k="Test"><code>{t.name}</code><div className="why small">{t.description}</div></td>
-                <td data-k="Verdict"><b>{t.verdict}</b></td>
-                <td data-k="Reason" className="why">{t.reason}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="prose small muted mt-1">
-        The kept test's 1% tolerance still lets through <code>Canada!C6</code> and <code>Provinces_East!B9</code> (both under 1% off); the exact reconciliation catches them.
-      </p>
-
-      <h3 className="sub">The contract</h3>
-      <p className="prose small muted">{contract.grain.description} Units: {contract.units.value.meaning} {contract.time.release}</p>
-      <div className="table-wrap mt-1">
-        <table className="data stack">
-          <thead><tr><th>Column</th><th>Type</th><th>Allowed</th><th>Description</th></tr></thead>
-          <tbody>
-            {contract.columns.map(c => {
-              const col = c as typeof c & { allowed?: string[]; pattern?: string; min?: number }
-              return (
-                <tr key={c.name}>
-                  <td data-k="Column"><code>{c.name}</code></td>
-                  <td data-k="Type">{c.type}</td>
-                  <td data-k="Allowed" className="small">{col.allowed ? col.allowed.join(', ') : col.pattern ? <code>{col.pattern}</code> : col.min !== undefined ? `min ${col.min}` : 'any'}</td>
-                  <td data-k="Description" className="why">{c.description}</td>
+      {kept.map(t => (
+        <p className="prose" key={t.name}><b>Kept</b> <code>{t.name}</code>: {t.reason}.</p>
+      ))}
+      <details>
+        <summary>The {dropped.length} dropped, with reasons</summary>
+        <p className="prose small muted">{testsVerdicts.note}</p>
+        <div className="table-wrap mt-1">
+          <table className="data stack">
+            <thead><tr><th>Proposed test</th><th>Reason</th></tr></thead>
+            <tbody>
+              {dropped.map(t => (
+                <tr key={t.name}>
+                  <td data-k="Test"><code>{t.name}</code><div className="why small">{t.description}</div></td>
+                  <td data-k="Reason" className="why">{t.reason}</td>
                 </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-      <details className="mt-1">
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details>
+        <summary>The {mutants.length} seeded faults and which tests catch each</summary>
+        <div className="table-wrap">
+          <table className="data stack">
+            <thead><tr><th>Fault seeded into the trusted table</th><th>Caught by</th></tr></thead>
+            <tbody>
+              {mutants.map(([id, desc]) => {
+                const by = caughtBy[id] ?? []
+                return (
+                  <tr key={id} className={by.length ? undefined : 'is-miss'}>
+                    <td data-k="Fault">{desc}</td>
+                    <td data-k="Caught by">{by.length ? <code className="small">{by.join(', ')}</code> : <b>No test catches it.</b>}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details>
+        <summary>The docs page generated from the contract ({contract.columns.length} columns)</summary>
+        <p className="prose small muted">{contract.grain.description} Units: {contract.units.value.meaning} {contract.time.release}</p>
+        <div className="table-wrap mt-1">
+          <table className="data stack">
+            <thead><tr><th>Column</th><th>Type</th><th>Allowed</th><th>Description</th></tr></thead>
+            <tbody>
+              {contract.columns.map(c => {
+                const col = c as typeof c & { allowed?: string[]; pattern?: string; min?: number }
+                return (
+                  <tr key={c.name}>
+                    <td data-k="Column"><code>{c.name}</code></td>
+                    <td data-k="Type">{c.type}</td>
+                    <td data-k="Allowed" className="small">{col.allowed ? col.allowed.join(', ') : col.pattern ? <code>{col.pattern}</code> : col.min !== undefined ? `min ${col.min}` : 'any'}</td>
+                    <td data-k="Description" className="why">{c.description}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details>
         <summary>The contract file (YAML)</summary>
         <pre className="code">{contract.contract_yaml}</pre>
       </details>

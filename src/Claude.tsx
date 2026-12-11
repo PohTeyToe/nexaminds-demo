@@ -5,89 +5,130 @@ import { Tally, n } from './ui'
 const RUN_DATE = mapping.run_utc.slice(0, 10)
 export const claudeRunLine = `Claude (${MODEL}) through the ${CLI}, run ${RUN_DATE} with no tools and no project files.`
 
+type Cell = (typeof mappingVerdicts.lines)[number]['cells'][number]
+
+/** ["Canada!D5", "Canada!D6", "Canada!D7"] -> "Canada!D5 to D7" */
+function cellRanges(ids: string[]): string {
+  const groups = new Map<string, number[]>()
+  for (const id of ids) {
+    const [, sheet, col, row] = id.match(/^(\w+)!([A-Z]+)(\d+)$/)!
+    const k = `${sheet}!${col}`
+    groups.set(k, [...(groups.get(k) ?? []), Number(row)])
+  }
+  const out: string[] = []
+  for (const [k, rows] of groups) {
+    rows.sort((a, b) => a - b)
+    const col = k.split('!')[1]
+    const runs: string[] = []
+    for (let i = 0; i < rows.length; i++) {
+      let j = i
+      while (j + 1 < rows.length && rows[j + 1] === rows[j] + 1) j++
+      runs.push(j - i >= 2 ? `${col}${rows[i]} to ${col}${rows[j]}` : rows.slice(i, j + 1).map(r => `${col}${r}`).join(', '))
+      i = j
+    }
+    out.push(`${k.split('!')[0]}!${runs.join(', ')}`)
+  }
+  return out.join('; ')
+}
+
+const ISSUE: Record<string, string> = { unit: 'dollars, not thousands', adjustment: 'unadjusted under an adjusted label', timing: 'stale month', definition: 'e-commerce counted twice' }
+
 export function Profile() {
   const p = mapping.parsed.profile
   const s = mappingVerdicts.summary
-  const missed = mappingVerdicts.lines.flatMap(l => l.missed_cells.map(c => ({ cell: `${l.sheet}!${c}`, why: l.cells.find(x => x.cell === c)?.check_explained_by ?? '' })))
+  const cells: Cell[] = mappingVerdicts.lines.flatMap(l => l.cells)
+  const group = (pick: (c: Cell) => boolean) => {
+    const by = new Map<string, string[]>()
+    for (const c of cells.filter(pick)) by.set(c.check_found!, [...(by.get(c.check_found!) ?? []), c.figure_id])
+    return [...by].map(([issue, ids]) => ({ issue, ids }))
+  }
+  const caught = group(c => !c.guided && c.agreement === 'caught')
+  const missed = group(c => c.agreement === 'missed')
+  const guided = group(c => c.guided)
   const obs = mappingVerdicts.observation_checks[0]
+  const rest = obs.unexplained_remainder_thousands
   return (
     <>
       <p className="prose">
-        {claudeRunLine} It got a cell dump of the workbook with the MOCK banner and Mock column removed, so it was not told errors were planted,
-        and the contract without its checks. Plain code then judged each line against the trusted table.
+        {claudeRunLine} It got the workbook without its MOCK banner and the contract without its checks. <b>That contract says e-commerce sits
+        inside the total and must never be added to it, so Claude's catch of the double count was guided</b>, and is not scored. Neither are grain
+        and keys, which the contract also gave.
       </p>
 
-      <h3 className="sub">What it inferred</h3>
-      <div className="table-wrap">
-        <table className="data stack">
-          <thead><tr><th>Item</th><th>Claude said</th><th>Check</th></tr></thead>
-          <tbody>
-            <tr><td data-k="Item">Grain</td><td data-k="Claude said"><code>{p.grain_columns.join(' x ')}</code> (industry fixed)</td><td data-k="Check">same as the contract grain</td></tr>
-            <tr><td data-k="Item">Keys</td><td data-k="Claude said"><code>{p.keys.join(', ')}</code></td><td data-k="Check">same as the contract primary key</td></tr>
-            {Object.entries(p.unit_by_sheet).map(([sheet, unit]) => {
-              const chk = mappingVerdicts.profile_checks.find(c => c.item === `unit_by_sheet.${sheet}`)
-              return (
-                <tr key={sheet}>
-                  <td data-k="Item">Unit, <code>{sheet}</code></td>
-                  <td data-k="Claude said">{unit}</td>
-                  <td data-k="Check">{chk?.pass === true ? 'right: the values reconcile in this unit' : 'not checked: the sheet holds only formulas'}</td>
-                </tr>
-              )
-            })}
-            <tr><td data-k="Item">Time</td><td data-k="Claude said" colSpan={2}>{p.time_convention}</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p className="small muted mt-1">Grain, keys and units: {s.profile_checks_passed} of {s.profile_checks_total} checkable items right.</p>
-
-      <h3 className="sub">Proposed mapping and the verdict on each line</h3>
-      <div className="table-wrap">
-        <table className="data stack">
-          <thead><tr><th>Line</th><th>Column</th><th>Claude proposed</th><th>Verdict</th><th>Why (plain code)</th></tr></thead>
-          <tbody>
-            {mappingVerdicts.lines.map(l => (
-              <tr key={l.id} className={l.missed_cells.length ? 'is-miss' : undefined}>
-                <td data-k="Line"><code>{l.id}</code></td>
-                <td data-k="Column"><code>{l.sheet}!{l.column}</code> {l.header}</td>
-                <td data-k="Claude proposed">
-                  {l.claude_load
-                    ? <>load as {l.claude_target.sales}, {l.claude_target.adjustment.toLowerCase()}{l.claude_target.multiplier_to_thousands !== 1 && <>, multiply by <code>{l.claude_target.multiplier_to_thousands}</code></>}</>
-                    : <>do not load (derived)</>}
-                </td>
-                <td data-k="Verdict">{l.verdict}</td>
-                <td data-k="Why" className="why">{l.reason}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <h3 className="sub">Cells it flagged</h3>
       <Tally items={[
-        { k: 'wrong cells flagged, right reason', v: s.cells_caught },
-        { k: 'wrong cells missed', v: s.cells_missed, miss: true },
+        { k: `wrong cells it found on its own, of ${s.cells_wrong_scored}`, v: s.cells_caught },
+        { k: 'missed', v: s.cells_missed, miss: true },
         { k: 'false alarms', v: s.cells_false_alarm },
+        { k: 'sheet units right', v: `${s.profile_checks_passed} of ${s.profile_checks_total}` },
+        { k: 'double-count cells flagged (guided)', v: `${s.cells_guided_flagged} of ${s.cells_guided}` },
       ]} />
-      <ul className="prose">
-        {missed.map(m => <li key={m.cell}><code className="miss">{m.cell}</code> <span className="muted">missed: {m.why}</span></li>)}
-      </ul>
-      <p className="small muted mt-1 prose">It flagged May's total (<code>Canada!B6</code>) as possibly unadjusted, with low confidence, and missed July and both e-commerce cells.</p>
 
-      <div className="note mt-2">
-        <span className="label">Where it was wrong</span>
-        <p>Claude wrote: <q>{obs.claude_observation}</q></p>
-        <p className="mt-1">
-          The subtraction is right: <span className="num">{n(obs.recomputed)}</span>. The conclusion is not. The territories' real total is{' '}
-          <span className="num">{n(obs.trusted_territories_total)}</span>. The extra <span className="num">{n(obs.gap)}</span> is Quebec's stale value
-          (<code>Provinces_East!B9</code>, off by <span className="num">{n(Math.abs(obs.gap_explained_by[0].difference_thousands))}</span>) plus{' '}
-          <span className="num">{Math.abs(obs.unexplained_remainder_thousands)}</span> of rounding. The number that would have exposed the stale cell was on its screen.
-        </p>
+      <div className="two">
+        <div>
+          <h3 className="sub">The cells</h3>
+          <ul className="cell-list">
+            {caught.map(g => <li key={`c${g.issue}`}><b>Found:</b> <code>{cellRanges(g.ids)}</code> <span className="muted">({ISSUE[g.issue]})</span></li>)}
+            {missed.map(g => <li key={`m${g.issue}`} className="miss"><b>Missed:</b> <code>{cellRanges(g.ids)}</code> <span>({ISSUE[g.issue]})</span></li>)}
+            {guided.map(g => <li key={`g${g.issue}`}><b>Guided:</b> <code>{cellRanges(g.ids)}</code> <span className="muted">({ISSUE[g.issue]}; flagged)</span></li>)}
+          </ul>
+        </div>
+        <div className="note">
+          <span className="label">Where it was wrong</span>
+          <p>Claude wrote: <q>{obs.claude_observation}</q></p>
+          <p className="mt-1">
+            The subtraction is right: <span className="num">{n(obs.recomputed)}</span>. The conclusion is not. The territories' real total is{' '}
+            <span className="num">{n(obs.trusted_territories_total)}</span>. The extra <span className="num">{n(obs.gap)}</span> is Quebec's stale value
+            (<code>Provinces_East!B9</code>, off by <span className="num">{n(Math.abs(obs.gap_explained_by[0].difference_thousands))}</span>)
+            {rest ? <> {rest < 0 ? 'less' : 'plus'} <span className="num">{n(Math.abs(rest))}</span> of rounding</> : null}. The number that would have
+            exposed the stale cell was on its screen.
+          </p>
+        </div>
       </div>
 
       <details className="mt-2">
+        <summary>What it inferred, and the verdict on each of its {mappingVerdicts.lines.length} mapping lines</summary>
+        <div className="table-wrap mt-1">
+          <table className="data stack">
+            <thead><tr><th>Item</th><th>Claude said</th><th>Check</th></tr></thead>
+            <tbody>
+              {mappingVerdicts.profile_checks.map(c => (
+                <tr key={c.item}>
+                  <td data-k="Item">{c.item.replace('unit_by_sheet.', 'Unit, ').replace('grain_columns', 'Grain').replace('keys', 'Keys')}</td>
+                  <td data-k="Claude said"><code>{Array.isArray(c.claude) ? c.claude.join(', ') : String(c.claude)}</code></td>
+                  <td data-k="Check">{c.pass === true ? 'right: the values reconcile in this unit' : c.rule}</td>
+                </tr>
+              ))}
+              <tr><td data-k="Item">Time</td><td data-k="Claude said" colSpan={2}>{p.time_convention}</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div className="table-wrap mt-2">
+          <table className="data stack">
+            <thead><tr><th>Line</th><th>Column</th><th>Claude proposed</th><th>Verdict</th><th>Why (plain code)</th></tr></thead>
+            <tbody>
+              {mappingVerdicts.lines.map(l => (
+                <tr key={l.id}>
+                  <td data-k="Line"><code>{l.id}</code></td>
+                  <td data-k="Column"><code>{l.sheet}!{l.column}</code> {l.header}</td>
+                  <td data-k="Claude proposed">
+                    {l.claude_load
+                      ? <>load as {l.claude_target.sales}, {l.claude_target.adjustment.toLowerCase()}{l.claude_target.multiplier_to_thousands !== 1 && <>, multiply by <code>{l.claude_target.multiplier_to_thousands}</code></>}</>
+                      : <>do not load (derived)</>}
+                  </td>
+                  <td data-k="Verdict">{l.verdict}{l.guided && <span className="tag">guided</span>}</td>
+                  <td data-k="Why" className="why">
+                    {l.reason.split('; ').map((part, i) => <span key={i} className={part.startsWith('Claude missed') ? 'miss' : undefined}>{i ? '; ' : ''}{part}</span>)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details>
         <summary>Claude's prompt and verbatim output</summary>
-        <pre className="code wrap">{mapping.prompt}</pre>
-        <pre className="code wrap">{mapping.raw_output}</pre>
+        <pre className="code">{mapping.prompt}</pre>
+        <pre className="code">{mapping.raw_output}</pre>
       </details>
     </>
   )
@@ -95,58 +136,60 @@ export function Profile() {
 
 type Status = 'all' | 'pass' | 'revised' | 'differs, likely revised' | 'not in table' | 'fail'
 
+/** 75.3 in "CAD billions" -> "$75.3 billion"; 0.8 "percent" -> "0.8%". */
+function shown(v: number | null, unit: string): string {
+  if (v === null) return 'n/a'
+  if (unit === 'percent') return `${v.toFixed(1)}%`
+  const u = unit.replace('CAD ', '').replace(/s$/, '')
+  return `$${u === 'billion' ? v.toFixed(1) : n(v)} ${u}`
+}
+
 export function Extraction() {
   const s = extraction.summary
   const [filter, setFilter] = useState<Status>('all')
-  const [all, setAll] = useState(false)
-  const matching = extraction.figures.filter(f => filter === 'all' || f.status === filter)
-  const rows = all ? matching : matching.slice(0, 12)
-  const fx = (v: number | null, unit: string) => (v === null ? 'n/a' : unit === 'percent' || unit.endsWith('billions') ? v.toFixed(1) : String(v))
+  const rows = extraction.figures.filter(f => filter === 'all' || f.status === filter)
   const opts: [Status, number][] = [['all', s.extracted], ['pass', s.pass], ['revised', s.revised], ['differs, likely revised', s.differs_likely_revised], ['not in table', s.not_in_table], ['fail', s.fail]]
   return (
     <>
       <p className="prose">
-        {claudeRunLine} It read both releases of The Daily as plain text (September data, released 2026-11-20, and August data, released 2026-10-23)
-        and returned each figure as JSON with the sentence it came from. Code then checks: is the sentence in the release, is the number in the sentence,
-        and does it equal the table at The Daily's precision.
+        {claudeRunLine} It returned each figure with its sentence. Code checks the sentence is in the release, the number is in the sentence, and
+        it equals the table at The Daily's precision.
       </p>
       <Tally items={[
         { k: 'figures extracted', v: s.extracted },
         { k: 'sentence found verbatim', v: `${s.faithful_to_text} of ${s.extracted}` },
-        { k: 'checked against the table', v: s.checked_against_table },
-        { k: "equal today's table", v: s.pass },
-        { k: 'revised since (October text)', v: s.revised + s.differs_likely_revised },
+        { k: `equal today's table, of ${s.checked_against_table}`, v: s.pass },
+        { k: 'revised since', v: s.revised + s.differs_likely_revised },
         { k: 'failed', v: s.fail },
       ]} />
       <p className="prose small muted">
-        The {s.revised} "revised" figures match the October release's own Table 1 and differ today only because August was revised.
-        The {s.differs_likely_revised} "differs, likely revised" are August e-commerce figures with no first-published table to confirm them.
-        {' '}{s.not_in_table} are outside this table (core retail, volume, the advance estimate, Toronto and Vancouver).
+        The {s.revised + s.differs_likely_revised} revised figures are August as the October release printed it. {s.not_in_table} more are outside this
+        table (core retail, volume, the advance estimate, two cities).
       </p>
-      <div className="seg mt-2" role="group" aria-label="Filter by result">
-        {opts.map(([k, c]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => { setFilter(k); setAll(false) }}>{k}<span className="n">{c}</span></button>)}
-      </div>
-      <div className="table-wrap">
-        <table className="data stack">
-          <thead><tr><th>Release</th><th>Figure</th><th className="num">Extracted</th><th className="num">Table</th><th>Result</th><th>Source sentence</th></tr></thead>
-          <tbody>
-            {rows.length === 0 && <tr><td colSpan={6} className="muted">None. Every checkable figure either equals the table or is explained by the August revision.</td></tr>}
-            {rows.map((f, i) => (
-              <tr key={i} className={f.status === 'fail' ? 'is-miss' : undefined}>
-                <td data-k="Release" className="num">{f.release_date}</td>
-                <td data-k="Figure">{f.geo}, {f.series.replaceAll('_', ' ')}, {f.measure.replaceAll('_', ' ')}, {f.ref_month}</td>
-                <td data-k="Extracted" className="num">{fx(f.value, f.unit)}{f.unit === 'percent' ? '%' : ` ${f.unit.replace('CAD ', '')}`}</td>
-                <td data-k="Table" className="num">{fx(f.table_value_today, f.unit)}</td>
-                <td data-k="Result"><b>{f.status}</b><div className="why small">{f.why}</div></td>
-                <td data-k="Sentence" className="why">{f.source_sentence}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {matching.length > rows.length && (
-        <button type="button" className="btn ghost more" onClick={() => setAll(true)}>Show all {matching.length}</button>
-      )}
+      <details className="mt-1">
+        <summary>All {s.extracted} figures with their source sentences</summary>
+        <div className="seg mt-1" role="group" aria-label="Filter by result">
+          {opts.map(([k, c]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>{k}<span className="n">{c}</span></button>)}
+        </div>
+        <div className="table-wrap">
+          <table className="data stack">
+            <thead><tr><th>Release</th><th>Figure</th><th className="num">Extracted</th><th className="num">Table</th><th>Result</th><th>Source sentence</th></tr></thead>
+            <tbody>
+              {rows.length === 0 && <tr><td colSpan={6} className="muted">None. Every checkable figure either equals the table or is explained by the August revision.</td></tr>}
+              {rows.map((f, i) => (
+                <tr key={i} className={f.status === 'fail' ? 'is-miss' : undefined}>
+                  <td data-k="Release" className="num">{f.release_date}</td>
+                  <td data-k="Figure">{f.geo}, {f.series.replaceAll('_', ' ')}, {f.measure.replaceAll('_', ' ')}, {f.ref_month}</td>
+                  <td data-k="Extracted" className="num">{shown(f.value, f.unit)}</td>
+                  <td data-k="Table" className="num">{shown(f.table_value_today, f.unit)}</td>
+                  <td data-k="Result"><b>{f.status}</b><div className="why small">{f.why}</div></td>
+                  <td data-k="Sentence" className="why">{f.source_sentence}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
     </>
   )
 }

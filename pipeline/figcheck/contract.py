@@ -59,7 +59,8 @@ def column_tests(contract: dict) -> list[dict]:
     for col in contract["columns"]:
         n = col["name"]
         if col.get("required"):
-            out.append({"test": f"test_{n}_required", "column": n, "rule": "required", "call": f'checks.required, "{n}"'})
+            numeric = ", numeric=True" if col["type"] == "integer" else ""
+            out.append({"test": f"test_{n}_required", "column": n, "rule": "required", "call": f'checks.required, "{n}"{numeric}'})
         if col["type"] == "integer":
             out.append({"test": f"test_{n}_is_integer", "column": n, "rule": "integer", "call": f'checks.integer, "{n}"'})
         if "allowed" in col:

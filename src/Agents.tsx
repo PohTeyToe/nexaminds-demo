@@ -4,7 +4,10 @@ import { session } from './data'
 const GEOS = ['Canada', 'Newfoundland and Labrador', 'Prince Edward Island', 'Nova Scotia', 'New Brunswick', 'Quebec', 'Ontario',
   'Manitoba', 'Saskatchewan', 'Alberta', 'British Columbia', 'Yukon', 'Northwest Territories', 'Nunavut']
 
-const endpoint = () => `${window.location.origin}/mcp`
+const DEPLOYED = 'https://nexaminds-demo.vercel.app/mcp'
+const isLocal = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname)
+/** The endpoint this page is served next to; a local copy shows the deployed URL to connect to. */
+const endpoint = () => (isLocal() ? DEPLOYED : `${window.location.origin}/mcp`)
 
 type Tool = 'get_retail_figure' | 'explain_difference'
 
@@ -21,22 +24,31 @@ function TryIt() {
 
   async function run(e: FormEvent) {
     e.preventDefault()
-    setBusy(true); setErr('')
+    setErr('')
     const args: Record<string, unknown> = { geo, sales, adjustment, month }
-    if (tool === 'explain_difference') args.value = Number(value.replace(/[,\s]/g, ''))
+    if (tool === 'explain_difference') {
+      const v = Number(value.replace(/[,\s]/g, ''))
+      if (!value.trim() || !Number.isFinite(v)) {
+        setOut(null)
+        setErr('Enter the value as a number in CAD thousands, for example 80993895.')
+        return
+      }
+      args.value = v
+    }
+    setBusy(true)
     try {
       const r = await fetch('/mcp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
         body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool, arguments: args } }),
       })
-      if (!r.ok) throw new Error(`The endpoint answered ${r.status}.`)
-      const j = await r.json()
-      if (j.error) throw new Error(j.error.message)
+      const j = r.ok ? await r.json().catch(() => null) : null
+      if (!j?.result) throw new Error(r.ok ? 'no result' : String(r.status))
       setOut({ text: j.result.content.map((c: { text: string }) => c.text).join('\n'), json: j.result.structuredContent ?? null, isError: !!j.result.isError })
     } catch (e2) {
       setOut(null)
-      setErr(`${(e2 as Error).message} The static preview has no /mcp; run \`npm run dev\` or \`npm run preview\` locally, or use the deployed site.`)
+      const status = /^\d+$/.test((e2 as Error).message) ? `status ${(e2 as Error).message}` : 'no answer'
+      setErr(`The tool didn't answer (${status}). Try again.`)
     } finally {
       setBusy(false)
     }
@@ -44,7 +56,7 @@ function TryIt() {
 
   return (
     <div className="try">
-      <form onSubmit={run}>
+      <form onSubmit={run} noValidate>
         <label>Tool
           <select value={tool} onChange={e => setTool(e.target.value as Tool)}>
             <option value="explain_difference">explain_difference</option>
@@ -53,7 +65,8 @@ function TryIt() {
         </label>
         {tool === 'explain_difference' && (
           <label>Value (CAD thousands)
-            <input value={value} onChange={e => setValue(e.target.value)} inputMode="numeric" aria-describedby="value-hint" />
+            <input value={value} onChange={e => setValue(e.target.value)} inputMode="numeric" required aria-required="true"
+              aria-invalid={err.startsWith('Enter') || undefined} aria-describedby="value-hint" />
           </label>
         )}
         <label>Geography
@@ -76,7 +89,7 @@ function TryIt() {
         </label>
         <button className="btn" disabled={busy}>{busy ? 'Calling...' : 'Call the tool'}</button>
       </form>
-      {tool === 'explain_difference' && <p id="value-hint" className="small muted mt-1">80993895 is the workbook's September headline. Try 16293287 with Quebec, or 2483055000 with Manitoba.</p>}
+      {tool === 'explain_difference' && <p id="value-hint" className="small muted mt-1">80993895 is the workbook's September headline. Try 16293287 with Quebec, 2483055000 with Manitoba, or 74567000 with month 2026-08.</p>}
       {err && <p className="err" role="alert">{err}</p>}
       {out && (
         <div className="mt-1" aria-live="polite">
@@ -106,24 +119,22 @@ export function Agents() {
       <div className="endpoint">
         <span className="label">Endpoint</span>
         <code>{endpoint()}</code>
-        <span className="small muted">read-only, Streamable HTTP, no login</span>
+        <span className="small muted">read-only, Streamable HTTP, no login{isLocal() && <>; this local copy also answers at <code>{window.location.origin}/mcp</code></>}</span>
       </div>
       <div className="two mt-2">
         <div className="prose">
           <h3 className="sub">Two domain tools, no SQL</h3>
-          <p><code>get_retail_figure(geo, sales, adjustment, month)</code> returns the value with its unit, definition, release status (provisional, revised or final),
-            quality code, vector, coordinate, CSV line, the first-published value when it has been revised, and the sentence in The Daily. Its output schema makes
-            those fields required, so it cannot hand back a bare number.</p>
-          <p><code>explain_difference(value, geo, sales, adjustment, month)</code> runs the same known causes as the reconciliation and returns a chip and one plain sentence.</p>
-          <p className="small muted">There is no run-SQL tool. Callers name a figure; the server decides how to find it. The tools read bundled JSON and need no secrets.</p>
+          <p><code>get_retail_figure</code> returns the value with its unit, definition, release status (never "final"), CSV line, first-published
+            value and the sentences in The Daily that print it. The output schema requires every one of those.</p>
+          <p><code>explain_difference</code> runs the reconciliation's causes, a rounded headline and a pre-revision value included, and returns a
+            chip and one plain sentence.</p>
+          <p className="small muted">No run-SQL tool: callers name a figure, the server finds it.</p>
         </div>
         <div className="prose">
           <h3 className="sub">Connect it</h3>
           <p className="small">Claude Code:</p>
-          <pre className="code wrap">claude mcp add --transport http figure-check {endpoint()}</pre>
-          <p className="small mt-1">Any MCP client that takes a JSON config:</p>
-          <pre className="code">{JSON.stringify({ mcpServers: { 'figure-check': { type: 'http', url: endpoint() } } }, null, 2)}</pre>
-          <p className="small mt-1">Claude.ai and Claude Desktop: add it as a custom connector with this URL.</p>
+          <pre className="code">claude mcp add --transport http figure-check {endpoint()}</pre>
+          <p className="small mt-1">Other MCP clients: <code>{JSON.stringify({ type: 'http', url: endpoint() })}</code>. Claude.ai and Claude Desktop: add the URL as a custom connector.</p>
         </div>
       </div>
 
@@ -132,16 +143,27 @@ export function Agents() {
 
       <h3 className="sub">A recorded Claude session</h3>
       <p className="prose small">
-        <span className="tag">recorded</span> {session.label.replace('Recorded session: real', 'Real')} Model <code>{session.model_reported_by_cli}</code>,{' '}
-        {session.recorded_utc.replace('T', ' ').replace('Z', ' UTC')}, {session.turns.length} questions in one session, {calls} tool calls. Built-in tools were off; only these two were allowed.
+        <span className="tag">recorded</span> Real output of the Claude Code CLI calling this endpoint, saved verbatim: <code>{session.model_reported_by_cli}</code>,{' '}
+        {session.recorded_utc.replace('T', ' ').replace('Z', ' UTC')}, {session.turns.length} questions, {calls} tool calls, built-in tools off.
       </p>
       <details>
         <summary>Command and system prompt</summary>
-        <pre className="code wrap">{session.cli_command}</pre>
+        <pre className="code">{session.cli_command}</pre>
       </details>
       <div className="mt-1">
-        {session.turns.map((t, i) => (
-          <div className="turn" key={i}>
+        {session.turns.slice(0, 1).map((t, i) => <Turn t={t} key={i} />)}
+        <details className="mt-1">
+          <summary>The other {session.turns.length - 1} questions, including a pasted pre-revision August figure</summary>
+          {session.turns.slice(1).map((t, i) => <Turn t={t} key={i} />)}
+        </details>
+      </div>
+    </>
+  )
+}
+
+function Turn({ t }: { t: (typeof session.turns)[number] }) {
+  return (
+          <div className="turn">
             <p className="q">{t.question}</p>
             {(t.steps as Step[]).filter(s => s.kind === 'tool_call').map((s, j) => (
               <details className="call" key={j}>
@@ -152,8 +174,5 @@ export function Agents() {
             {(t.steps as Step[]).every(s => s.kind !== 'tool_call') && <p className="small muted mt-1">No tool call: it answered from the figure it fetched in the turn before.</p>}
             <p className="answer">{t.answer}</p>
           </div>
-        ))}
-      </div>
-    </>
   )
 }

@@ -19,6 +19,12 @@ from . import checks, daily_refs, datasets
 SA, NSA = "Seasonally adjusted", "Unadjusted"
 TOTAL, ECOM = "Total retail sales", "Retail e-commerce sales"
 PARTS_ROUNDING = 10   # thousands; the contract's parts_sum_to_canada tolerance
+# What the prompt already told Claude: its copy of the contract says total retail
+# sales "already includes e-commerce ... never add it to the total", and the
+# prompt says derived columns should not be loaded. Catching the double count is
+# therefore guided, not found; it is reported but not scored.
+GUIDED = ("total plus e-commerce", "e-commerce / (total")
+GUIDED_WHY = "guided: the contract in the prompt says e-commerce is inside the total and must never be added to it"
 ISSUE_OF = {"other adjustment": "adjustment", "total plus e-commerce": "definition",
             "e-commerce / (total": "definition", "earlier month": "timing", "dollars, not thousands": "unit"}
 
@@ -110,16 +116,12 @@ def check_mapping(saved: dict, wb: dict, recon: dict, t: pd.DataFrame) -> dict:
         for f in figs:
             r = by_fig[f["figure_id"]]
             found = _issue(r["explained_by"]) if r["chip"] != "match" else None
-            if not best["load"] and r["chip"] != "match" and (r["explained_by"] or "").startswith(("total plus", "e-commerce /")):
-                # A derived column that is not loaded: its double count is handled by not loading it.
-                found_note = "handled by not loading the column"
-            else:
-                found_note = None
+            guided = r["chip"] != "match" and (r["explained_by"] or "").startswith(GUIDED)
             fl = flagged.get(f["cell"])
             if found and fl:
                 agreement = "caught" if fl["issue"] == found else "caught, wrong reason"
             elif found and not fl:
-                agreement = "handled" if found_note else "missed"
+                agreement = "handled by not loading" if not best["load"] else "missed"
             elif fl and not found:
                 agreement = "false alarm"
             else:
@@ -127,12 +129,14 @@ def check_mapping(saved: dict, wb: dict, recon: dict, t: pd.DataFrame) -> dict:
             cells.append({"cell": f["cell"], "figure_id": f["figure_id"], "check_found": found,
                           "check_chip": r["chip"], "check_explained_by": r["explained_by"],
                           "claude_flag": fl["issue"] if fl else None, "claude_note": fl["note"] if fl else None,
-                          "agreement": agreement, **({"note": found_note} if found_note else {})})
+                          "agreement": agreement, "guided": guided, "column_loaded": bool(best["load"]),
+                          **({"note": GUIDED_WHY} if guided else {})})
         missed = [c["cell"] for c in cells if c["agreement"] == "missed"]
         verdict = "corrected" if problems else "accepted"
         reason = "; ".join(problems) if problems else (
             f"{best.get('cells_reconciling', 'all')} of {best.get('cells_total', len(figs))} cells reconcile with this mapping"
-            if best["load"] else "right not to load it: " + best["why"])
+            if best["load"] else "right not to load it: " + best["why"]
+            + ". Guided: the prompt says derived columns should not be loaded, and its contract says never add e-commerce to the total")
         caught_cells = [c["cell"] for c in cells if c["agreement"].startswith("caught")]
         if best["load"] and caught_cells:
             reason += f"; Claude flagged {', '.join(caught_cells)} correctly"
@@ -143,15 +147,18 @@ def check_mapping(saved: dict, wb: dict, recon: dict, t: pd.DataFrame) -> dict:
         if false_alarms:
             reason += f"; false alarm on {', '.join(false_alarms)}"
         lines.append({**_line_head(m), "verdict": verdict, "reason": reason, "best_mapping_by_code": best,
-                      "cells": cells, "missed_cells": missed})
+                      "guided": not best["load"], "cells": cells, "missed_cells": missed})
 
     unmapped = [f"{s}!{c}" for (s, c) in figs_by_col if (s, c) not in seen]
     profile = _check_profile(saved["parsed"].get("profile", {}), figs_by_col, ref)
     observations = _check_observations(saved["parsed"].get("profile", {}), wb, recon, ref)
     all_cells = [c for line in lines for c in line["cells"]]
-    count = lambda k: sum(c["agreement"] == k for c in all_cells)
+    scored = [c for c in all_cells if not c["guided"]]
+    guided = [c for c in all_cells if c["guided"]]
+    count = lambda cells, k: sum(c["agreement"] == k for c in cells)
     return {
-        "note": "Verdicts are computed by plain code from the trusted table and the reconciliation; Claude's text is not trusted.",
+        "note": "Verdicts are computed by plain code from the trusted table and the reconciliation; Claude's text is not trusted. "
+                "Only what the prompt did not give away is scored: " + GUIDED_WHY + ", so those cells are reported but not scored.",
         "model": saved["models_reported_by_cli"], "run_utc": saved["run_utc"],
         "lines": lines,
         "unmapped_columns": unmapped,
@@ -161,9 +168,14 @@ def check_mapping(saved: dict, wb: dict, recon: dict, t: pd.DataFrame) -> dict:
             "mapping_lines": len(lines),
             "accepted": sum(l["verdict"] == "accepted" for l in lines),
             "corrected": sum(l["verdict"] == "corrected" for l in lines),
-            "cells_caught": count("caught"), "cells_caught_wrong_reason": count("caught, wrong reason"),
-            "cells_missed": count("missed"), "cells_false_alarm": count("false alarm"),
-            "cells_handled_by_not_loading": count("handled"),
+            "guided_lines": sum(l["guided"] for l in lines),
+            "cells_wrong_scored": sum(c["check_found"] is not None for c in scored),
+            "cells_caught": count(scored, "caught"), "cells_caught_wrong_reason": count(scored, "caught, wrong reason"),
+            "cells_missed": count(scored, "missed"), "cells_false_alarm": count(all_cells, "false alarm"),
+            "cells_guided": len(guided),
+            "cells_guided_flagged": sum(c["claude_flag"] is not None for c in guided),
+            "cells_in_columns_not_loaded": sum(not c["column_loaded"] for c in all_cells),
+            "cells_handled_by_not_loading": count(all_cells, "handled by not loading"),
             "profile_checks_passed": sum(p["pass"] for p in profile if p["pass"] is not None),
             "profile_checks_total": sum(p["pass"] is not None for p in profile),
         },
@@ -180,11 +192,12 @@ def _check_profile(p: dict, figs_by_col: dict, ref: dict) -> list[dict]:
     out = []
     grain = {"ref_date", "geo", "sales", "adjustment"}
     g = set(p.get("grain_columns") or [])
-    out.append({"item": "grain_columns", "claude": sorted(g), "expected": sorted(grain), "pass": g == grain or g == grain | {"naics"},
-                "rule": "same set as the contract grain (naics allowed, it is constant)"})
+    given = "given in the contract the prompt included; not scored"
+    out.append({"item": "grain_columns", "claude": sorted(g), "expected": sorted(grain), "pass": None,
+                "same_as_contract": g == grain or g == grain | {"naics"}, "rule": given})
     k = set(p.get("keys") or [])
-    out.append({"item": "keys", "claude": sorted(k), "expected": sorted(grain), "pass": k == grain or k == grain | {"naics"},
-                "rule": "same set as the contract primary key (naics allowed)"})
+    out.append({"item": "keys", "claude": sorted(k), "expected": sorted(grain), "pass": None,
+                "same_as_contract": k == grain or k == grain | {"naics"}, "rule": given})
     sheet_unit: dict[str, str] = {}
     for (sheet, _), figs in figs_by_col.items():
         b = best_mapping(figs, ref)
@@ -234,12 +247,16 @@ def _check_observations(p: dict, wb: dict, recon: dict, ref: dict) -> list[dict]
             "verdict": "right" if gap == 0 else "wrong conclusion",
             "reason": ("the residual equals the territories' real total" if gap == 0 else
                        f"the subtraction is right, but the territories' real total is {territories:,}; the extra {gap:,} is "
-                       + (", ".join(f"{c['figure_id']} ({c['chip']}, {-c['difference_thousands']:,})" for c in culprits)
-                          + (f" plus {gap - explained:,} of rounding" if gap != explained else "") if matched
+                       + (", ".join(f"{c['figure_id']} ({c['chip']}, {-c['difference_thousands']:,.0f})" for c in culprits)
+                          + (_rounding(gap - explained) if gap != explained else "") if matched
                           else "not explained by any reconciled cell")
                        + ", so 'plausible' hid an error"),
         })
     return out
+
+
+def _rounding(r: float) -> str:
+    return f" {'plus' if r > 0 else 'less'} {abs(r):,.0f} of rounding"
 
 
 # ---------------- (b) proposed tests ----------------
@@ -363,8 +380,7 @@ def _table1_value(rel: dict, geo: str, ref_month: str) -> tuple[int, str] | None
     row = next((r for r in t1["rows"] if r[0] == geo), None)
     if not row:
         return None
-    name = daily_refs.month_name(ref_month)
-    j = next((j for j, c in enumerate(t1["columns"]) if c.startswith(name)), None)
+    j = next((j for j, m, _ in daily_refs.level_columns(t1) if m == ref_month), None)
     return (int(row[j].replace(",", "")), t1["columns"][j]) if j is not None else None
 
 

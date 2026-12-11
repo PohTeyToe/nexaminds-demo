@@ -16,12 +16,13 @@ describe('data loading', () => {
     expect(GEOS).toHaveLength(14)
   })
 
-  it('marks only the latest month provisional and the month before it revised', () => {
+  it('takes release status from the source flags and never calls a month final', () => {
     const status = (m: string) => new Set(ROWS.filter(r => r.ref_date === m).map(r => r.release_status))
     expect(LATEST_MONTH).toBe('2026-09')
     expect(status('2026-09')).toEqual(new Set(['provisional']))
     expect(status('2026-08')).toEqual(new Set(['revised']))
-    expect(status('2026-07')).toEqual(new Set(['final']))
+    expect(status('2026-07')).toEqual(new Set(['subject to revision']))
+    expect(ROWS.some(r => (r.release_status as string) === 'final')).toBe(false)
   })
 })
 
@@ -60,9 +61,30 @@ describe('get_retail_figure', () => {
     expect(() => getRetailFigure({ ...q, geo: 'Canada', month: '2026-9' })).toThrow(/YYYY-MM/)
   })
 
-  it('points unadjusted figures at the note that The Daily quotes adjusted figures only', () => {
-    const refs = dailyRefs('Canada', 'Total retail sales', 'Unadjusted', '2026-09')
-    expect(refs.every(r => r.note === 'The Daily quotes seasonally adjusted figures only.')).toBe(true)
+  it('cites only sentences that print the number, and says so when none does', () => {
+    expect(dailyRefs('Canada', 'Total retail sales', 'Unadjusted', '2026-09')).toEqual([])
+    const f = getRetailFigure({ geo: 'Canada', sales: 'Total retail sales', adjustment: 'Unadjusted', month: '2026-09' })
+    expect(f.daily_note).toMatch(/seasonally adjusted figures only/)
+    expect(f.first_published).toBeNull()
+  })
+
+  it('reads Table 1 level columns only, never a % change column that starts with the month', () => {
+    const refs = dailyRefs('Canada', 'Total retail sales', 'Seasonally adjusted', '2025-09')
+    expect(refs.map(r => [r.id, r.printed])).toEqual([['Table 1, Canada, September 2025', '70,059 million']])
+    expect(JSON.stringify(refs)).not.toMatch(/7\.5 millions/)
+  })
+
+  it('does not call a value flagged r first-published', () => {
+    const f = getRetailFigure({ geo: 'Canada', sales: 'Total retail sales', adjustment: 'Seasonally adjusted', month: '2026-07' })
+    expect(f.first_published).toBeNull()
+    expect(f.first_published_note).toMatch(/flags July 2026 r \(revised\)/)
+  })
+
+  it('explains why August e-commerce has no exact first-published value', () => {
+    const f = getRetailFigure({ geo: 'Canada', sales: 'Retail e-commerce sales', adjustment: 'Seasonally adjusted', month: '2026-08' })
+    expect(f.first_published).toBeNull()
+    expect(f.first_published_note).toMatch(/only as "\$5\.6 billion".*billions/)
+    expect(f.daily[0].note).toMatch(/before a revision.*\$5\.7 billion/)
   })
 })
 
@@ -90,6 +112,27 @@ describe('explain_difference', () => {
     expect(r.chip).toBe('unexplained')
     expect(r.explained_by).toBeNull()
     expect(r.sentence).toMatch(/no known cause fits/)
+  })
+
+  const aug = { geo: 'Canada', sales: 'Total retail sales' as Sales, adjustment: 'Seasonally adjusted' as Adjustment, month: '2026-08' }
+
+  it('recognises August as first published and says by how much it was revised', () => {
+    const r = explainDifference({ ...aug, value: 74_567_000 })
+    expect(r.chip).toBe('timing difference')
+    expect(r.explained_by).toBe('first-published figure in The Daily 2026-10-23 (74,567 million), revised since')
+    expect(r.sentence).toMatch(/first published on 2026-10-23.*revised since by \+\$147\.5 million/)
+  })
+
+  it("recognises The Daily's rounded headline at its stated precision", () => {
+    expect(explainDifference({ ...aug, value: 74_600_000 }).explained_by).toBe('first-published figure in The Daily 2026-10-23 ($74.6 billion), revised since')
+    const sep = explainDifference({ ...aug, month: '2026-09', value: 75_300_000 })
+    expect([sep.chip, sep.explained_by]).toEqual(['match', 'rounded figure printed in The Daily 2026-11-20 ($75.3 billion)'])
+    expect(sep.sentence).toMatch(/good to \$50\.0 million either way/)
+  })
+
+  it('finds a later month filed under an earlier label', () => {
+    const r = explainDifference({ value: 16_431_182, geo: 'Quebec', sales: 'Total retail sales', adjustment: 'Seasonally adjusted', month: '2026-08' })
+    expect([r.chip, r.explained_by]).toEqual(['timing difference', 'later month: 2026-09'])
   })
 
   it('matches a rounded figure only when a tolerance is given', () => {

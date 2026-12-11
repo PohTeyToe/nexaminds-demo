@@ -33,16 +33,23 @@ def read_full(csv_path) -> pd.DataFrame:
     return df
 
 
-def release_status(ref_date: pd.Series) -> pd.Series:
-    """Latest month is provisional ('p' in The Daily's Table 1), the month before
-    it was revised in this release ('r'); older months are final for this release
-    (still open to Statistics Canada's annual revisions)."""
-    months = sorted(ref_date.unique())
-    latest, previous = months[-1], months[-2]
-    return ref_date.map(lambda m: "provisional" if m == latest else "revised" if m == previous else "final")
+STATUS_BY_FLAG = {"p": "provisional", "r": "revised"}
+UNFLAGGED = "subject to revision"
 
 
-def load_subset(csv_path) -> pd.DataFrame:
+def release_status(ref_date: pd.Series, flags: dict[str, str]) -> pd.Series:
+    """Status from the source's own flags, the ones the release prints on its
+    Table 1 columns: p (preliminary) is provisional, r is revised. Months with no
+    flag are 'subject to revision': nothing marks them final, and The Daily says
+    seasonally adjusted data remain subject to revision."""
+    latest = max(ref_date.unique())
+    if flags.get(latest) != "p":
+        raise ValueError(f"the release does not mark the table's latest month {latest} preliminary: {flags}")
+    return ref_date.map(lambda m: STATUS_BY_FLAG.get(flags.get(m, ""), UNFLAGGED))
+
+
+def load_subset(csv_path, flags: dict[str, str]) -> pd.DataFrame:
+    """flags: month -> p or r, from the pinned release (daily_refs.month_flags)."""
     full = read_full(csv_path)
     s = full[
         full["GEO"].isin(GEOS)
@@ -54,7 +61,7 @@ def load_subset(csv_path) -> pd.DataFrame:
         raise ValueError("subset has empty values")
     s["value"] = s["value"].astype("int64")
     s["csv_line"] = s["csv_line"].astype("int64")
-    s["release_status"] = release_status(s["ref_date"])
+    s["release_status"] = release_status(s["ref_date"], flags)
     s["geo"] = pd.Categorical(s["geo"], GEOS)
     s = s.sort_values(["ref_date", "geo", "sales", "adjustment"]).reset_index(drop=True)
     s["geo"] = s["geo"].astype(str)

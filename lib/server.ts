@@ -2,13 +2,13 @@
 // No run-SQL tool: callers name a figure, the server decides how to find it.
 import { McpServer } from '@modelcontextprotocol/server'
 import * as z from 'zod/v4'
-import { COVERAGE, FigureError, explainDifference, getRetailFigure, type Adjustment, type Sales } from './retail.js'
+import { COVERAGE, FigureError, RELEASE_STATUSES, explainDifference, getRetailFigure, type Adjustment, type Sales } from './retail.js'
 
 export const SERVER_NAME = 'figure-check'
 
 export const INSTRUCTIONS = `This server answers questions about Canadian retail sales from one trusted source: ${COVERAGE}
 Rules when answering with it:
-1. Quote a figure only with the unit, adjustment and release status the tool returns. Say "provisional" when it is.
+1. Quote a figure only with the unit, adjustment and release status the tool returns. Say "provisional" when it is. No month is final.
 2. Values are in thousands of dollars. 75311406 means $75.3 billion.
 3. When someone's number differs from the official one, call explain_difference before guessing why.
 4. Cite the source the tool returns (table, vector, and The Daily sentence when there is one).
@@ -22,7 +22,7 @@ const geoIn = z.string().min(2).max(40).describe('Canada, a province or a territ
 const SALES: Record<string, Sales> = { total: 'Total retail sales', ecommerce: 'Retail e-commerce sales' }
 const ADJ: Record<string, Adjustment> = { seasonally_adjusted: 'Seasonally adjusted', unadjusted: 'Unadjusted' }
 
-const dailyOut = z.object({ release_date: z.string(), kind: z.string(), id: z.string(), text: z.string(), url: z.string(), note: z.string().optional() })
+const dailyOut = z.object({ release_date: z.string(), kind: z.string(), id: z.string(), label: z.string(), text: z.string(), url: z.string(), printed: z.string(), note: z.string().optional() })
 const figureOut = z.object({
   geo: z.string(),
   sales: z.string(),
@@ -32,7 +32,7 @@ const figureOut = z.object({
   unit: z.literal('CAD thousands'),
   display: z.string(),
   definition: z.string().min(1),
-  release_status: z.enum(['provisional', 'revised', 'final']),
+  release_status: z.enum(RELEASE_STATUSES),
   release_status_meaning: z.string(),
   quality: z.string(),
   source: z.object({
@@ -40,7 +40,9 @@ const figureOut = z.object({
     delta_version: z.number(), retrieved_utc: z.string(), as_released: z.string(),
   }),
   first_published: z.object({ release: z.string(), column: z.string(), millions: z.number(), revision_millions: z.number(), note: z.string() }).nullable(),
+  first_published_note: z.string(),
   daily: z.array(dailyOut),
+  daily_note: z.string().nullable(),
   attribution: z.string(),
 })
 
@@ -50,8 +52,9 @@ function figureText(f: z.infer<typeof figureOut>): string {
     `Status: ${f.release_status}. Quality code ${f.quality}.`,
     `Source: table ${f.source.table}, vector ${f.source.vector}, coordinate ${f.source.coordinate}, ${f.source.csv_file} line ${f.source.csv_line}.`,
   ]
-  if (f.first_published) lines.push(`First published ${f.first_published.release} (${f.first_published.column}) as ${f.first_published.millions.toLocaleString('en-US')} million; revised since by ${f.first_published.revision_millions >= 0 ? '+' : ''}${f.first_published.revision_millions.toFixed(1)} million.`)
-  for (const d of f.daily) lines.push(`The Daily ${d.release_date} (${d.id}): "${d.text}"`)
+  lines.push(f.first_published_note)
+  for (const d of f.daily) lines.push(`${d.label}: "${d.text}"${d.note ? ` (${d.note})` : ''}`)
+  if (f.daily_note) lines.push(f.daily_note)
   lines.push(`Definition: ${f.definition}`)
   return lines.join('\n')
 }
@@ -70,8 +73,8 @@ export function createServer() {
       title: 'Get an official retail figure',
       description:
         'Return one Statistics Canada monthly retail sales figure with its unit, definition, seasonal adjustment, ' +
-        'release status (provisional, revised or final), data quality code, table vector and coordinate, the CSV line it came from, ' +
-        'the first-published value when it has been revised, and the sentence or Table 1 cell in The Daily that quotes it.',
+        'release status (provisional, revised or subject to revision; never final), data quality code, table vector and coordinate, the CSV line it came from, ' +
+        'the first-published value when it has been revised (or why it is not on file), and only the sentences or Table 1 cells in The Daily that print this number.',
       inputSchema: z.object({ geo: geoIn, sales: salesIn, adjustment: adjustmentIn, month: monthIn }),
       outputSchema: figureOut,
       annotations: { readOnlyHint: true, openWorldHint: false },
@@ -92,7 +95,8 @@ export function createServer() {
       title: 'Explain why a number differs from the official figure',
       description:
         'Given a value someone quotes (in CAD thousands) and the figure it claims to be, test the known causes in a fixed order: ' +
-        'the other seasonal adjustment, e-commerce added on top of a total that already contains it, an earlier month carried forward, ' +
+        'the other seasonal adjustment, e-commerce added on top of a total that already contains it, an earlier or later month filed under this one, ' +
+        'the figure as The Daily printed it (a rounded headline, or the first-published value before a revision), ' +
         'and dollars entered where thousands were declared. Returns a chip (match, definition difference, timing difference, unit error ' +
         'or unexplained), the cause, the official figure and one plain sentence a business user can act on.',
       inputSchema: z.object({
@@ -102,7 +106,7 @@ export function createServer() {
         adjustment: adjustmentIn,
         month: monthIn,
         tolerance_thousands: z.number().min(0).max(1_000_000).optional()
-          .describe('How far off still counts as the same number. Default 0 (exact). Use 50000 for a value rounded to $0.1 billion.'),
+          .describe('How far off still counts as the same number. Default 0 (exact). A rounded headline typed as printed (74600000 for "$74.6 billion") is recognised without a tolerance.'),
       }),
       outputSchema: z.object({
         claimed: z.object({ geo: z.string(), sales: z.string(), adjustment: z.string(), month: z.string(), value: z.number(), unit: z.literal('CAD thousands') }),

@@ -115,7 +115,7 @@ def test_scalar_factor_allowed_values(ds):
 def test_value_required(ds):
     """Column value: required."""
     name, df, trusted = ds
-    _run("test_value_required", ds, checks.required, "value")
+    _run("test_value_required", ds, checks.required, "value", numeric=True)
 
 
 def test_value_is_integer(ds):
@@ -175,13 +175,13 @@ def test_release_status_required(ds):
 def test_release_status_allowed_values(ds):
     """Column release_status: allowed."""
     name, df, trusted = ds
-    _run("test_release_status_allowed_values", ds, checks.allowed, "release_status", ['provisional', 'revised', 'final'])
+    _run("test_release_status_allowed_values", ds, checks.allowed, "release_status", ['provisional', 'revised', 'subject to revision'])
 
 
 def test_csv_line_required(ds):
     """Column csv_line: required."""
     name, df, trusted = ds
-    _run("test_csv_line_required", ds, checks.required, "csv_line")
+    _run("test_csv_line_required", ds, checks.required, "csv_line", numeric=True)
 
 
 def test_csv_line_is_integer(ds):

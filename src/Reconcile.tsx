@@ -1,5 +1,9 @@
+import { useEffect, useRef, type Ref } from 'react'
 import { chipCounts, delta, figures, workbook, type Chip, type Figure, type Trace } from './data'
 import { ChipTag, isMiss, n, pct, signed } from './ui'
+
+/** Sheets and trace stack in one column below this width (matches styles.css). */
+export const stacked = () => window.matchMedia('(max-width: 960px)').matches
 
 const byId = new Map(figures.map(f => [f.figure_id, f]))
 const wbById = new Map(workbook.figures.map(f => [f.figure_id, f]))
@@ -21,7 +25,7 @@ function Sheet({ name, selected, onSelect }: { name: (typeof SHEETS)[number]; se
         <span className="tag mock">mock</span>
         <span>{meta.title}. {meta.note.replace(' Source: Statistics Canada table 20-10-0056-01.', '')}</span>
       </div>
-      <div className="grid-wrap">
+      <div className="grid-wrap" tabIndex={-1}>
         <table className="grid">
           <thead>
             <tr>
@@ -68,13 +72,22 @@ function mergeRows(rows: Trace['statcan']['rows']) {
   return [...m.values()]
 }
 
-function TraceView({ f }: { f: Figure }) {
+const FORMULA_REF = /^=(\w+)!([A-Z]+\d+)$/
+
+function Cite({ d }: { d: Trace['daily'][number] }) {
+  return <a className="cite" href={d.url} target="_blank" rel="noreferrer">{d.label}</a>
+}
+
+function TraceView({ f, at }: { f: Figure; at: Ref<HTMLElement> }) {
   const t = f.trace
   const wb = wbById.get(f.figure_id)!
+  const ref = t.workbook_cell.formula?.match(FORMULA_REF)
+  const refCell = ref ? wbById.get(`${ref[1]}!${ref[2]}`) : undefined
+  const payoff = t.daily[0]
   const sqlLines = t.transform.sql.split('\n').length
   const hit = f.explained_by
   return (
-    <aside className="trace" aria-live="polite" aria-label={`Trace for ${f.figure_id}`}>
+    <aside className="trace" ref={at} aria-live="polite" aria-label={`Trace for ${f.figure_id}`}>
       <div className="trace-head">
         <div className="id"><span>{f.figure_id}</span><ChipTag chip={f.chip} /></div>
         <p className="say">{f.sentence}</p>
@@ -84,20 +97,25 @@ function TraceView({ f }: { f: Figure }) {
           <div><span className="label">Difference</span><span className="num">{f.difference === null ? 'n/a' : f.unit === 'ratio' ? `${signed(f.difference * 100, 2)} pts` : signed(f.difference)}</span></div>
         </div>
         <p className="small muted mt-1">{f.unit === 'ratio' ? 'A ratio.' : 'CAD thousands.'} {hit && f.chip !== 'match' ? <>Explained by: <code>{hit}</code>.</> : null}</p>
+        {payoff && (
+          <blockquote className="daily payoff">
+            <Cite d={payoff} />
+            {payoff.text}
+          </blockquote>
+        )}
       </div>
       <ol className="hops">
         <li>
           <div className="hop-title">Workbook cell <span>(mock, errors planted)</span></div>
           <dl className="kv">
-            <dt>Cell</dt><dd><code>{t.workbook_cell.cell}</code>{t.workbook_cell.formula && <> holds <code>{t.workbook_cell.formula}</code></>}</dd>
-            <dt>Labels</dt><dd>{t.workbook_cell.row_label} / {t.workbook_cell.column_label}</dd>
+            <dt>Cell</dt><dd><code>{t.workbook_cell.cell}</code>{t.workbook_cell.formula && <> holds <code>{t.workbook_cell.formula}</code></>}
+              {refCell?.formula && <>, and <code>{refCell.figure_id}</code> holds <code>{refCell.formula}</code></>}</dd>
             <dt>Claims</dt><dd>{Object.values(wb.claimed).join(' | ')}</dd>
           </dl>
-          <p className="small muted mt-1">{t.transform.how_claimed}</p>
         </li>
         <li>
           <div className="hop-title">Transform <span>({t.transform.engine})</span></div>
-          <p className="small mt-1">One query lists every known way this value could arise; plain code takes the first exact match in a fixed order.</p>
+          <p className="small mt-1">One query lists every known cause; code takes the first exact match.</p>
           <details>
             <summary>What the code tried ({f.candidates.length} candidates)</summary>
             <div className="table-wrap">
@@ -125,7 +143,7 @@ function TraceView({ f }: { f: Figure }) {
           <dl className="kv">
             <dt>Table</dt><dd><code>{t.delta.table}</code></dd>
             <dt>Rows</dt><dd>{[...new Map(t.delta.rows.map(r => [r.csv_line, r])).values()].map(r => <span key={r.csv_line}><code>csv_line {r.csv_line}</code>{' '}</span>)}</dd>
-            <dt>Written</dt><dd>{delta.commit.timestamp_utc}, from the zip with sha256 <code>{delta.commit.source_sha256.slice(0, 12)}...</code></dd>
+            <dt>Source</dt><dd>zip sha256 <code>{delta.commit.source_sha256.slice(0, 12)}...</code></dd>
           </dl>
         </li>
         <li>
@@ -142,13 +160,12 @@ function TraceView({ f }: { f: Figure }) {
           ))}
         </li>
         <li>
-          <div className="hop-title">The Daily <span>(the release text)</span></div>
-          {t.daily.length === 0 && <p className="small muted mt-1">Neither release on file quotes this month; it is checked against the table alone.</p>}
-          {t.daily.map((d, i) => (
+          <div className="hop-title">The Daily <span>(only places that print this number)</span></div>
+          {t.daily.length === 0 && <p className="small muted mt-1">Neither release on file prints this figure; it is checked against the table alone.</p>}
+          {t.daily.slice(1).map((d, i) => (
             <blockquote className="daily" key={i}>
-              <cite>{d.release_date}, {d.kind === 'table1_cell' ? '' : d.kind === 'indicator_box' ? 'indicator box ' : 'sentence '}<a href={d.url} target="_blank" rel="noreferrer">{d.id}</a></cite>
+              <Cite d={d} />
               {d.text}
-              {d.note && <span className="muted"> ({d.note})</span>}
             </blockquote>
           ))}
         </li>
@@ -159,17 +176,36 @@ function TraceView({ f }: { f: Figure }) {
 
 export function Reconcile({ selected, onSelect }: { selected: string; onSelect: (id: string) => void }) {
   const f = byId.get(selected)!
+  const traceRef = useRef<HTMLElement>(null)
+  const picked = useRef(false)
+  useEffect(() => {
+    // Keep the picked cell in view inside its (scrollable) grid, e.g. Canada!D10 on a phone.
+    const cell = document.querySelector<HTMLElement>('.cell[aria-pressed=true]')
+    const wrap = cell?.closest<HTMLElement>('.grid-wrap')
+    if (cell && wrap) {
+      const right = cell.offsetLeft + cell.offsetWidth - wrap.clientWidth
+      if (right > wrap.scrollLeft) wrap.scrollLeft = right
+      else if (cell.offsetLeft < wrap.scrollLeft) wrap.scrollLeft = cell.offsetLeft
+    }
+    // On a phone the trace sits below all four sheets: bring it up after a tap.
+    if (picked.current && stacked()) traceRef.current?.scrollIntoView({ block: 'start' })
+    picked.current = false
+  }, [selected])
+  const pick = (id: string) => { picked.current = true; onSelect(id) }
   return (
     <>
-      <div className="chip-row" aria-label="Chip counts">
-        {(Object.keys(chipCounts) as Chip[]).map(c => <ChipTag key={c} chip={c} count={chipCounts[c]} />)}
-      </div>
-      <p className="small muted mt-1">{figures.length} figures in the workbook. Every one gets exactly one chip; click any cell to trace it.</p>
+      <ul className="chip-tally" aria-label="Figures per chip">
+        {(Object.keys(chipCounts) as Chip[]).map(c => <li key={c}><ChipTag chip={c} count={chipCounts[c]} /></li>)}
+      </ul>
+      <p className="small muted mt-1 prose">
+        {figures.length} figures, one chip each. In a retailer's own data the same chips catch a fiscal 4-4-5 period read as a calendar month
+        (timing) and sales gross of returns set against a net total (definition).
+      </p>
       <div className="recon mt-2">
         <div>
-          {SHEETS.map(s => <Sheet key={s} name={s} selected={selected} onSelect={onSelect} />)}
+          {SHEETS.map(s => <Sheet key={s} name={s} selected={selected} onSelect={pick} />)}
         </div>
-        <TraceView f={f} />
+        <TraceView f={f} at={traceRef} />
       </div>
     </>
   )

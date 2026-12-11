@@ -20,6 +20,7 @@ const QUESTIONS = [
   "Our dashboard says Canadian retail sales were $81.0 billion in September 2026. The cell behind it holds 80,993,895 (in $ thousands). The news said $75.3 billion. Which one is right, and why don't they match?",
   'Can I put the September number in the board deck as final?',
   "Our sheet has Quebec's September 2026 retail sales at 16,293,287 thousand. Is that right?",
+  'Our August 2026 slide says Canadian retail sales were $74,567 million. Is that still right?',
 ]
 
 const server = createServer((req, res) => void handleNode(req, res))
@@ -89,7 +90,7 @@ const session = {
   recorded_utc: started.toISOString().replace(/\.\d+Z$/, 'Z'),
   model_requested: MODEL,
   model_reported_by_cli: init?.model ?? null,
-  cli: 'Claude Code CLI (claude -p, stream-json, one session, three turns)',
+  cli: `Claude Code CLI (claude -p, stream-json, one session, ${QUESTIONS.length} turns)`,
   cli_command: `claude ${args.map(a => (a === cfg ? '<temp mcp.json>' : /\s/.test(a) || a === '' ? JSON.stringify(a) : a)).join(' ')}`,
   mcp_server: 'this repo\'s /mcp handler, run locally (scripts/record-session.ts)',
   tools_available: (init?.tools ?? []).filter((t: string) => t.startsWith('mcp__')),

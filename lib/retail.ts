@@ -3,13 +3,12 @@
 // definition, release status and source coordinate, or not at all.
 import subsetJson from '../data/statcan_subset.json' with { type: 'json' }
 import contractJson from '../data/contract_docs.json' with { type: 'json' }
-import revisionJson from '../data/revision.json' with { type: 'json' }
-import novJson from '../data/sources/daily_2026-11-20_retail_september.json' with { type: 'json' }
-import octJson from '../data/sources/daily_2026-10-23_retail_august.json' with { type: 'json' }
+import printedJson from '../data/printed_figures.json' with { type: 'json' }
 
 export type Sales = 'Total retail sales' | 'Retail e-commerce sales'
 export type Adjustment = 'Seasonally adjusted' | 'Unadjusted'
-export type ReleaseStatus = 'provisional' | 'revised' | 'final'
+export type ReleaseStatus = 'provisional' | 'revised' | 'subject to revision'
+export const RELEASE_STATUSES = ['provisional', 'revised', 'subject to revision'] as const
 
 export interface Row {
   csv_line: number
@@ -24,21 +23,22 @@ export interface Row {
   release_status: ReleaseStatus
 }
 
-interface Release {
-  release_date: string
-  ref_month: string
-  url: string
-  sentences: { id: string; text: string }[]
-  indicator_boxes: { id: string; geo_label: string; value: string; ref_period: string; monthly_change: string }[]
-  table1: { url: string; columns: string[]; rows: string[][] }
+/** A figure as The Daily prints it, keyed to its row (written by pipeline/figcheck/daily_refs.py). */
+interface Printed {
+  geo: string; sales: string; adjustment: string; ref_date: string; today_thousands: number
+  release_date: string; url: string; kind: 'sentence' | 'indicator_box' | 'table1_cell'; id: string; label: string; text: string
+  printed: number; printed_unit: string; shown: string; printed_thousands: number; half_unit_thousands: number
+  flag: 'p' | 'r' | null; first_published: boolean; agrees_with_today: boolean; hypothesis: string; chip: 'match' | 'timing difference'
 }
 
 export interface DailyRef {
   release_date: string
   kind: 'sentence' | 'indicator_box' | 'table1_cell'
   id: string
+  label: string
   text: string
   url: string
+  printed: string
   note?: string
 }
 
@@ -50,7 +50,8 @@ export const TABLE = '20-10-0056-01'
 export const GEOS: string[] = subsetJson.filter.geo
 export const FIRST_MONTH = subsetJson.filter.ref_date[0]
 export const LATEST_MONTH = subsetJson.filter.ref_date[1]
-const RELEASES = [novJson, octJson] as unknown as Release[]
+const PRINTED = printedJson.figures as Printed[]
+const PINNED_RELEASE: string = printedJson.pinned_release
 
 const describe = (name: string) => contractJson.columns.find(c => c.name === name)!.description
 export const DEFINITIONS = {
@@ -100,38 +101,51 @@ export function findRow(geo: string, sales: Sales, adjustment: Adjustment, ref_d
   return BY_KEY.get(key({ ref_date, geo, sales, adjustment }))
 }
 
-/** Where The Daily quotes this figure: a sentence, an indicator box or a Table 1 cell.
- * Same rules as pipeline/figcheck/daily_refs.py. */
+const printedFor = (geo: string, sales: Sales, adjustment: Adjustment, ref_date: string) =>
+  PRINTED.filter(p => p.geo === geo && p.sales === sales && p.adjustment === adjustment && p.ref_date === ref_date)
+
+/** Where The Daily prints this figure: only places that print the number itself
+ * (a sentence, an indicator box or a Table 1 cell), each with the value it prints. */
 export function dailyRefs(geo: string, sales: Sales, adjustment: Adjustment, ref_date: string): DailyRef[] {
-  const out: DailyRef[] = []
-  for (const rel of RELEASES) {
-    const base = { release_date: rel.release_date, url: rel.url }
-    if (adjustment !== 'Seasonally adjusted') {
-      const s = rel.sentences.find(s => s.text.startsWith('All data in this release are seasonally adjusted'))
-      if (s) out.push({ ...base, kind: 'sentence', id: s.id, text: s.text, note: 'The Daily quotes seasonally adjusted figures only.' })
-      continue
-    }
-    if (rel.ref_month === ref_date) {
-      if (sales === 'Total retail sales') {
-        if (geo === 'Canada') out.push({ ...base, kind: 'sentence', id: rel.sentences[0].id, text: rel.sentences[0].text })
-        const box = rel.indicator_boxes.find(b => b.geo_label === ABBREV[geo])
-        if (box) out.push({ ...base, kind: 'indicator_box', id: box.id,
-          text: `Retail sales, ${box.geo_label}: ${box.value}, ${box.ref_period}, ${box.monthly_change} (monthly change)` })
-      } else if (geo === 'Canada') {
-        const s = rel.sentences.find(s => s.text.includes('e-commerce sales') && s.text.includes('billion'))
-        if (s) out.push({ ...base, kind: 'sentence', id: s.id, text: s.text })
-      }
-    }
-    if (sales === 'Total retail sales') {
-      const row = rel.table1.rows.find(r => r[0] === geo)
-      rel.table1.columns.forEach((col, j) => {
-        if (row && j > 0 && col.startsWith(monthName(ref_date)))
-          out.push({ ...base, kind: 'table1_cell', id: `Table 1, ${geo}, ${col}`, url: rel.table1.url,
-            text: `${geo}, ${col}: ${row[j]} millions of dollars (seasonally adjusted)` })
-      })
+  return printedFor(geo, sales, adjustment, ref_date).map(p => ({
+    release_date: p.release_date, kind: p.kind, id: p.id, label: p.label, text: p.text, url: p.url, printed: p.shown,
+    ...(p.agrees_with_today ? {} : { note: `Printed before a revision: ${p.shown} then, ${roundedLike(p, p.today_thousands)} at that precision today.` }),
+  }))
+}
+
+/** Today's value at the precision a printed figure uses. */
+function roundedLike(p: Printed, thousands: number): string {
+  return p.printed_unit === 'CAD billions' ? `$${(thousands / 1e6).toFixed(1)} billion` : `${Math.round(thousands / 1e3).toLocaleString('en-US')} million`
+}
+
+function dailyNote(r: Row, refs: DailyRef[]): string | null {
+  if (refs.length) return null
+  if (r.adjustment !== 'Seasonally adjusted')
+    return 'No sentence quotes this figure: The Daily prints seasonally adjusted figures only ("All data in this release are seasonally adjusted ... unless otherwise noted").'
+  return 'Neither release on file (2026-10-23, 2026-11-20) prints this figure; it is checked against the table alone.'
+}
+
+/** August as first published, from the release that flagged it p (its new month), known to the million. */
+function firstPublished(r: Row) {
+  const all = printedFor(r.geo, r.sales, r.adjustment, r.ref_date)
+  const cell = all.find(p => p.kind === 'table1_cell' && p.first_published && p.release_date !== PINNED_RELEASE)
+  if (cell) {
+    const rev = Math.round((r.value - cell.printed_thousands)) / 1000
+    return {
+      first_published: { release: cell.release_date, column: cell.id.split(', ').slice(2).join(', '), millions: cell.printed, revision_millions: rev,
+        note: 'First-published values are known to the million, so the revision is accurate to about half a million.' },
+      first_published_note: `First published ${cell.release_date} as ${cell.shown} (Table 1, flagged p); revised since by ${rev >= 0 ? '+' : ''}${rev.toFixed(1)} million.`,
     }
   }
-  return out
+  let note: string
+  const earlier = all.find(p => p.first_published && p.release_date !== PINNED_RELEASE)
+  const revisedCol = all.find(p => p.kind === 'table1_cell' && p.flag === 'r' && p.release_date !== PINNED_RELEASE)
+  if (r.adjustment !== 'Seasonally adjusted') note = 'The Daily prints seasonally adjusted figures only, so no first-published unadjusted value is on file.'
+  else if (r.ref_date === LATEST_MONTH) note = `This is the first-published value: ${monthName(r.ref_date)} is the latest month, first published ${PINNED_RELEASE} and flagged p (preliminary). It will be revised on 2026-12-18.`
+  else if (earlier) note = `First published ${earlier.release_date} only as "${earlier.shown}" (The Daily prints this series in billions), so the exact first value is unknown. Today it is ${roundedLike(earlier, r.value)} at that precision.`
+  else if (revisedCol) note = `The ${revisedCol.release_date} release already flags ${monthName(r.ref_date)} r (revised), so its value there is not the first-published one, and the release that first published it is not on file.`
+  else note = 'No first-published value on file: this demo keeps only the 2026-10-23 and 2026-11-20 releases.'
+  return { first_published: null, first_published_note: note }
 }
 
 const QUALITY: Record<string, string> = { A: 'excellent', B: 'very good', C: 'good', D: 'acceptable', E: 'use with caution' }
@@ -154,12 +168,9 @@ function lookup(q: FigureQuery): Row {
   return row
 }
 
-const REVISIONS = revisionJson.by_geography
-
 export function getRetailFigure(q: FigureQuery) {
   const r = lookup(q)
-  const rev = r.sales === 'Total retail sales' && r.adjustment === 'Seasonally adjusted'
-    ? REVISIONS.find(x => x.geo === r.geo && x.ref_date === r.ref_date) : undefined
+  const daily = dailyRefs(r.geo, r.sales, r.adjustment, r.ref_date)
   return {
     geo: r.geo,
     sales: r.sales,
@@ -180,27 +191,23 @@ export function getRetailFigure(q: FigureQuery) {
       csv_line: r.csv_line,
       delta_version: DELTA_VERSION,
       retrieved_utc: SOURCE.retrieved_utc,
-      as_released: '2026-11-20',
+      as_released: PINNED_RELEASE,
     },
-    first_published: rev ? {
-      release: '2026-10-23',
-      column: rev.first_published_column,
-      millions: rev.first_published_millions,
-      revision_millions: Math.round(rev.revision_millions * 1000) / 1000,
-      note: 'First-published values are known to the million, so the revision is accurate to about half a million.',
-    } : null,
-    daily: dailyRefs(r.geo, r.sales, r.adjustment, r.ref_date),
+    ...firstPublished(r),
+    daily,
+    daily_note: dailyNote(r, daily),
     attribution: ATTRIBUTION,
   }
 }
 
 export type Chip = 'match' | 'definition difference' | 'timing difference' | 'unit error' | 'unexplained'
 
-interface Candidate { hypothesis: string; chip: Exclude<Chip, 'unexplained'>; expected: number; csv_lines: number[] }
+interface Candidate { hypothesis: string; chip: Exclude<Chip, 'unexplained'>; expected: number; csv_lines: number[]; printed?: Printed }
 
 /** Candidate explanations for a value that claims a coordinate. Same list and order as
  * pipeline/figcheck/reconcile.py level_sql: same coordinate, the other adjustment,
- * total plus e-commerce, an earlier month (up to 3 back), dollars entered as thousands. */
+ * total plus e-commerce, an earlier or later month (up to 3 either way), the figure as
+ * The Daily printed it (rounded, or first published before a revision), dollars entered as thousands. */
 export function candidates(geo: string, sales: Sales, adjustment: Adjustment, month: string, lookback = 3): Candidate[] {
   const out: Candidate[] = []
   const same = findRow(geo, sales, adjustment, month)
@@ -215,9 +222,15 @@ export function candidates(geo: string, sales: Sales, adjustment: Adjustment, mo
       if (t && e) out.push({ hypothesis: `total plus e-commerce, ${adj.toLowerCase()}`, chip: 'definition difference', expected: t.value + e.value, csv_lines: [t.csv_line, e.csv_line] })
     }
   }
-  for (let b = 1; b <= lookback; b++) {
-    const r = findRow(geo, sales, adjustment, shiftMonth(month, b))
-    if (r) out.push({ hypothesis: `earlier month: ${r.ref_date}`, chip: 'timing difference', expected: r.value, csv_lines: [r.csv_line] })
+  for (let b = -lookback; b <= lookback; b++) {
+    const r = b === 0 ? undefined : findRow(geo, sales, adjustment, shiftMonth(month, b))
+    if (r) out.push({ hypothesis: `${b > 0 ? 'earlier' : 'later'} month: ${r.ref_date}`, chip: 'timing difference', expected: r.value, csv_lines: [r.csv_line] })
+  }
+  const seen = new Set<string>()
+  for (const p of printedFor(geo, sales, adjustment, month)) {
+    if (seen.has(p.hypothesis)) continue
+    seen.add(p.hypothesis)
+    out.push({ hypothesis: p.hypothesis, chip: p.chip, expected: p.printed_thousands, csv_lines: [], printed: p })
   }
   if (same) out.push({ hypothesis: 'dollars, not thousands', chip: 'unit error', expected: same.value * 1000, csv_lines: [same.csv_line] })
   return out
@@ -245,7 +258,7 @@ export function explainDifference(q: DifferenceQuery) {
     chip,
     explained_by: hit?.hypothesis ?? null,
     sentence: plainSentence(trusted, q.value, hit),
-    candidates: cands.sort((a, b) => a.difference - b.difference),
+    candidates: cands.sort((a, b) => a.difference - b.difference).map(({ printed: _, ...c }) => c),
     tolerance_thousands: tol,
   }
 }
@@ -253,6 +266,14 @@ export function explainDifference(q: DifferenceQuery) {
 function plainSentence(t: Row, value: number, hit: Candidate | undefined): string {
   if (!hit) return `Differs from Statistics Canada by ${moneyLong(Math.abs(value - t.value))} and no known cause fits. Ask the sheet's owner where it came from.`
   const h = hit.hypothesis
+  const p = hit.printed
+  if (p && p.agrees_with_today)
+    return `This is the rounded figure The Daily printed on ${p.release_date} (${p.shown}), good to ${moneyHalf(p)} either way. It agrees at that precision; the exact value is ${moneyLong(t.value)}.`
+  if (p) {
+    const rev = t.value - p.printed_thousands
+    return `This is ${monthName(t.ref_date)} as ${p.first_published ? 'first published' : 'printed'} on ${p.release_date} (${p.shown}). ` +
+      `It was revised since by ${rev >= 0 ? '+' : '-'}${moneyShort(Math.abs(rev))} (give or take ${moneyHalf(p)}): use ${moneyLong(t.value)}.`
+  }
   if (hit.chip === 'match') return 'Matches Statistics Canada.'
   if (h.startsWith('other adjustment'))
     return t.adjustment === 'Seasonally adjusted'
@@ -262,13 +283,18 @@ function plainSentence(t: Row, value: number, hit: Candidate | undefined): strin
     const extra = h.endsWith('unadjusted') && t.adjustment !== 'Unadjusted' ? ' It also mixes in unadjusted figures.' : ''
     return `E-commerce is already inside total retail sales; this number adds it a second time.${extra} Use ${moneyLong(t.value)}.`
   }
-  if (h.startsWith('earlier month'))
+  if (h.startsWith('earlier month') || h.startsWith('later month'))
     return `This is ${t.geo}'s ${monthName(h.split(': ')[1])} figure under a ${monthName(t.ref_date)} label. Update it to ${moneyLong(t.value)}.`
   return `This number is in dollars, not thousands. Divide by 1,000 to get ${moneyLong(t.value)}.`
 }
+
+/** 147475 -> "$147.5 million"; 1234567 -> "$1.2 billion". */
+const moneyShort = (thousands: number) => money(thousands)
+const moneyHalf = (p: Printed) => moneyShort(p.half_unit_thousands)
 
 /** What the data covers, for the server instructions and error messages. */
 export const COVERAGE = `Statistics Canada table ${TABLE} (monthly retail trade sales), retail trade [44-45], ` +
   `${FIRST_MONTH} to ${LATEST_MONTH}, as released 2026-11-20 and retrieved ${SOURCE.retrieved_utc.slice(0, 10)}. ` +
   `Geographies: ${GEOS.join(', ')}. Sales: total retail sales (every geography) and retail e-commerce sales (Canada only). ` +
-  `Both seasonally adjusted and unadjusted. ${LATEST_MONTH} is provisional and will be revised on 2026-12-18.`
+  `Both seasonally adjusted and unadjusted. ${LATEST_MONTH} is provisional (flagged p) and will be revised on 2026-12-18; ` +
+  `no month is final.`

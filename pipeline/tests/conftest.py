@@ -2,12 +2,10 @@
 pipeline's functions directly. run.py runs them at the end of every build.
 
 On a clean checkout (CI) there is no download cache, so the original CSV is
-extracted from the pinned copy of the StatCan zip in data/sources/, after
-checking its sha256 against retrieval.json."""
-import hashlib
+extracted from the pinned StatCan zip in data/sources/, after checking its
+sha256 against retrieval.json."""
 import json
 import sys
-import zipfile
 from pathlib import Path
 
 import pytest
@@ -17,24 +15,13 @@ sys.path.insert(0, str(PIPELINE))
 
 from figcheck import paths, sources  # noqa: E402
 
-PINNED_ZIP = paths.SOURCES / "20100056-eng.zip"
-
-
-def pinned_zip_sha256() -> str:
-    return hashlib.sha256(PINNED_ZIP.read_bytes()).hexdigest()
-
 
 @pytest.fixture(scope="session", autouse=True)
 def original_csv():
-    """The original 20100056.csv, from the download cache or the pinned zip."""
-    csv = sources.csv_path()
-    if not csv.exists():
-        expected = json.loads((paths.SOURCES / "retrieval.json").read_text("utf-8"))["statcan_20100056_zip"]["sha256"]
-        assert pinned_zip_sha256() == expected, "pinned zip differs from the one the data was built from"
-        csv.parent.mkdir(parents=True, exist_ok=True)
-        with zipfile.ZipFile(PINNED_ZIP) as z:
-            z.extract("20100056.csv", csv.parent)
-    return csv
+    """The original 20100056.csv, extracted from the pinned zip (the same code the
+    build uses), after checking the zip's sha256 against retrieval.json."""
+    expected = json.loads((paths.SOURCES / "retrieval.json").read_text("utf-8"))["statcan_20100056_zip"]["sha256"]
+    return sources.ensure_extracted(expected)
 
 
 def _load(rel: str):

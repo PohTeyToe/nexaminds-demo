@@ -23,9 +23,11 @@ def _need(df: pd.DataFrame, *cols: str) -> None:
 
 # ---- column rules ----
 
-def required(df, col):
+def required(df, col, numeric=False):
+    """Blank fails. For a numeric column, text that is not a number fails too."""
     _need(df, col)
-    return df[df[col].isna() | (df[col].astype(str).str.strip() == "")]
+    blank = df[col].isna() | (df[col].astype(str).str.strip() == "")
+    return df[blank | (_not_numeric(df, col) if numeric else False)]
 
 
 def allowed(df, col, values):
@@ -39,15 +41,24 @@ def pattern(df, col, regex):
     return df[~df[col].astype(str).map(lambda v: bool(rx.match(v)))]
 
 
+def _not_numeric(df, col):
+    """Present but not a number ('oops'): coercion turns it into NaN, which every
+    numeric comparison would silently pass. Blanks are left to `required`."""
+    raw = df[col]
+    present = raw.notna() & (raw.astype(str).str.strip() != "")
+    return present & pd.to_numeric(raw, errors="coerce").isna()
+
+
 def min_value(df, col, minimum):
     _need(df, col)
-    return df[pd.to_numeric(df[col], errors="coerce") < minimum]
+    v = pd.to_numeric(df[col], errors="coerce")
+    return df[_not_numeric(df, col) | (v < minimum)]
 
 
 def integer(df, col):
     _need(df, col)
     v = pd.to_numeric(df[col], errors="coerce")
-    return df[v.notna() & (v != v.round())]
+    return df[_not_numeric(df, col) | (v.notna() & (v != v.round()))]
 
 
 # ---- row and cross-row rules ----

@@ -51,7 +51,9 @@ def main(argv=None) -> int:
     releases_raw = sources.build_daily_outputs(manifest)
 
     print("2/9 subset and Delta table")
-    table = subset.load_subset(sources.csv_path())
+    releases = daily_refs.load_releases()
+    flags = daily_refs.month_flags(releases[daily_refs.pinned_release(releases)])
+    table = subset.load_subset(sources.csv_path(), flags)
     zipm = manifest["statcan_20100056_zip"]
     delta = delta_store.write_if_changed(table, zipm["sha256"], zipm["url"], zipm["retrieved_utc"])
     t = delta_store.read(delta["version"]).sort_values("csv_line").reset_index(drop=True)
@@ -65,8 +67,12 @@ def main(argv=None) -> int:
     })
     dump("delta_commit.json", delta)
 
-    print("3/9 trusted figures and revision check")
-    releases = daily_refs.load_releases()
+    print("3/9 trusted figures, figures as printed in The Daily, revision check")
+    printed = daily_refs.printed_figures(t, releases)
+    dump("printed_figures.json", {
+        "note": "Every figure the two releases on file print, keyed to its row in the table, with its precision and what it means today. "
+                "explain_difference and the reconciliation read this list.",
+        "pinned_release": daily_refs.pinned_release(releases), "figures": printed})
     trusted_figs = trusted.trusted_figures(t, releases, delta["version"])
     dump("trusted_figures.json", trusted_figs)
     revision = trusted.revision_check(t, releases, delta["version"])
@@ -77,7 +83,7 @@ def main(argv=None) -> int:
     workbook.as_declared(wb["figures"]).to_csv(paths.DATA / "workbook_as_declared.csv", index=False)
 
     print("5/9 reconciliation")
-    con = reconcile.connect(t)
+    con = reconcile.connect(t, printed)
     recon = reconcile.run(con, wb["figures"], delta, sources.csv_path(), releases)
     dump("reconciliation.json", recon)
 
