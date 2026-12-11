@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import json
 import re
+from decimal import Decimal
 
-from . import paths
+from . import exact, paths
 
 ABBREV = {
     "Canada": "Canada", "Newfoundland and Labrador": "N.L.", "Prince Edward Island": "P.E.I.",
@@ -102,43 +103,55 @@ def refs_for(releases: dict, geo: str, sales: str, adjustment: str, ref_date: st
     return out
 
 
-def _scale(unit: str) -> tuple[float, int]:
-    """(thousands per printed unit, decimals printed)."""
-    return (1e6, 1) if unit == "CAD billions" else (1e3, 0)
+def _scale(unit: str) -> tuple[int, int]:
+    """(power of ten from the printed unit to thousands, decimals printed)."""
+    return (6, 1) if unit == "CAD billions" else (3, 0)
 
 
 def shown(ref: dict) -> str:
     return f"${ref['printed']:.1f} billion" if ref["printed_unit"] == "CAD billions" else f"{ref['printed']:,.0f} million"
 
 
-def rounded_like(printed_unit: str, thousands: float) -> str:
+def rounded_like(printed_unit: str, thousands) -> str:
     """A table value at the precision a printed figure uses."""
-    return f"${thousands / 1e6:.1f} billion" if printed_unit == "CAD billions" else f"{round(thousands / 1e3):,} million"
+    if printed_unit == "CAD billions":
+        return f"${exact.plain(exact.round_half_up(exact.shift(thousands, -6), 1))} billion"
+    return f"{exact.grouped(exact.round_half_up(exact.shift(thousands, -3), 0))} million"
 
 
-def grouped(x: float) -> str:
-    """147475 -> '147,475'; 1234.5 -> '1,234.5'. Kept to the dollar (three decimals of a thousand)."""
-    x = round(x, 3)
-    return f"{int(x):,}" if x == int(x) else f"{x:,.3f}".rstrip("0")
+grouped = exact.grouped
 
 
-def money(thousands: float) -> str:
-    """75311406 -> '$75.3 billion'; 147475 -> '$147.5 million'. For levels, not for differences."""
-    k = abs(thousands)
-    return f"${k / 1e6:.1f} billion" if k >= 1_000_000 else f"${k / 1e3:.1f} million"
+def money(thousands) -> str:
+    """75311406 -> '$75.3 billion'; 147475 -> '$147.5 million'. For levels, not for differences. Mirrors money in lib/causes.ts."""
+    k = abs(exact.dec(thousands))
+    unit, word = (-6, "billion") if k >= 1_000_000 else (-3, "million")
+    return f"${exact.plain(exact.round_half_up(exact.shift(k, unit), 1))} {word}"
 
 
-def money_diff(thousands: float) -> str:
-    """A difference said exactly, never '$0' unless it is zero: 0.1 -> '$100';
-    119 -> '$119,000'; 147475 -> '$147.5 million (147,475 thousand)'. Mirrors moneyDiff in lib/causes.ts."""
-    dollars = round(abs(thousands) * 1000, 2)
+def money_diff(thousands) -> str:
+    """A difference said exactly, never '$0' unless it is zero: 0.1 -> '$100'; 0.0078125 -> '$7.8125';
+    0.000004 -> 'less than $0.01'; 147475 -> '$147.5 million (147,475 thousand)'. Mirrors moneyDiff in lib/causes.ts."""
+    k = abs(exact.dec(thousands))
+    dollars = exact.shift(k, 3)
     if dollars == 0:
         return "$0"
-    if dollars < 1:
-        return "less than $1"
+    if dollars < Decimal("0.01"):
+        return "less than $0.01"
     if dollars < 1_000_000:
-        return f"${dollars:,.0f}" if dollars == int(dollars) else f"${dollars:,.2f}"
-    return f"{money(thousands)} ({grouped(abs(thousands))} thousand)"
+        return f"${exact.grouped(dollars)}"
+    return f"{money(k)} ({exact.grouped(k)} thousand)"
+
+
+def money_precision(thousands) -> str:
+    """How far either way a value is good to. The level format when it says the amount exactly
+    (500 -> '$0.5 million', 50000 -> '$50.0 million'), else the dollars (0.5 -> '$500',
+    50 -> '$50,000', 0.005 -> '$5'). Mirrors moneyPrecision in lib/causes.ts."""
+    k = abs(exact.dec(thousands))
+    unit = -6 if k >= 1_000_000 else -3
+    if k >= 100 and exact.round_half_up(exact.shift(k, unit), 1) == exact.shift(k, unit):
+        return money(k)
+    return f"${exact.grouped(exact.shift(k, 3))}"
 
 
 def annotate(refs: list[dict], ref_date: str, today_thousands: int, pinned: str) -> list[dict]:
@@ -160,8 +173,8 @@ def annotate(refs: list[dict], ref_date: str, today_thousands: int, pinned: str)
     out = []
     for r in refs:
         scale, dec = _scale(r["printed_unit"])
-        out.append({**r, "shown": shown(r), "printed_thousands": round(r["printed"] * scale),
-                    "half_unit_thousands": round(scale / 10 ** dec / 2)})
+        out.append({**r, "shown": shown(r), "printed_thousands": int(exact.shift(r["printed"], scale)),
+                    "half_unit_thousands": int(exact.shift(5, scale - dec - 1))})
     for r in out:
         basis = min((b for b in out if b["release_date"] == r["release_date"]), key=lambda b: b["half_unit_thousands"])
         gap = today_thousands - basis["printed_thousands"]
@@ -171,7 +184,7 @@ def annotate(refs: list[dict], ref_date: str, today_thousands: int, pinned: str)
             hyp = (f"first-published figure in The Daily {r['release_date']} ({r['shown']}), revised since" if first
                    else f"figure printed in The Daily {r['release_date']} ({r['shown']}), revised since")
             by = (f"Revised since by {'+' if gap >= 0 else '-'}{money(gap)} ({today_thousands:,} minus "
-                  f"{basis['printed_thousands']:,} thousand), give or take {money(basis['half_unit_thousands'])}.")
+                  f"{basis['printed_thousands']:,} thousand), give or take {money_precision(basis['half_unit_thousands'])}.")
             note = (f"Printed before a revision: {r['shown']} then, {rounded_like(r['printed_unit'], today_thousands)} "
                     f"at that precision in the {pinned} table."
                     + ("" if basis is r else f" It rounds {basis['shown']} ({basis['id']}) in the same release.") + f" {by}")
@@ -180,7 +193,7 @@ def annotate(refs: list[dict], ref_date: str, today_thousands: int, pinned: str)
         else:
             hyp, note = f"rounded figure printed in The Daily {r['release_date']} ({r['shown']})", None
             explain = (f"This is the rounded figure The Daily printed on {r['release_date']} ({r['shown']}), good to "
-                       f"{money(r['half_unit_thousands'])} either way. It agrees with the {pinned} table at that precision.")
+                       f"{money_precision(r['half_unit_thousands'])} either way. It agrees with the {pinned} table at that precision.")
         own = revised and r["half_unit_thousands"] == basis["half_unit_thousands"]
         r.update({"revision_thousands": gap if revised else None,
                   "revision_precision_thousands": basis["half_unit_thousands"] if revised else None, "agrees_with_today": not revised,

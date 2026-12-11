@@ -5,19 +5,23 @@ each with the precision it is known to: the trusted figure, the other seasonal
 adjustment, total plus e-commerce, an earlier or later month, every figure The
 Daily printed for that coordinate, and the number read as dollars, millions or
 billions instead of thousands. Plain code then applies one rule (`decide`), the
-same rule lib/causes.ts applies for explain_difference. Nothing here reads the
-planted-error list."""
+same rule lib/causes.ts applies for explain_difference, on exact decimals
+(figcheck/exact.py), and one function (`sentence`) says it in the same words.
+Nothing here reads the planted-error list."""
 from __future__ import annotations
+
+import re
 
 import duckdb
 import pandas as pd
 
-from . import daily_refs, subset
+from . import daily_refs, exact, subset
+from .daily_refs import grouped, money_diff, money_precision, month_name
 
 CHIPS = ["match", "definition difference", "timing difference", "unit error", "unexplained"]
-TOLERANCE = {"CAD thousands": 0, "ratio": 1e-9}   # workbook levels are exact copies; a ratio carries float rounding
 TRUSTED_HYPOTHESES = ("same coordinate", "e-commerce / total")   # the trusted figure itself, not a rounded print of it
 FITS = ("exact", "within precision", "within tolerance")
+SHIFT = {"thousands": 0, "dollars": -3, "millions": 3, "billions": 6, "ratio": 0}
 
 
 def _q(s: str) -> str:
@@ -30,23 +34,20 @@ def _shift(ref_date: str, months: int) -> str:
     return f"{k // 12:04d}-{k % 12 + 1:02d}"
 
 
-def decimals(v: float) -> int:
-    """Digits typed after the point: 75.3 -> 1, 75311 -> 0. Mirrors decimals() in lib/causes.ts."""
-    for d in range(7):
-        x = v * 10 ** d
-        if abs(round(x) - x) < 1e-9 * max(1.0, abs(x)):
-            return d
-    return 7
+def read(v, reading: str):
+    """The quoted number in thousands (or as a ratio) under a reading, exactly."""
+    return exact.shift(v, SHIFT[reading])
 
 
-def reading_precision(v: float, thousands_per_unit: float) -> float:
-    """Half a unit of the last digit typed, in thousands, when the number is read in a
-    coarser unit: 75.3 read as billions is good to 50,000 thousand either way."""
-    return 0.5 * 10 ** -decimals(v) * thousands_per_unit
+def reading_precision(v, reading: str):
+    """Half a unit of the last digit written, in thousands, when the number is read in a
+    coarser unit: 75.3 read as billions is good to 50,000 thousand either way, 75311.00001
+    read as millions to 0.005 thousand. Mirrors readingPrecision in lib/causes.ts."""
+    return exact.shift(5, SHIFT[reading] - exact.decimals(v) - 1)
 
 
 def level_sql(fig: dict, lookback: int = 3) -> str:
-    c, v = fig["claimed"], fig["value"]
+    c, v = fig["claimed"], exact.dec(fig["value"])
     geo, sales, adj, m = _q(c["geo"]), _q(c["sales"]), _q(c["adjustment"]), _q(c["ref_date"])
     earliest, latest = _q(_shift(c["ref_date"], lookback)), _q(_shift(c["ref_date"], -lookback))
     total_plus_ecom = ""
@@ -59,11 +60,10 @@ def level_sql(fig: dict, lookback: int = 3) -> str:
   WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'
     AND t.geo = {geo} AND t.ref_date = {m}"""
     this = f"FROM statcan WHERE geo = {geo} AND sales = {sales} AND adjustment = {adj} AND ref_date = {m}"
-    return f"""-- {fig['figure_id']}: workbook value {v:,} claims {c['geo']} | {c['sales']} | {c['adjustment']} | {c['ref_date']} | $ thousands
-WITH reading(reads_input_as, input) AS (  -- the number as declared, and read in another unit
-  VALUES ('thousands', {v!r}::DOUBLE), ('dollars', {v!r}::DOUBLE / 1000), ('millions', {v!r}::DOUBLE * 1000), ('billions', {v!r}::DOUBLE * 1000000)
-),
-candidates AS (  -- each with the precision it is known to: 0 for exact table values
+    return f"""-- {fig['figure_id']}: workbook value {grouped(v)} claims {c['geo']} | {c['sales']} | {c['adjustment']} | {c['ref_date']} | $ thousands
+-- Each candidate with the precision it is known to: 0 for exact table values. Plain code then
+-- reads the value in each candidate's unit and compares, all in exact decimals.
+WITH candidates AS (
   SELECT 0 AS rank, 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected, 0 AS precision, 'thousands' AS reads_input_as,
          [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment, NULL AS explain, 'CSV line ' || csv_line AS source
   {this}
@@ -89,23 +89,25 @@ candidates AS (  -- each with the precision it is known to: 0 for exact table va
   UNION ALL  -- dollars entered where thousands were declared
   SELECT 6, 'dollars, not thousands', 'unit error', value, 0, 'dollars', [csv_line], [vector], [coordinate], ref_date, adjustment, NULL, 'CSV line ' || csv_line
   {this}
-  UNION ALL  -- millions, as Table 1 prints them, good to half the last digit typed
-  SELECT 7, 'millions, not thousands', 'unit error', value, {reading_precision(v, 1e3)}, 'millions', [csv_line], [vector], [coordinate], ref_date, adjustment, NULL, 'CSV line ' || csv_line
+  UNION ALL  -- millions, as Table 1 prints them, good to half the last digit written ({exact.decimals(v)} decimals)
+  SELECT 7, 'millions, not thousands', 'unit error', value, '{exact.plain(reading_precision(v, "millions"))}', 'millions', [csv_line], [vector], [coordinate], ref_date, adjustment, NULL, 'CSV line ' || csv_line
   {this}
-  UNION ALL  -- billions, as the headline prints them, good to half the last digit typed
-  SELECT 8, 'billions, not thousands', 'unit error', value, {reading_precision(v, 1e6)}, 'billions', [csv_line], [vector], [coordinate], ref_date, adjustment, NULL, 'CSV line ' || csv_line
+  UNION ALL  -- billions, as the headline prints them, good to half the last digit written
+  SELECT 8, 'billions, not thousands', 'unit error', value, '{exact.plain(reading_precision(v, "billions"))}', 'billions', [csv_line], [vector], [coordinate], ref_date, adjustment, NULL, 'CSV line ' || csv_line
   {this}
 )
-SELECT rank, hypothesis, chip, expected, precision, reads_input_as, CAST(abs(input - expected) AS DOUBLE) AS difference,
+SELECT rank, hypothesis, chip, expected, CAST(precision AS VARCHAR) AS precision, reads_input_as,
        source, csv_lines, vectors, coordinates, ref_date, adjustment, explain
-FROM candidates JOIN reading USING (reads_input_as)
+FROM candidates
 ORDER BY rank, hypothesis"""
 
 
 def share_sql(fig: dict) -> str:
-    c, v = fig["claimed"], float(fig["value"])
+    """A share is the double a sheet computes for e / t, compared as written (its shortest
+    round-trip digits) with the workbook's value, so a copy of it fits exactly."""
+    c = fig["claimed"]
     m, adj = _q(c["ref_date"]), _q(c["adjustment"])
-    return f"""-- {fig['figure_id']}: workbook value {v:.6f} claims e-commerce share of Canada retail sales | {c['adjustment']} | {c['ref_date']}
+    return f"""-- {fig['figure_id']}: workbook value {exact.plain(fig['value'])} claims e-commerce share of Canada retail sales | {c['adjustment']} | {c['ref_date']}
 WITH t AS (SELECT * FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND ref_date = {m}),
      e AS (SELECT * FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND ref_date = {m}),
 candidates AS (
@@ -119,80 +121,119 @@ candidates AS (
          'CSV lines ' || e.csv_line || ' / (' || t.csv_line || ' + ' || e.csv_line || ')'
   FROM t JOIN e USING (adjustment) WHERE t.adjustment = {adj}
 )
-SELECT rank, hypothesis, chip, expected, precision, reads_input_as, abs({v} - expected) AS difference,
+SELECT rank, hypothesis, chip, expected, CAST(precision AS VARCHAR) AS precision, reads_input_as,
        source, csv_lines, vectors, coordinates, ref_date, adjustment
 FROM candidates
 ORDER BY rank, hypothesis"""
 
 
-def fit(difference: float, precision: float, tolerance: float) -> str | None:
+def fit(difference, precision, tolerance) -> str | None:
     """How a candidate fits: exactly (no precision, no tolerance needed), within the
-    precision it is known to, within the caller's tolerance on top, or not at all."""
+    precision it is known to, within the caller's tolerance on top, or not at all.
+    Exact comparisons. Mirrors fit() in lib/causes.ts."""
     if difference == 0 and precision == 0:
         return "exact"
     if difference <= precision:
         return "within precision"
-    if difference <= precision + tolerance:
+    if difference <= exact.add(precision, tolerance):
         return "within tolerance"
     return None
 
 
-def decide(rows: list[dict], tolerance: float) -> tuple[dict | None, list[dict]]:
+def decide(value, rows: list[dict], tolerance=0) -> tuple[dict | None, list[dict], list[dict]]:
     """The one rule. A candidate fits when |input - candidate| <= its precision + the
-    tolerance. An exact fit beats a fit at the candidate's precision, which beats a
-    fit that needs the tolerance; among equals the smallest difference wins, and
-    candidates at the same difference are ties, all reported. Rows come in table
-    order (rank, hypothesis), which breaks a tie. Mirrors decide() in lib/causes.ts."""
+    tolerance, compared as exact decimals. An exact fit beats a fit at the candidate's
+    precision, which beats a fit that needs the tolerance; among equals the smallest
+    difference wins, and candidates at the same difference are ties, all reported. Rows
+    come in table order (rank, hypothesis), which breaks a tie. Sets each row's exact
+    `difference` and `fit`; returns (hit, ties, fits). Mirrors decide() in lib/causes.ts."""
+    v, tol = exact.dec(value), exact.dec(tolerance)
     for r in rows:
-        r["fit"] = fit(r["difference"], r["precision"], tolerance)
+        r["expected"], r["precision"] = exact.dec(r["expected"]), exact.dec(r["precision"])
+        r["difference"] = abs(exact.sub(read(v, r["reads_input_as"]), r["expected"]))
+        r["fit"] = fit(r["difference"], r["precision"], tol)
     fits = [r for r in rows if r["fit"]]
     if not fits:
-        return None, []
+        return None, [], []
     best = min(fits, key=lambda r: (FITS.index(r["fit"]), r["difference"]))
     ties = [r for r in fits if r["fit"] == best["fit"] and r["difference"] == best["difference"]]
-    return ties[0], ties[1:]
+    return ties[0], ties[1:], fits
 
 
-def money(thousands: float) -> str:
+def cause_phrase(h: str) -> str:
+    """A cause in plain words. Mirrors causePhrase in lib/causes.ts."""
+    fixed = {"same coordinate": "Statistics Canada's figure", "e-commerce / total": "the real e-commerce share",
+             "e-commerce / (total plus e-commerce)": "e-commerce divided by a total that counts it twice"}
+    if h in fixed:
+        return fixed[h]
+    for pattern, phrase in (
+            (r"^(dollars|millions|billions), not thousands$", lambda m: f"the figure in {m[1]} instead of thousands"),
+            (r"^other adjustment: (.+)$", lambda m: f"the {m[1]} figure"),
+            (r"^total plus e-commerce, (.+)$", lambda m: f"total plus e-commerce, both {m[1]}"),
+            (r"^(?:earlier|later) month: (\d{4}-\d{2})$", lambda m: f"the {month_name(m[1])} figure"),
+            (r"^rounded figure printed in The Daily (\S+) \((.+)\)$", lambda m: f"the rounded figure The Daily printed on {m[1]}, {m[2]}"),
+            (r"^first-published figure in The Daily (\S+) \((.+)\), revised since$", lambda m: f"the figure first published on {m[1]}, {m[2]}, since revised"),
+            (r"^figure printed in The Daily (\S+) \((.+)\), revised since$", lambda m: f"the figure The Daily printed on {m[1]}, {m[2]}, since revised")):
+        m = re.match(pattern, h)
+        if m:
+            return phrase(m)
+    return h
+
+
+def money_long(thousands) -> str:
     """75311406 -> '$75.3 billion (75,311,406 thousand)'."""
-    return f"{daily_refs.money(thousands)} ({daily_refs.grouped(thousands)} thousand)"
+    return f"{daily_refs.money(thousands)} ({grouped(thousands)} thousand)"
 
 
-def plain_sentence(fig: dict, hit: dict | None, ties: list[dict], trusted: float | None, explain: str | None = None) -> str:
-    """One sentence a business user can act on. `explain` is what daily_refs.annotate wrote for a printed figure."""
-    c = fig["claimed"]
+def sentence(c: dict, value, trusted, hit: dict | None, ties: list[dict], others: int, tolerance=0,
+             explain: str | None = None, unit: str = "CAD thousands") -> str:
+    """One sentence a business user can act on, from the claim, the fit and the cause alone.
+    `explain` is what daily_refs.annotate wrote for a printed figure. `others` counts the
+    other causes that fit, ties aside. Mirrors sentence() in lib/causes.ts; the share
+    branches are the pipeline's own (the tools take levels only)."""
     if hit is None:
-        gap = "" if trusted is None else (f" by {daily_refs.money_diff(fig['value'] - trusted)} "
-                                          f"({daily_refs.grouped(fig['value'])} against {daily_refs.grouped(trusted)} thousand)")
-        return f"Differs from Statistics Canada{gap} and no known cause fits. Ask the sheet's owner where it came from."
+        if trusted is None:
+            return "No known cause fits, and the table has no figure to compare it with. Ask the sheet's owner where it came from."
+        if unit == "ratio":
+            return (f"Differs from Statistics Canada's share by {exact.plain(abs(exact.sub(value, trusted)))}: "
+                    f"{exact.plain(value)} against {exact.plain(trusted)}. No known cause fits; ask the sheet's owner where it came from.")
+        return (f"Differs from Statistics Canada by {money_diff(exact.sub(value, trusted))}: {grouped(value)} against "
+                f"{grouped(trusted)} thousand. No known cause fits; ask the sheet's owner where it came from.")
     # The same figure printed twice is not a second cause; a tie with another chip is.
-    tie = "".join(f" It fits {t['hypothesis']} equally well, so the cause is not settled." for t in ties if t["chip"] != hit["chip"])
+    tie = "".join(f" It fits {cause_phrase(t['hypothesis'])} equally well, so the cause is not settled." for t in ties if t["chip"] != hit["chip"])
     h = hit["hypothesis"]
-    if h in TRUSTED_HYPOTHESES:
-        return "Matches Statistics Canada exactly." + tie
-    if h.startswith("other adjustment"):
-        return (f"This is the unadjusted figure in a sheet labelled seasonally adjusted. "
-                f"Use the seasonally adjusted value, {money(trusted)}.{tie}")
-    if h.startswith("total plus e-commerce"):
-        extra = " It also mixes in unadjusted figures." if "unadjusted" in h and c["adjustment"] != "Unadjusted" else ""
-        return (f"E-commerce is already inside total retail sales; this cell adds it a second time.{extra} "
-                f"Use {money(trusted)}.{tie}")
-    if h.startswith("e-commerce / (total"):
-        return f"The share divides by a total that counts e-commerce twice. The real share is {trusted:.1%}.{tie}"
-    if h.startswith(("earlier month", "later month")):
-        other = h.split(": ")[1]
-        return (f"This is {c['geo']}'s {daily_refs.month_name(other)} figure under the "
-                f"{daily_refs.month_name(c['ref_date'])} header. Update it to {money(trusted)}.{tie}")
+    if hit["fit"] == "within tolerance":
+        same = h == "same coordinate"
+        return (f"Not an exact match: it is {money_diff(hit['difference'])} from {cause_phrase(h)}"
+                + (f", {money_long(trusted)}" if same else f" ({grouped(hit['expected'])} thousand)")
+                + f", inside your tolerance of {money_diff(tolerance)}."
+                + (f" {others} other cause{'s are' if others > 1 else ' is'} also inside that tolerance, so it does not settle the cause." if others > 0 else "")
+                + tie + ("" if same else f" Statistics Canada's figure is {money_long(trusted)}."))
     if explain:
-        return f"{explain} {'The exact value is' if hit['chip'] == 'match' else 'Use'} {money(trusted)}.{tie}"
-    unit = h.split(",")[0]
-    if unit == "dollars":
-        return f"This sheet is in dollars, not thousands. Divide by 1,000 to get {money(trusted)}.{tie}"
-    return (f"This is Statistics Canada's figure written in {unit} ({fig['value']:g}), not thousands. At the digits written it agrees, "
-            f"good to {daily_refs.money(hit['precision'])} either way. In thousands it is {daily_refs.grouped(trusted)}.{tie}")
+        return f"{explain} {'The exact value is' if hit['chip'] == 'match' else 'Use'} {money_long(trusted)}.{tie}"
+    if h in TRUSTED_HYPOTHESES:
+        return f"Matches Statistics Canada exactly.{tie}"
+    if h.startswith("other adjustment"):
+        is_, claims = (("unadjusted", "seasonally adjusted") if c["adjustment"] == "Seasonally adjusted"
+                       else ("seasonally adjusted", "unadjusted"))
+        return f"This is the {is_} figure, but it claims to be {claims}. Use the {claims} value, {money_long(trusted)}.{tie}"
+    if h.startswith("total plus e-commerce"):
+        extra = " It also mixes in unadjusted figures." if h.endswith("unadjusted") and c["adjustment"] != "Unadjusted" else ""
+        return f"E-commerce is already inside total retail sales; this number adds it a second time.{extra} Use {money_long(trusted)}.{tie}"
+    if h.startswith("e-commerce / (total"):
+        return f"The share divides by a total that counts e-commerce twice. The real share is {float(trusted):.1%}.{tie}"
+    if h.startswith(("earlier month", "later month")):
+        return (f"This is {c['geo']}'s {month_name(h.split(': ')[1])} figure under the {month_name(c['ref_date'])} label. "
+                f"Update it to {money_long(trusted)}.{tie}")
+    if h == "dollars, not thousands":
+        return f"This number is in dollars, not thousands. Divide by 1,000 to get {money_long(trusted)}.{tie}"
+    return (f"This is Statistics Canada's figure written in {hit['reads_input_as']} ({exact.plain(value)}), not thousands. "
+            f"At the digits written it agrees, good to {money_precision(hit['precision'])} either way. In thousands it is {grouped(trusted)}.{tie}")
 
 
-def run(con: duckdb.DuckDBPyConnection, figures: list[dict], delta_info: dict, csv_path, releases: dict) -> dict:
+def run(con: duckdb.DuckDBPyConnection, figures: list[dict], delta_info: dict, csv_path, releases: dict,
+        tolerance_thousands=0) -> dict:
+    """`tolerance_thousands` applies to levels; a share has none (a tolerance in thousands means nothing for a ratio)."""
     results = []
     for fig in figures:
         is_ratio = fig["claimed"].get("measure") == "ecommerce_share"
@@ -202,17 +243,19 @@ def run(con: duckdb.DuckDBPyConnection, figures: list[dict], delta_info: dict, c
         for r in rows:
             for k in ("csv_lines", "vectors", "coordinates"):
                 r[k] = [x.item() if hasattr(x, "item") else x for x in list(r[k])]
-            r["expected"] = float(r["expected"])
-            r["precision"] = float(r["precision"])
-            r["difference"] = round(float(r["difference"]), 9 if is_ratio else 6)
             del r["rank"]
             explain = r.pop("explain", None)
             explains[r["hypothesis"]] = explain if isinstance(explain, str) else None
+        unit = "ratio" if is_ratio else "CAD thousands"
+        tol = 0 if is_ratio else tolerance_thousands
+        hit, ties, fits = decide(fig["value"], rows, tol)
         same = next((r for r in rows if r["hypothesis"] in TRUSTED_HYPOTHESES), None)
         trusted = same["expected"] if same else None
-        unit = "ratio" if is_ratio else "CAD thousands"
-        hit, ties = decide(rows, TOLERANCE[unit])
         chip = hit["chip"] if hit else "unexplained"
+        said = sentence(fig["claimed"], fig["value"], trusted, hit, ties, len(fits) - 1 - len(ties), tol,
+                        explains.get(hit["hypothesis"]) if hit else None, unit)
+        for r in rows:   # JSON numbers, from the exact values
+            r.update(expected=float(r["expected"]), precision=float(r["precision"]), difference=float(r["difference"]))
         trace_rows = []   # (role, csv_line, vector, coordinate)
         for role, src in (("trusted figure", same), ("explains the workbook value", hit)):
             if src is None or (role != "trusted figure" and src is same):
@@ -231,14 +274,14 @@ def run(con: duckdb.DuckDBPyConnection, figures: list[dict], delta_info: dict, c
             "figure_id": fig["figure_id"],
             "mock": True,
             "workbook_value": fig["value"],
-            "trusted_value": trusted,
-            "difference": None if trusted is None else fig["value"] - trusted,
+            "trusted_value": None if trusted is None else float(trusted),
+            "difference": None if trusted is None else float(exact.sub(fig["value"], trusted)),
             "unit": unit,
             "chip": chip,
             "explained_by": hit["hypothesis"] if hit else None,
             "fit": hit["fit"] if hit else None,
             "ties": [t["hypothesis"] for t in ties],
-            "sentence": plain_sentence(fig, hit, ties, trusted, explains.get(hit["hypothesis"]) if hit else None),
+            "sentence": said,
             "candidates": rows,
             "trace": {
                 "workbook_cell": {"cell": fig["figure_id"], "row_label": fig["row_label"],

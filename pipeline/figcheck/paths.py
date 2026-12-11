@@ -5,25 +5,27 @@ from pathlib import Path
 PIPELINE = Path(__file__).resolve().parents[1]
 DEMO = PIPELINE.parent
 
-# run.py builds into a staging copy of data/ and publishes it only once the
-# build passes; this variable points the pipeline tests it runs at that copy.
+# run.py builds into a staging copy of data/ and generated/ and publishes them
+# only once the build passes; these variables point the pipeline tests it runs
+# at that copy.
 DATA_ENV = "FIGCHECK_DATA"
+GENERATED_ENV = "FIGCHECK_GENERATED"
 
 
-def use_data_dir(data: Path) -> None:
-    """Point DATA and the paths under it at `data`."""
-    global DATA, AI, SOURCES, DELTA
+def use_dirs(data: Path, generated: Path) -> None:
+    """Point DATA (and the paths under it) and GENERATED, the generated tests, at these folders."""
+    global DATA, AI, SOURCES, DELTA, GENERATED
     DATA = Path(data)
     AI = DATA / "ai"
     SOURCES = DATA / "sources"
     DELTA = DATA / "delta" / "statcan_20100056_retail_subset"
+    GENERATED = Path(generated)
 
 
-use_data_dir(os.environ.get(DATA_ENV) or DEMO / "data")
+use_dirs(os.environ.get(DATA_ENV) or DEMO / "data", os.environ.get(GENERATED_ENV) or PIPELINE / "generated")
 
 CACHE = PIPELINE / "cache"          # raw downloads, git-ignored
 CONTRACT = PIPELINE / "contract" / "retail_sales.yaml"
-GENERATED = PIPELINE / "generated"
 
 ZIP_URL = "https://www150.statcan.gc.ca/n1/tbl/csv/20100056-eng.zip"
 TABLE_URL = "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2010005601"

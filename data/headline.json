@@ -278,11 +278,11 @@
     },
     "pipeline_tests": {
       "value": {
-        "passed": 75,
+        "passed": 109,
         "failed": 0,
         "skipped": 0
       },
-      "display": "75 passed, 0 failed",
+      "display": "109 passed, 0 failed",
       "source": "data/pipeline_test_results.json (python -m pytest tests)"
     }
   }

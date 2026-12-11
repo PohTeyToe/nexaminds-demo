@@ -5,9 +5,9 @@
     .venv/Scripts/python run.py --ai       # also re-run the three Claude CLI steps
     .venv/Scripts/python run.py --accept-new-release YYYY-MM-DD  # take StatCan's changed zip as that release
 
-The build runs in a copy of ../data (cache/staging). Only when it passes are the
-files it added or changed copied into ../data; otherwise ../data is left as it
-was. Also writes generated/ here."""
+The build runs in a copy of ../data and generated/ (cache/staging). Only when it
+passes are the files it added or changed copied back; otherwise both are left as
+they were."""
 from __future__ import annotations
 
 import argparse
@@ -31,11 +31,16 @@ def dump(name: str, obj) -> None:
     (paths.DATA / name).write_text(json.dumps(obj, indent=2, ensure_ascii=False, default=default) + "\n", "utf-8")
 
 
+def test_env() -> dict:
+    """The environment for the pipeline tests: pointed at the data and generated tests being built."""
+    return {**os.environ, paths.DATA_ENV: str(paths.DATA), paths.GENERATED_ENV: str(paths.GENERATED)}
+
+
 def pipeline_tests() -> dict:
     """Run tests/ (the pipeline's own tests) in a separate process and summarize."""
     xml = paths.CACHE / "pipeline_tests.xml"
     p = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider", f"--junitxml={xml}"],
-                       cwd=paths.PIPELINE, capture_output=True, text=True, env={**os.environ, paths.DATA_ENV: str(paths.DATA)})
+                       cwd=paths.PIPELINE, capture_output=True, text=True, env=test_env())
     cases = []
     for tc in ET.parse(xml).getroot().iter("testcase"):
         outcome = "failed" if tc.find("failure") is not None or tc.find("error") is not None else (
@@ -51,23 +56,29 @@ def _hashes(root) -> dict:
 
 
 def stage():
-    """Copy data/ to cache/staging and point the pipeline at the copy.
-    Returns the copy and the hash of each file in it before the build."""
+    """Copy data/ and generated/ to cache/staging/data and cache/staging/generated and
+    point the pipeline at the copies. Returns the staging folder and the hash of each
+    file in it before the build."""
     staging = paths.CACHE / "staging"
     if staging.exists():
         shutil.rmtree(staging)
-    shutil.copytree(paths.DATA, staging)
-    paths.use_data_dir(staging)
+    shutil.copytree(paths.DATA, staging / "data")
+    shutil.copytree(paths.GENERATED, staging / "generated", ignore=shutil.ignore_patterns("__pycache__"))
+    paths.use_dirs(staging / "data", staging / "generated")
     return staging, _hashes(staging)
 
 
-def publish(staging, before: dict, data) -> list[str]:
-    """Copy into data/ each file the build added or changed. Files it did not
-    touch are left alone, so an edit made to data/ meanwhile is kept."""
-    changed = sorted(rel for rel, h in _hashes(staging).items() if before.get(rel) != h)
+def publish(staging, before: dict, dest: dict) -> list[str]:
+    """Copy back each file the build added or changed: staging/data/... into dest["data"]
+    and staging/generated/... into dest["generated"]. Files it did not touch are left
+    alone, so an edit made meanwhile is kept."""
+    changed = sorted(rel for rel, h in _hashes(staging).items()
+                     if before.get(rel) != h and "__pycache__" not in rel)
     for rel in changed:
-        (data / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(staging / rel, data / rel)
+        top, rest = rel.split("/", 1)
+        target = dest[top] / rest
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(staging / rel, target)
     return changed
 
 
@@ -81,7 +92,7 @@ def main(argv=None) -> int:
     ap.add_argument("--ai", action="store_true", help="re-run the Claude CLI steps (costs a few model calls)")
     args = ap.parse_args(argv)
     paths.ensure_dirs()
-    data = paths.DATA
+    dest = {"data": paths.DATA, "generated": paths.GENERATED}
     staging, before = stage()
     try:
         ok = build(args)
@@ -89,14 +100,14 @@ def main(argv=None) -> int:
         print(f"REFUSED: {e}")
         return 2
     finally:
-        paths.use_data_dir(data)
+        paths.use_dirs(dest["data"], dest["generated"])
     if not ok:
         print(f"PROBLEM: see trusted test results, trusted_figures.json or pipeline_test_results.json in {staging}. "
-              "Nothing under data/ was changed.")
+              "Nothing under data/ or generated/ was changed.")
         return 1
-    changed = publish(staging, before, data)
+    changed = publish(staging, before, dest)
     shutil.rmtree(staging)
-    print(f"OK: {len(changed)} files under data/ added or changed")
+    print(f"OK: {len(changed)} files under data/ and generated/ added or changed")
     return 0
 
 

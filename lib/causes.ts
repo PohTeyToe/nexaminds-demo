@@ -3,6 +3,10 @@
 // reconciler (pipeline/figcheck/reconcile.py) applies the same rule to the same
 // candidate table; tests/retail.test.ts checks both agree on every workbook cell.
 
+import { abs, add, cmp, dec, grouped, isZero, plain, round, shift, sub, type Dec, type Num } from './exact.js'
+
+export { grouped }
+
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
   'September', 'October', 'November', 'December']
 
@@ -21,83 +25,83 @@ export interface Candidate {
   hypothesis: string
   chip: Exclude<Chip, 'unexplained'>
   /** The value this cause would produce, in exact CAD thousands. */
-  expected: number
+  expected: Dec
   /** How far the quoted number may be from `expected` and still be this cause, in thousands:
    * 0 for exact table values, half a unit of the last printed digit for a rounded figure. */
-  precision: number
+  precision: Dec
   reads_input_as: Reading
   /** Where the value comes from: a CSV line or The Daily. */
   source: string
   csv_lines: number[]
 }
 
-export type Scored = Candidate & { difference: number; fit: Fit | null }
+export type Scored = Candidate & { difference: Dec; fit: Fit | null }
 
-/** Digits typed after the point: 75.3 -> 1, 75311 -> 0. Mirrors decimals() in reconcile.py. */
-export function decimals(v: number): number {
-  for (let d = 0; d < 7; d++) {
-    const x = v * 10 ** d
-    if (Math.abs(Math.round(x) - x) < 1e-9 * Math.max(1, Math.abs(x))) return d
-  }
-  return 7
-}
+/** Decimals written: "75.3" -> 1, 75311.00001 -> 5, "75311.000" -> 3. Mirrors decimals() in exact.py. */
+export const decimals = (v: Num) => dec(v).scale
 
-const PER_UNIT: Record<Reading, number> = { thousands: 1, dollars: 1 / 1000, millions: 1000, billions: 1_000_000 }
+const SHIFT: Record<Reading, number> = { thousands: 0, dollars: -3, millions: 3, billions: 6 }
 
-/** The quoted number in thousands under a reading. Dollars divide (exact for whole thousands). */
-export const read = (v: number, r: Reading) => (r === 'dollars' ? v / 1000 : v * PER_UNIT[r])
+/** The quoted number in thousands under a reading, exactly. */
+export const read = (v: Num, r: Reading) => shift(v, SHIFT[r])
 
-/** Half a unit of the last digit typed, in thousands, when the number is read in a coarser
- * unit: 75.3 read as billions is good to 50,000 thousand either way. */
-export const readingPrecision = (v: number, r: 'millions' | 'billions') => 0.5 * 10 ** -decimals(v) * PER_UNIT[r]
+/** Half a unit of the last digit written, in thousands, when the number is read in a coarser
+ * unit: 75.3 read as billions is good to 50,000 thousand either way, 75311.00001 read as
+ * millions to 0.005 thousand. Mirrors reading_precision() in reconcile.py. */
+export const readingPrecision = (v: Num, r: 'millions' | 'billions') => shift({ n: 5n, scale: decimals(v) + 1 }, SHIFT[r])
 
 /** How a candidate fits: exactly (no precision, no tolerance needed), within the precision
- * it is known to, within the caller's tolerance on top, or not at all. */
-export function fit(difference: number, precision: number, tolerance: number): Fit | null {
-  if (difference === 0 && precision === 0) return 'exact'
-  if (difference <= precision) return 'within precision'
-  if (difference <= precision + tolerance) return 'within tolerance'
+ * it is known to, within the caller's tolerance on top, or not at all. Exact comparisons. */
+export function fit(difference: Num, precision: Num, tolerance: Num): Fit | null {
+  if (isZero(difference) && isZero(precision)) return 'exact'
+  if (cmp(difference, precision) <= 0) return 'within precision'
+  if (cmp(difference, add(precision, tolerance)) <= 0) return 'within tolerance'
   return null
 }
 
 const FITS: Fit[] = ['exact', 'within precision', 'within tolerance']
 
-/** The one rule. A candidate fits when |input - candidate| <= its precision + the tolerance.
- * An exact fit beats a fit at the candidate's precision, which beats a fit that needs the
- * tolerance; among equals the smallest difference wins, and candidates at the same
- * difference are ties, all reported. Candidates come in table order, which breaks a tie.
- * Mirrors decide() in pipeline/figcheck/reconcile.py. */
-export function decide(value: number, cands: Candidate[], tolerance: number) {
+/** The one rule. A candidate fits when |input - candidate| <= its precision + the tolerance,
+ * compared as exact decimals. An exact fit beats a fit at the candidate's precision, which
+ * beats a fit that needs the tolerance; among equals the smallest difference wins, and
+ * candidates at the same difference are ties, all reported. Candidates come in table order,
+ * which breaks a tie. Mirrors decide() in pipeline/figcheck/reconcile.py. */
+export function decide(value: Num, cands: Candidate[], tolerance: Num) {
   const scored: Scored[] = cands.map(c => {
-    const difference = Number(Math.abs(read(value, c.reads_input_as) - c.expected).toFixed(6))   // as reconcile.py rounds it
+    const difference = abs(sub(read(value, c.reads_input_as), c.expected))
     return { ...c, difference, fit: fit(difference, c.precision, tolerance) }
   })
   const fits = scored.filter(c => c.fit)
   const rank = (c: Scored) => FITS.indexOf(c.fit!)
   const best = fits.reduce<Scored | undefined>((b, c) =>
-    !b || rank(c) < rank(b) || (rank(c) === rank(b) && c.difference < b.difference) ? c : b, undefined)
-  const ties = best ? fits.filter(c => c.fit === best.fit && c.difference === best.difference) : []
+    !b || rank(c) < rank(b) || (rank(c) === rank(b) && cmp(c.difference, b.difference) < 0) ? c : b, undefined)
+  const ties = best ? fits.filter(c => c.fit === best.fit && cmp(c.difference, best.difference) === 0) : []
   return { scored, fits, hit: ties[0], ties: ties.slice(1) }
 }
 
 /** 75311406 (thousands) -> "$75.3 billion"; 147475 -> "$147.5 million". For levels, not differences. */
-export function money(thousands: number): string {
-  const k = Math.abs(thousands)
-  return k >= 1_000_000 ? `$${(k / 1e6).toFixed(1)} billion` : `$${(k / 1e3).toFixed(1)} million`
+export function money(thousands: Num): string {
+  const k = abs(thousands)
+  return cmp(k, 1_000_000) >= 0 ? `$${plain(round(shift(k, -6), 1))} billion` : `$${plain(round(shift(k, -3), 1))} million`
 }
 
-/** 147475 -> "147,475"; 75311406.1 -> "75,311,406.1". Kept to the dollar. */
-export const grouped = (n: number) => (Math.round(n * 1000) / 1000).toLocaleString('en-US', { maximumFractionDigits: 3 })
+/** A difference said exactly, never "$0" unless it is zero: 0.1 -> "$100"; 0.0078125 -> "$7.8125";
+ * 0.000004 -> "less than $0.01"; 147475 -> "$147.5 million (147,475 thousand)". Mirrors money_diff in daily_refs.py. */
+export function moneyDiff(thousands: Num): string {
+  const k = abs(thousands), dollars = shift(k, 3)
+  if (isZero(dollars)) return '$0'
+  if (cmp(dollars, '0.01') < 0) return 'less than $0.01'
+  if (cmp(dollars, 1_000_000) < 0) return `$${grouped(dollars)}`
+  return `${money(k)} (${grouped(k)} thousand)`
+}
 
-/** A difference said exactly, never "$0" unless it is zero: 0.1 -> "$100"; 119 -> "$119,000";
- * 147475 -> "$147.5 million (147,475 thousand)". Mirrors money_diff in daily_refs.py. */
-export function moneyDiff(thousands: number): string {
-  const dollars = Math.round(Math.abs(thousands) * 1000 * 100) / 100
-  if (dollars === 0) return '$0'
-  if (dollars < 1) return 'less than $1'
-  if (dollars < 1_000_000)
-    return `$${dollars.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(dollars) ? 0 : 2, maximumFractionDigits: 2 })}`
-  return `${money(thousands)} (${grouped(Math.abs(thousands))} thousand)`
+/** How far either way a value is good to. The level format when it says the amount exactly
+ * (500 -> "$0.5 million", 50000 -> "$50.0 million"), else the dollars (0.5 -> "$500",
+ * 50 -> "$50,000", 0.005 -> "$5"). Mirrors money_precision in daily_refs.py. */
+export function moneyPrecision(thousands: Num): string {
+  const k = abs(thousands), unit = cmp(k, 1_000_000) >= 0 ? -6 : -3
+  const exactAtOneDecimal = cmp(k, 100) >= 0 && cmp(round(shift(k, unit), 1), shift(k, unit)) === 0
+  return exactAtOneDecimal ? money(k) : `$${grouped(shift(k, 3))}`
 }
 
 /** A cause in plain words: "total plus e-commerce, seasonally adjusted" -> "total plus e-commerce, both seasonally adjusted". */
@@ -115,4 +119,44 @@ export function causePhrase(hypothesis: string): string {
   if ((m = h.match(/^first-published figure in The Daily (\S+) \((.+)\), revised since$/))) return `the figure first published on ${m[1]}, ${m[2]}, since revised`
   if ((m = h.match(/^figure printed in The Daily (\S+) \((.+)\), revised since$/))) return `the figure The Daily printed on ${m[1]}, ${m[2]}, since revised`
   return h
+}
+
+/** The coordinate a quoted number claims. */
+export interface Claim { geo: string; adjustment: string; ref_date: string }
+
+const moneyLong = (thousands: Num) => `${money(thousands)} (${grouped(thousands)} thousand)`
+
+/** One sentence a business user can act on, from the claim, the fit and the cause alone.
+ * `explain` is what daily_refs.annotate wrote for a printed figure. `others` counts the
+ * other causes that fit, ties aside. Mirrors sentence() in pipeline/figcheck/reconcile.py,
+ * and tests/parity_cases.json holds both to the same words. */
+export function sentence(c: Claim, value: Num, trusted: Num, hit: Scored | undefined, ties: Scored[], others: number,
+  tolerance: Num, explain?: string): string {
+  if (!hit) return `Differs from Statistics Canada by ${moneyDiff(sub(value, trusted))}: ${grouped(value)} against ` +
+    `${grouped(trusted)} thousand. No known cause fits; ask the sheet's owner where it came from.`
+  // The same figure printed twice is not a second cause; a tie with another chip is.
+  const tie = ties.filter(x => x.chip !== hit.chip).map(x => ` It fits ${causePhrase(x.hypothesis)} equally well, so the cause is not settled.`).join('')
+  const h = hit.hypothesis
+  if (hit.fit === 'within tolerance') {
+    const same = h === 'same coordinate'
+    return `Not an exact match: it is ${moneyDiff(hit.difference)} from ${causePhrase(h)}` +
+      `${same ? `, ${moneyLong(trusted)}` : ` (${grouped(hit.expected)} thousand)`}, inside your tolerance of ${moneyDiff(tolerance)}.` +
+      (others > 0 ? ` ${others} other cause${others > 1 ? 's are' : ' is'} also inside that tolerance, so it does not settle the cause.` : '') +
+      tie + (same ? '' : ` Statistics Canada's figure is ${moneyLong(trusted)}.`)
+  }
+  if (explain) return `${explain} ${hit.chip === 'match' ? 'The exact value is' : 'Use'} ${moneyLong(trusted)}.${tie}`
+  if (h === 'same coordinate') return `Matches Statistics Canada exactly.${tie}`
+  if (h.startsWith('other adjustment')) {
+    const [is, claims] = c.adjustment === 'Seasonally adjusted' ? ['unadjusted', 'seasonally adjusted'] : ['seasonally adjusted', 'unadjusted']
+    return `This is the ${is} figure, but it claims to be ${claims}. Use the ${claims} value, ${moneyLong(trusted)}.${tie}`
+  }
+  if (h.startsWith('total plus e-commerce')) {
+    const extra = h.endsWith('unadjusted') && c.adjustment !== 'Unadjusted' ? ' It also mixes in unadjusted figures.' : ''
+    return `E-commerce is already inside total retail sales; this number adds it a second time.${extra} Use ${moneyLong(trusted)}.${tie}`
+  }
+  if (h.startsWith('earlier month') || h.startsWith('later month'))
+    return `This is ${c.geo}'s ${monthName(h.split(': ')[1])} figure under the ${monthName(c.ref_date)} label. Update it to ${moneyLong(trusted)}.${tie}`
+  if (h === 'dollars, not thousands') return `This number is in dollars, not thousands. Divide by 1,000 to get ${moneyLong(trusted)}.${tie}`
+  return `This is Statistics Canada's figure written in ${hit.reads_input_as} (${plain(value)}), not thousands. At the digits written it agrees, ` +
+    `good to ${moneyPrecision(hit.precision)} either way. In thousands it is ${grouped(trusted)}.${tie}`
 }

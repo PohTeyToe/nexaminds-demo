@@ -2,6 +2,7 @@
 // No run-SQL tool: callers name a figure, the server decides how to find it.
 import { McpServer } from '@modelcontextprotocol/server'
 import * as z from 'zod/v4'
+import { grouped, sub, DECIMAL_TEXT } from './exact.js'
 import { COVERAGE, FigureError, LATEST_MONTH, RELEASE_STATUSES, explainDifference, getRetailFigure, type Adjustment, type Sales } from './retail.js'
 
 export const SERVER_NAME = 'figure-check'
@@ -110,7 +111,8 @@ export function createServer() {
         'Returns a chip (match, definition difference, timing difference, unit error or unexplained), the cause, how it fits ' +
         '(exact, within precision or within tolerance) with a caveat, any ties, the official figure and one plain sentence a business user can act on.',
       inputSchema: z.object({
-        value: z.number().describe('The quoted value in CAD thousands, exactly as written (e.g. 80993895 for a cell that says 80,993,895)'),
+        value: z.union([z.number(), z.string().regex(DECIMAL_TEXT)]).describe('The quoted value in CAD thousands, exactly as written (e.g. 80993895 for a cell that says 80,993,895). ' +
+          'Its precision is read from the decimals written; pass it as a string ("75311.000") to keep trailing zeros.'),
         geo: geoIn,
         sales: salesIn,
         adjustment: adjustmentIn,
@@ -145,7 +147,7 @@ export function createServer() {
           `Chip: ${r.chip}${r.explained_by ? ` (${r.explained_by}; fits ${r.fit === 'exact' ? 'exactly' : r.fit})` : ''}.`,
           r.sentence,
           ...(r.caveat ? [`Caveat: ${r.caveat}`] : []),
-          `Quoted ${value.toLocaleString('en-US', { maximumFractionDigits: 6 })} vs official ${r.trusted.value.toLocaleString('en-US')} CAD thousands (difference ${r.difference_thousands.toLocaleString('en-US', { maximumFractionDigits: 6 })}).`,
+          `Quoted ${grouped(value)} vs official ${grouped(r.trusted.value)} CAD thousands (difference ${grouped(sub(value, r.trusted.value))}).`,
           '',
           'Official figure:',
           figureText(r.trusted),

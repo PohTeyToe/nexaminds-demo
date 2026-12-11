@@ -4,7 +4,8 @@
 import subsetJson from '../data/statcan_subset.json' with { type: 'json' }
 import contractJson from '../data/contract_docs.json' with { type: 'json' }
 import printedJson from '../data/printed_figures.json' with { type: 'json' }
-import { causePhrase, decide, grouped, money, moneyDiff, monthName, readingPrecision, type Candidate, type Chip, type Fit, type Scored } from './causes.js'
+import { decide, grouped, money, moneyDiff, moneyPrecision, monthName, readingPrecision, sentence, type Candidate, type Chip, type Fit, type Scored } from './causes.js'
+import { dec, plain, round, shift, sub, toNumber, type Num } from './exact.js'
 
 export { money, monthName }
 
@@ -83,8 +84,6 @@ export function shiftMonth(ym: string, back: number): string {
   return `${String(Math.floor(k / 12)).padStart(4, '0')}-${String((k % 12) + 1).padStart(2, '0')}`
 }
 
-const moneyLong = (thousands: number) => `${money(thousands)} (${grouped(thousands)} thousand)`
-
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
 export function resolveGeo(input: string): string | undefined {
   const n = norm(input)
@@ -113,7 +112,7 @@ export function dailyRefs(geo: string, sales: Sales, adjustment: Adjustment, ref
 
 /** A table value at the precision a printed figure uses. */
 function roundedLike(p: Printed, thousands: number): string {
-  return p.printed_unit === 'CAD billions' ? `$${(thousands / 1e6).toFixed(1)} billion` : `${Math.round(thousands / 1e3).toLocaleString('en-US')} million`
+  return p.printed_unit === 'CAD billions' ? `$${plain(round(shift(thousands, -6), 1))} billion` : `${grouped(round(shift(thousands, -3), 0))} million`
 }
 
 function dailyNote(r: Row, refs: DailyRef[]): string | null {
@@ -148,7 +147,7 @@ function firstPublished(r: Row) {
   else if (earlier) note = `First published ${earlier.release_date} only as "${earlier.shown}" (The Daily prints this series in billions), so the exact first value is unknown. ` +
     (earlier.revision_thousands === null
       ? `The ${PINNED_RELEASE} table agrees at that precision (${roundedLike(earlier, r.value)}).`
-      : `The ${PINNED_RELEASE} table has ${roundedLike(earlier, r.value)} at that precision, so it was revised since by ${earlier.revision_thousands >= 0 ? '+' : '-'}${money(earlier.revision_thousands)} (${grouped(r.value)} minus ${grouped(earlier.printed_thousands)} thousand), give or take ${money(earlier.half_unit_thousands)}.`)
+      : `The ${PINNED_RELEASE} table has ${roundedLike(earlier, r.value)} at that precision, so it was revised since by ${earlier.revision_thousands >= 0 ? '+' : '-'}${money(earlier.revision_thousands)} (${grouped(r.value)} minus ${grouped(earlier.printed_thousands)} thousand), give or take ${moneyPrecision(earlier.half_unit_thousands)}.`)
   else if (revisedCol) note = `The ${revisedCol.release_date} release already flags ${monthName(r.ref_date)} r (revised), so its value there is not the first-published one, and the release that first published it is not on file.`
   else note = 'No first-published value on file: this demo keeps only the 2026-10-23 and 2026-11-20 releases.'
   return { first_published: null, first_published_note: note }
@@ -217,11 +216,12 @@ const line = (r: Row) => `CSV line ${r.csv_line}`
  * same rows as pipeline/figcheck/reconcile.py level_sql (a test checks it for every workbook cell):
  * the trusted figure, the other adjustment, total plus e-commerce, months up to 3 either way,
  * every figure The Daily printed for it, and the number read as dollars, millions or billions. */
-export function candidates(geo: string, sales: Sales, adjustment: Adjustment, month: string, value: number, lookback = 3): Candidate[] {
+export function candidates(geo: string, sales: Sales, adjustment: Adjustment, month: string, value: Num, lookback = 3): Candidate[] {
   const out: Candidate[] = []
+  const ZERO = dec(0)
   const at = (s: Sales, a: Adjustment, m: string) => findRow(geo, s, a, m)
   const table = (hypothesis: string, chip: Candidate['chip'], r: Row) =>
-    out.push({ hypothesis, chip, expected: r.value, precision: 0, reads_input_as: 'thousands', source: line(r), csv_lines: [r.csv_line] })
+    out.push({ hypothesis, chip, expected: dec(r.value), precision: ZERO, reads_input_as: 'thousands', source: line(r), csv_lines: [r.csv_line] })
   const same = at(sales, adjustment, month)
   if (same) table('same coordinate', 'match', same)
   const other = at(sales, OTHER_ADJ[adjustment], month)
@@ -230,8 +230,8 @@ export function candidates(geo: string, sales: Sales, adjustment: Adjustment, mo
     for (const adj of ['Seasonally adjusted', 'Unadjusted'] as Adjustment[]) {
       const t = at('Total retail sales', adj, month)
       const e = at('Retail e-commerce sales', adj, month)
-      if (t && e) out.push({ hypothesis: `total plus e-commerce, ${adj.toLowerCase()}`, chip: 'definition difference', expected: t.value + e.value,
-        precision: 0, reads_input_as: 'thousands', source: `CSV lines ${t.csv_line} + ${e.csv_line}`, csv_lines: [t.csv_line, e.csv_line] })
+      if (t && e) out.push({ hypothesis: `total plus e-commerce, ${adj.toLowerCase()}`, chip: 'definition difference', expected: dec(t.value + e.value),
+        precision: ZERO, reads_input_as: 'thousands', source: `CSV lines ${t.csv_line} + ${e.csv_line}`, csv_lines: [t.csv_line, e.csv_line] })
     }
   for (let b = lookback; b >= 1; b--) { const r = at(sales, adjustment, shiftMonth(month, b)); if (r) table(`earlier month: ${r.ref_date}`, 'timing difference', r) }
   for (let b = 1; b <= lookback; b++) { const r = at(sales, adjustment, shiftMonth(month, -b)); if (r) table(`later month: ${r.ref_date}`, 'timing difference', r) }
@@ -242,88 +242,58 @@ export function candidates(geo: string, sales: Sales, adjustment: Adjustment, mo
     else printed.set(p.hypothesis, { p, labels: [p.label] })
   }
   for (const [hypothesis, { p, labels }] of [...printed].sort(([a], [b]) => (a < b ? -1 : 1)))
-    out.push({ hypothesis, chip: p.chip, expected: p.printed_thousands, precision: p.precision_thousands, reads_input_as: 'thousands',
+    out.push({ hypothesis, chip: p.chip, expected: dec(p.printed_thousands), precision: dec(p.precision_thousands), reads_input_as: 'thousands',
       source: labels.sort().join('; '), csv_lines: [] })
   if (same) {
-    out.push({ hypothesis: 'dollars, not thousands', chip: 'unit error', expected: same.value, precision: 0, reads_input_as: 'dollars', source: line(same), csv_lines: [same.csv_line] })
+    out.push({ hypothesis: 'dollars, not thousands', chip: 'unit error', expected: dec(same.value), precision: ZERO, reads_input_as: 'dollars', source: line(same), csv_lines: [same.csv_line] })
     for (const unit of ['millions', 'billions'] as const)
-      out.push({ hypothesis: `${unit}, not thousands`, chip: 'unit error', expected: same.value, precision: readingPrecision(value, unit),
+      out.push({ hypothesis: `${unit}, not thousands`, chip: 'unit error', expected: dec(same.value), precision: readingPrecision(value, unit),
         reads_input_as: unit, source: line(same), csv_lines: [same.csv_line] })
   }
   return out
 }
 
-export interface DifferenceQuery extends FigureQuery { value: number; tolerance_thousands?: number }
+/** `value` and `tolerance_thousands` are read as written: a string keeps its trailing zeros. */
+export interface DifferenceQuery extends FigureQuery { value: number | string; tolerance_thousands?: number | string }
 
 /** Why does a number someone quotes differ from the trusted figure? One candidate table, one
  * rule (decide in causes.ts): a cause fits when the number is within its precision plus the
- * tolerance; exact beats within precision beats within tolerance; then the smallest difference. */
+ * tolerance; exact beats within precision beats within tolerance; then the smallest difference.
+ * Every comparison is on exact decimals; numbers are rounded only to be shown. */
 export function explainDifference(q: DifferenceQuery) {
   const trusted = lookup(q)
-  const tol = q.tolerance_thousands ?? 0
-  const cands = candidates(trusted.geo, trusted.sales, trusted.adjustment, trusted.ref_date, q.value)
-  const { scored, fits, hit, ties } = decide(q.value, cands, tol)
+  const value = dec(q.value), tol = dec(q.tolerance_thousands ?? 0)
+  const cands = candidates(trusted.geo, trusted.sales, trusted.adjustment, trusted.ref_date, value)
+  const { scored, fits, hit, ties } = decide(value, cands, tol)
   const printed = new Map(printedFor(trusted.geo, trusted.sales, trusted.adjustment, trusted.ref_date).map(p => [p.hypothesis, p]))
   const p = hit && printed.get(hit.hypothesis)
   return {
-    claimed: { geo: trusted.geo, sales: trusted.sales, adjustment: trusted.adjustment, month: trusted.ref_date, value: q.value, unit: 'CAD thousands' as const },
+    claimed: { geo: trusted.geo, sales: trusted.sales, adjustment: trusted.adjustment, month: trusted.ref_date, value: toNumber(value), unit: 'CAD thousands' as const },
     trusted: getRetailFigure(q),
-    difference_thousands: q.value - trusted.value,
+    difference_thousands: toNumber(sub(value, trusted.value)),
     chip: (hit?.chip ?? 'unexplained') as Chip,
     explained_by: hit?.hypothesis ?? null,
     fit: hit?.fit ?? null,
-    precision_thousands: hit?.precision ?? null,
+    precision_thousands: hit ? toNumber(hit.precision) : null,
     caveat: hit ? caveat(hit, p, tol) : null,
     ties: ties.map(t => t.hypothesis),
     also_fit: fits.filter(c => c !== hit && !ties.includes(c)).map(c => c.hypothesis),
-    sentence: hit ? sentence(trusted, q.value, hit, p, ties, fits.length - 1 - ties.length, tol) : unexplained(trusted, q.value),
-    candidates: scored.map(c => ({ ...c, fit: c.fit })),
-    tolerance_thousands: tol,
+    sentence: sentence(trusted, value, trusted.value, hit, ties, fits.length - 1 - ties.length, tol, p?.explain),
+    candidates: scored.map(c => ({ ...c, expected: toNumber(c.expected), precision: toNumber(c.precision), difference: toNumber(c.difference) })),
+    tolerance_thousands: toNumber(tol),
   }
 }
 
 /** What the answer rests on, when it is not an exact copy of an exact table value. */
-function caveat(hit: Scored, p: Printed | undefined, tol: number): string | null {
+function caveat(hit: Scored, p: Printed | undefined, tol: Num): string | null {
   if (hit.fit === 'within tolerance')
     return `Fits only inside your tolerance of ${moneyDiff(tol)}: it is ${moneyDiff(hit.difference)} from the value this cause gives.`
   if (p) return p.revision_thousands === null
-    ? `The Daily rounds this figure to ${p.shown}, good to ${money(p.half_unit_thousands)} either way.`
-    : `The first value is known to ${money(p.revision_precision_thousands!)} either way, so the revision is good to that.`
+    ? `The Daily rounds this figure to ${p.shown}, good to ${moneyPrecision(p.half_unit_thousands)} either way.`
+    : `The first value is known to ${moneyPrecision(p.revision_precision_thousands!)} either way, so the revision is good to that.`
   if (hit.fit === 'within precision')
-    return `Read in ${hit.reads_input_as}, the number is good to ${money(hit.precision)} either way at the digits written.`
+    return `Read in ${hit.reads_input_as}, the number is good to ${moneyPrecision(hit.precision)} either way at the digits written.`
   return null
-}
-
-function unexplained(t: Row, value: number): string {
-  return `Differs from Statistics Canada by ${moneyDiff(value - t.value)} (${grouped(value)} against ${grouped(t.value)} thousand) and no known cause fits. Ask the sheet's owner where it came from.`
-}
-
-function sentence(t: Row, value: number, hit: Scored, p: Printed | undefined, ties: Scored[], others: number, tol: number): string {
-  // The same figure printed twice is not a second cause; a tie with another chip is.
-  const tie = ties.filter(x => x.chip !== hit.chip).map(x => ` It fits ${causePhrase(x.hypothesis)} equally well, so the cause is not settled.`).join('')
-  if (hit.fit === 'within tolerance') {
-    const same = hit.hypothesis === 'same coordinate'
-    return `Not an exact match: it is ${moneyDiff(hit.difference)} from ${causePhrase(hit.hypothesis)}` +
-      `${same ? `, ${moneyLong(t.value)}` : ` (${grouped(hit.expected)} thousand)`}, inside your tolerance of ${moneyDiff(tol)}.` +
-      (others > 0 ? ` ${others} other cause${others > 1 ? 's are' : ' is'} also inside that tolerance, so it does not settle the cause.` : '') +
-      tie + (same ? '' : ` Statistics Canada's figure is ${moneyLong(t.value)}.`)
-  }
-  const h = hit.hypothesis
-  if (p) return `${p.explain} ${p.revision_thousands === null ? 'The exact value is' : 'Use'} ${moneyLong(t.value)}.${tie}`
-  if (h === 'same coordinate') return `Matches Statistics Canada exactly.${tie}`
-  if (h.startsWith('other adjustment'))
-    return (t.adjustment === 'Seasonally adjusted'
-      ? `This is the unadjusted figure, but it claims to be seasonally adjusted. Use the seasonally adjusted value, ${moneyLong(t.value)}.`
-      : `This is the seasonally adjusted figure, but it claims to be unadjusted. Use the unadjusted value, ${moneyLong(t.value)}.`) + tie
-  if (h.startsWith('total plus e-commerce')) {
-    const extra = h.endsWith('unadjusted') && t.adjustment !== 'Unadjusted' ? ' It also mixes in unadjusted figures.' : ''
-    return `E-commerce is already inside total retail sales; this number adds it a second time.${extra} Use ${moneyLong(t.value)}.${tie}`
-  }
-  if (h.startsWith('earlier month') || h.startsWith('later month'))
-    return `This is ${t.geo}'s ${monthName(h.split(': ')[1])} figure under the ${monthName(t.ref_date)} label. Update it to ${moneyLong(t.value)}.${tie}`
-  if (h === 'dollars, not thousands') return `This number is in dollars, not thousands. Divide by 1,000 to get ${moneyLong(t.value)}.${tie}`
-  return `This is Statistics Canada's figure written in ${hit.reads_input_as} (${value}), not thousands. At the digits written it agrees, ` +
-    `good to ${money(hit.precision)} either way. In thousands it is ${grouped(t.value)}.${tie}`
 }
 
 /** What the data covers, for the server instructions and error messages. */

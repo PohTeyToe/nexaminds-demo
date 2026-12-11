@@ -68,6 +68,17 @@ describe('MCP endpoint', () => {
     expect(aug.result.content[0].text).toMatch(/Revised since by \+\$147\.5 million \(74,714,475 minus 74,567,000 thousand\)/)
   })
 
+  it('reads the value as written: a string keeps its trailing zeros, and the text never rounds the difference away', async () => {
+    const typed = await call('explain_difference', { value: '75311.000', geo: 'Canada', sales: 'total' })
+    const m = typed.result.structuredContent.candidates.find((c: any) => c.hypothesis === 'millions, not thousands')
+    expect([typed.result.structuredContent.chip, m.precision, m.difference]).toEqual(['unexplained', 0.5, 406])
+    const tiny = await call('explain_difference', { value: 75311406.0000001, geo: 'Canada', sales: 'total' })
+    expect(tiny.result.structuredContent.chip).toBe('unexplained')
+    expect(tiny.result.content[0].text).toMatch(/Quoted 75,311,406\.0000001 vs official 75,311,406 CAD thousands \(difference 0\.0000001\)/)
+    const bad = await call('explain_difference', { value: '75,311', geo: 'Canada', sales: 'total' })
+    expect(bad.result.isError ?? !!bad.error).toBe(true)
+  })
+
   it('treats an empty month as the documented default and says when a month is not real', async () => {
     const r = await call('get_retail_figure', { geo: 'ON', sales: 'total', month: '' })
     expect([r.result.structuredContent.geo, r.result.structuredContent.month]).toEqual(['Ontario', '2026-09'])

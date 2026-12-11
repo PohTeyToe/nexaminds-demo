@@ -1,13 +1,16 @@
 """Tests of the pipeline's real behaviour: tracing, Delta versions, the
 reconciler's classification, the generated tests, and the checks on Claude."""
 import csv
+import json
 import re
 
 import pandas as pd
 import pytest
 from openpyxl import load_workbook
 
-from figcheck import (ai_checks, checks, daily_refs, datasets, delta_store, paths, reconcile, sources,
+from fractions import Fraction
+
+from figcheck import (ai_checks, checks, daily_refs, datasets, delta_store, exact, paths, reconcile, sources,
                       subset, workbook)
 
 
@@ -212,31 +215,49 @@ def test_one_rule_names_every_cause(table, out, value, geo, month, sales, chip, 
 
 def test_rule_tiers_and_ties():
     """Exact beats within precision beats within tolerance; then the smallest difference; equal ones tie."""
-    row = lambda h, d, p, chip="match": {"hypothesis": h, "difference": d, "precision": p, "chip": chip}
-    hit, ties = reconcile.decide([row("near", 4, 0), row("print", 40, 50)], tolerance=10)
+    # Quoted 0, so each row's difference is its expected value.
+    row = lambda h, d, p, chip="match": {"hypothesis": h, "expected": d, "precision": p, "chip": chip, "reads_input_as": "thousands"}
+    hit, ties, _ = reconcile.decide(0, [row("near", 4, 0), row("print", 40, 50)], tolerance=10)
     assert (hit["hypothesis"], hit["fit"]) == ("print", "within precision")
-    hit, ties = reconcile.decide([row("a", 0, 0), row("b", 0, 500)], tolerance=0)
+    hit, ties, _ = reconcile.decide(0, [row("a", 0, 0), row("b", 0, 500)], tolerance=0)
     assert (hit["hypothesis"], hit["fit"], ties) == ("a", "exact", [])
-    hit, ties = reconcile.decide([row("a", 7, 0), row("b", 7, 0, "unit error"), row("c", 3, 0)], tolerance=7)
+    hit, ties, _ = reconcile.decide(0, [row("a", 7, 0), row("b", 7, 0, "unit error"), row("c", 3, 0)], tolerance=7)
     assert hit["hypothesis"] == "c" and ties == []
-    hit, ties = reconcile.decide([row("a", 7, 0), row("b", 7, 0, "unit error")], tolerance=7)
-    assert hit["hypothesis"] == "a" and [t["hypothesis"] for t in ties] == ["b"]
-    assert reconcile.decide([row("a", 11, 0)], tolerance=10) == (None, [])
+    hit, ties, fits = reconcile.decide(0, [row("a", 7, 0), row("b", 7, 0, "unit error")], tolerance=7)
+    assert hit["hypothesis"] == "a" and [t["hypothesis"] for t in ties] == ["b"] and len(fits) == 2
+    assert reconcile.decide(0, [row("a", 11, 0)], tolerance=10) == (None, [], [])
+
+
+UNIT = {"thousands": 1, "dollars": Fraction(1, 1000), "millions": 1000, "billions": 10 ** 6}
+
+
+def _raw_fits(value: str, c: dict, tolerance: Fraction) -> bool:
+    """Whether a candidate fits, worked out here with Fractions from the number as written,
+    not from the difference the reconciler reports."""
+    precision = Fraction(exact.plain(c["precision_exact"]))
+    return abs(Fraction(value) * UNIT[c["reads_input_as"]] - Fraction(exact.plain(c["expected_exact"]))) <= precision + tolerance
 
 
 def test_every_exact_table_value_matches_itself_and_nothing_fits_outside_its_precision(table, out):
-    """Property over a sample of rows: the trusted value fits exactly; every candidate that fits
-    is within its precision (no tolerance given); a value one thousand off fits nothing exact."""
+    """Property over a sample of rows and offsets down to 1e-7 thousand: the trusted value fits
+    exactly; every candidate fits if and only if its raw difference, computed here, is within its
+    precision plus the tolerance; a value one thousand off fits nothing exact."""
     sample = table[table.adjustment == "Seasonally adjusted"].iloc[::37]
-    figs = [_claim(int(r.value), r.geo, r.ref_date, r.sales) for r in sample.itertuples()]
-    for fig in figs:
-        fig["figure_id"] = f"{fig['claimed']['geo']}|{fig['claimed']['sales']}|{fig['claimed']['ref_date']}"
     rel = daily_refs.load_releases()
     con = reconcile.connect(table, daily_refs.printed_figures(table, rel))
-    for f in reconcile.run(con, figs, out["delta_commit.json"], sources.csv_path(), rel)["figures"]:
-        assert f["fit"] == "exact", f["figure_id"]
-        for c in f["candidates"]:
-            assert (c["fit"] is not None) == (c["difference"] <= c["precision"]), (f["figure_id"], c["hypothesis"])
+    for r in sample.itertuples():
+        fig = _claim(int(r.value), r.geo, r.ref_date, r.sales)
+        f = reconcile.run(con, [fig], out["delta_commit.json"], sources.csv_path(), rel)["figures"][0]
+        assert f["fit"] == "exact", r
+        for offset in ("0", "0.0000001", "-0.0000004", "0.0078125", "250", "500.0000001"):
+            for tol in ("0", "0.0078125"):
+                value = exact.plain(exact.add(int(r.value), offset))
+                rows = con.execute(reconcile.level_sql({**fig, "value": value})).fetchdf().to_dict("records")
+                for c in rows:
+                    c["expected_exact"], c["precision_exact"] = exact.dec(c["expected"]), exact.dec(c["precision"])
+                reconcile.decide(value, rows, tol)
+                for c in rows:
+                    assert (c["fit"] is not None) == _raw_fits(value, c, Fraction(tol)), (value, tol, c["hypothesis"])
     for r in sample.itertuples():
         printed = {p["printed_thousands"] for p in daily_refs.printed_figures(table[(table.geo == r.geo) & (table.ref_date == r.ref_date)
                                                                                    & (table.sales == r.sales)], rel)}
@@ -251,18 +272,85 @@ def test_money_never_shows_zero_for_a_real_difference():
         assert daily_refs.money_diff(k) not in ("$0", "$0.0 million", "$0.0 billion"), k
         assert daily_refs.money_diff(-k) == daily_refs.money_diff(k)
     assert daily_refs.money_diff(0.1) == "$100"
-    assert daily_refs.money_diff(75311406.1 - 75311406) == "$100"
+    assert daily_refs.money_diff(exact.sub("75311406.1", 75311406)) == "$100"
+    assert daily_refs.money_diff(exact.sub(75311406.000004, 75311406)) == "less than $0.01"
     assert daily_refs.money_diff(147475) == "$147.5 million (147,475 thousand)"
 
 
 def test_round_three_repros(table, out):
     r = _run(table, out, _claim(75311406.1, "Canada", "2026-09"), _claim(86000, "Northwest Territories", "2026-08"))
     assert r[75311406.1]["chip"] == "unexplained"
-    assert "by $100 (75,311,406.1 against 75,311,406 thousand)" in r[75311406.1]["sentence"]
+    assert "by $100: 75,311,406.1 against 75,311,406 thousand." in r[75311406.1]["sentence"]
     nwt = r[86000]
     assert (nwt["chip"], nwt["fit"]) == ("match", "exact")
     assert nwt["ties"] == ["rounded figure printed in The Daily 2026-11-20 (86 million)"]   # the same figure, printed twice
     assert "not settled" not in nwt["sentence"]
+
+
+def _cand(f, hypothesis):
+    return next(c for c in f["candidates"] if c["hypothesis"] == hypothesis)
+
+
+def test_r4_precision_comes_from_the_digits_written(table, out):
+    """75311.00001 read as millions is typed to 0.005 thousand: it misses by 405.99 thousand."""
+    r = _run(table, out, _claim(75311.00001, "Canada", "2026-09"), _claim("75311.000", "Canada", "2026-09"))
+    f = r[75311.00001]
+    assert (f["chip"], f["fit"]) == ("unexplained", None)
+    m = _cand(f, "millions, not thousands")
+    assert (m["precision"], m["difference"], m["fit"]) == (0.005, 405.99, None)
+    assert _cand(r["75311.000"], "millions, not thousands")["precision"] == 0.5
+
+
+def test_r4_differences_are_compared_unrounded(table, out):
+    """75311406.0000001 is not an exact match; a 0.0078125 difference against a 0.007812 tolerance does not fit."""
+    f = _run(table, out, _claim(75311406.0000001, "Canada", "2026-09"))[75311406.0000001]
+    assert (f["chip"], f["fit"]) == ("unexplained", None)
+    assert f["difference"] == 1e-7
+    assert f["sentence"].startswith("Differs from Statistics Canada by less than $0.01: 75,311,406.0000001 against 75,311,406 thousand.")
+    rows = lambda: [{"hypothesis": "same coordinate", "chip": "match", "expected": 75311406, "precision": 0, "reads_input_as": "thousands"}]
+    assert reconcile.decide(75311406.0078125, rows(), 0.007812)[0] is None
+    assert reconcile.decide(75311406.0078125, rows(), 0.0078125)[0]["fit"] == "within tolerance"
+
+
+def test_r4_never_zero_dollars():
+    assert daily_refs.money_diff(0.000004) == "less than $0.01"
+    assert daily_refs.money_diff(0.0078125) == "$7.8125"
+
+
+def test_r4_precision_is_said_with_a_precision_formatter(table, out):
+    r = _run(table, out, _claim(75311.406, "Canada", "2026-09"), _claim(75.3114, "Canada", "2026-09"))
+    assert (r[75311.406]["explained_by"], r[75311.406]["fit"]) == ("millions, not thousands", "within precision")
+    assert "good to $500 either way" in r[75311.406]["sentence"]
+    assert "(75311.406)" in r[75311.406]["sentence"]
+    assert "good to $50,000 either way" in r[75.3114]["sentence"]
+
+
+def test_r4_sentences_follow_the_fit_and_the_claim(table, out):
+    """The unadjusted claim names the right adjustment; a share off by 7.5e-10 is not called an exact match."""
+    fig = _claim(75311406, "Canada", "2026-09")
+    fig["claimed"]["adjustment"] = "Unadjusted"
+    f = _run(table, out, fig)[75311406]
+    assert f["sentence"] == ("This is the seasonally adjusted figure, but it claims to be unadjusted. "
+                             "Use the unadjusted value, $75.3 billion (75,340,101 thousand).")
+    share = next(x for x in out["mock_workbook.json"]["figures"] if x["figure_id"] == "Summary!B6")
+    off = {**share, "value": 5682489 / 75311406 + 7.5e-10}
+    s = _run(table, out, off)[off["value"]]
+    assert "exactly" not in s["sentence"]
+
+
+PARITY = json.loads((paths.DEMO / "tests" / "parity_cases.json").read_text("utf-8"))["cases"]
+
+
+@pytest.mark.parametrize("case", PARITY, ids=lambda c: f"{c['value']}-{c['geo']}-{c['month']}-{c['adjustment']}-tol{c['tolerance_thousands']}")
+def test_reconciler_and_explain_difference_say_the_same_thing(table, out, case):
+    """tests/retail.test.ts holds explain_difference to the same expected words."""
+    fig = _claim(case["value"], case["geo"], case["month"], case["sales"])
+    fig["claimed"]["adjustment"] = case["adjustment"]
+    rel = daily_refs.load_releases()
+    con = reconcile.connect(table, daily_refs.printed_figures(table, rel))
+    f = reconcile.run(con, [fig], out["delta_commit.json"], sources.csv_path(), rel, tolerance_thousands=case["tolerance_thousands"])["figures"][0]
+    got = {k: f[k] for k in ("chip", "explained_by", "fit", "ties", "sentence")}
+    assert got == {k: case[k] for k in got}
 
 
 def test_a_revision_is_claimed_only_beyond_rounding(table):

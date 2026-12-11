@@ -35,7 +35,7 @@ function TryIt() {
         setErr('Enter the value as a number in CAD thousands, for example 80993895.')
         return
       }
-      args.value = v
+      args.value = digits   // as typed, so trailing zeros count toward its precision
     }
     setBusy(true)
     try {

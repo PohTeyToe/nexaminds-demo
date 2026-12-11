@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 import run
-from figcheck import checks, paths, sources
+from figcheck import checks, contract, paths, sources
 
 
 # ---------- numeric rules ----------
@@ -128,23 +128,27 @@ def test_accept_new_release_refuses_a_release_that_is_not_the_latest_on_file(pin
 
 @pytest.fixture
 def data(tmp_path, monkeypatch):
-    d = tmp_path / "data"
+    """A data/ and a generated/ in tmp_path, each with an old file; returns the root."""
+    d, g = tmp_path / "data", tmp_path / "generated"
     (d / "sources").mkdir(parents=True)
+    g.mkdir()
     (d / "headline.json").write_text("old\n", "utf-8")
     (d / "sources" / "retrieval.json").write_text("old\n", "utf-8")
+    (g / "test_data_contract.py").write_text("old\n", "utf-8")
     monkeypatch.setattr(paths, "CACHE", tmp_path / "cache")
-    monkeypatch.setattr(paths, "GENERATED", tmp_path / "generated")
-    for p in ("DATA", "AI", "SOURCES", "DELTA"):
+    for p in ("DATA", "AI", "SOURCES", "DELTA", "GENERATED"):
         monkeypatch.setattr(paths, p, getattr(paths, p))
-    paths.use_data_dir(d)
-    return d
+    paths.use_dirs(d, g)
+    return tmp_path
 
 
 def _fake_build(result):
+    """Writes data the way build() does, and the generated tests with the real writer."""
     def build(args):
         (paths.DATA / "headline.json").write_text("new\n", "utf-8")
         (paths.DATA / "ai").mkdir(exist_ok=True)
         (paths.DATA / "ai" / "verdicts.json").write_text("new\n", "utf-8")
+        contract.generate(contract.load_contract(), ["trusted"], [])
         if isinstance(result, Exception):
             raise result
         return result
@@ -155,26 +159,45 @@ def _tree(d):
     return {f.relative_to(d).as_posix(): f.read_text("utf-8") for f in d.rglob("*") if f.is_file()}
 
 
+def _published(root):
+    return {k: v for k, v in _tree(root).items() if not k.startswith("cache/")}
+
+
 @pytest.mark.parametrize("result,code", [(False, 1), (sources.RefreshRefused("changed zip"), 2)])
-def test_failed_or_refused_build_leaves_data_untouched(data, monkeypatch, result, code):
-    before = _tree(data)
+def test_failed_or_refused_build_leaves_data_and_generated_tests_untouched(data, monkeypatch, result, code):
+    before = _published(data)
     monkeypatch.setattr(run, "build", _fake_build(result))
     assert run.main([]) == code
-    assert _tree(data) == before
-    assert paths.DATA == data
+    assert _published(data) == before
+    assert (paths.DATA, paths.GENERATED) == (data / "data", data / "generated")
 
 
-def test_crashed_build_leaves_data_untouched(data, monkeypatch):
-    before = _tree(data)
+def test_crashed_build_leaves_data_and_generated_tests_untouched(data, monkeypatch):
+    before = _published(data)
     monkeypatch.setattr(run, "build", _fake_build(RuntimeError("step 5 broke")))
     with pytest.raises(RuntimeError):
         run.main([])
-    assert _tree(data) == before
-    assert paths.DATA == data
+    assert _published(data) == before
+    assert (paths.DATA, paths.GENERATED) == (data / "data", data / "generated")
 
 
 def test_passing_build_publishes_only_what_it_changed(data, monkeypatch):
     monkeypatch.setattr(run, "build", _fake_build(True))
     assert run.main([]) == 0
-    assert _tree(data) == {"headline.json": "new\n", "ai/verdicts.json": "new\n", "sources/retrieval.json": "old\n"}
+    tree = _published(data)
+    assert tree.pop("generated/test_data_contract.py").startswith('"""GENERATED from contract/retail_sales.yaml')
+    assert tree == {"data/headline.json": "new\n", "data/ai/verdicts.json": "new\n", "data/sources/retrieval.json": "old\n"}
     assert not (paths.CACHE / "staging").exists()
+
+
+def test_build_stages_the_generated_tests_and_its_pytest_run_reads_them(data):
+    """While the build runs, the generated tests and the data both live in the staging copy,
+    and the pipeline-tests subprocess is pointed at both."""
+    staging, _ = run.stage()
+    try:
+        assert (paths.DATA, paths.GENERATED) == (staging / "data", staging / "generated")
+        assert (staging / "generated" / "test_data_contract.py").read_text("utf-8") == "old\n"
+        assert run.test_env()[paths.GENERATED_ENV] == str(staging / "generated")
+        assert run.test_env()[paths.DATA_ENV] == str(staging / "data")
+    finally:
+        paths.use_dirs(data / "data", data / "generated")

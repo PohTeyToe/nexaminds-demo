@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import recon from '../data/reconciliation.json' with { type: 'json' }
 import headline from '../data/headline.json' with { type: 'json' }
 import wb from '../data/mock_workbook.json' with { type: 'json' }
+import parity from './parity_cases.json' with { type: 'json' }
 import {
   FigureError, GEOS, LATEST_MONTH, ROWS, candidates, dailyRefs, explainDifference, getRetailFigure, money, resolveGeo,
   type Adjustment, type Sales,
@@ -121,19 +122,19 @@ describe('get_retail_figure', () => {
 
 const SA = 'Seasonally adjusted' as Adjustment
 const TOTAL = 'Total retail sales' as Sales
-const ask = (value: number, geo: string, month: string, sales: Sales = TOTAL, tolerance_thousands?: number) =>
+const ask = (value: number | string, geo: string, month: string, sales: Sales = TOTAL, tolerance_thousands?: number) =>
   explainDifference({ value, geo, sales, adjustment: SA, month, tolerance_thousands })
 
 describe('explain_difference: one candidate table, one rule', () => {
   const levels = recon.figures.filter(f => f.unit === 'CAD thousands')
 
-  it.each(levels.map(f => [f.figure_id, f] as const))('builds the same candidate table and answer as the DuckDB reconciliation for %s', (_id, f) => {
+  it.each(levels.map(f => [f.figure_id, f] as const))('builds the same candidate table, answer and sentence as the DuckDB reconciliation for %s', (_id, f) => {
     const c = claimed.get(f.figure_id)!
     const r = explainDifference({ value: f.workbook_value, geo: c.geo!, sales: c.sales as Sales, adjustment: c.adjustment as Adjustment, month: c.ref_date })
     const pick = (x: { hypothesis: string; chip: string; expected: number; precision: number; reads_input_as: string; source: string; difference: number; fit: string | null }) =>
       [x.hypothesis, x.chip, x.expected, x.precision, x.reads_input_as, x.source, x.difference, x.fit]
     expect(r.candidates.map(pick)).toEqual(f.candidates.map(pick))
-    expect([r.chip, r.explained_by, r.fit, r.ties]).toEqual([f.chip, f.explained_by, f.fit, f.ties])
+    expect([r.chip, r.explained_by, r.fit, r.ties, r.sentence]).toEqual([f.chip, f.explained_by, f.fit, f.ties, f.sentence])
     expect(r.trusted.value).toBe(f.trusted_value)
   })
 
@@ -169,18 +170,49 @@ describe('explain_difference: one candidate table, one rule', () => {
     }
   })
 
-  it('every candidate fits only within its precision plus the tolerance', () => {
+  it('every candidate fits if and only if its raw difference is within its precision plus the tolerance', () => {
+    // Raw differences worked out here in BigInt units of 10^-20 thousand, from the strings as
+    // written: no arithmetic from lib/exact.ts and nothing rounded.
+    const SCALE = 20
+    const units = (s: string) => {
+      const [, sign, whole, frac = ''] = /^(-?)(\d+)(?:\.(\d+))?$/.exec(s)!
+      return (sign ? -1n : 1n) * BigInt(whole + frac.padEnd(SCALE, '0'))
+    }
+    const text = (u: bigint) => {
+      const s = (u < 0n ? -u : u).toString().padStart(SCALE + 1, '0'), frac = s.slice(-SCALE).replace(/0+$/, '')
+      return `${u < 0n ? '-' : ''}${s.slice(0, -SCALE)}${frac ? `.${frac}` : ''}`
+    }
+    const exactText = (d: { n: bigint; scale: number }) => text(d.n * 10n ** BigInt(SCALE - d.scale))
+    const toThousands = (u: bigint, r: string) => {
+      if (r === 'dollars') { expect(u % 1000n).toBe(0n); return u / 1000n }
+      return u * ({ thousands: 1n, millions: 1000n, billions: 1_000_000n } as Record<string, bigint>)[r]
+    }
     let seed = 7
     const rand = () => ((seed = (seed * 48271) % 2147483647) / 2147483647)
     for (let i = 0; i < 400; i++) {
       const row = ROWS[Math.floor(rand() * ROWS.length)]
       const cands = candidates(row.geo, row.sales, row.adjustment, row.ref_date, row.value)
       const target = cands[Math.floor(rand() * cands.length)]
-      const tol = rand() < 0.5 ? 0 : Math.round(rand() * 2000)
-      for (const offset of [0, target.precision, target.precision + tol, target.precision + tol + 1]) {
-        const value = target.reads_input_as === 'thousands' ? target.expected + offset : row.value
+      const tol = ['0', '0.0078125', '0.000001', String(Math.round(rand() * 2000))][Math.floor(rand() * 4)]
+      let values: string[]
+      if (target.reads_input_as === 'millions' || target.reads_input_as === 'billions') {
+        // The trusted figure written in that unit, cut to 0 to 5 decimals.
+        const k = target.reads_input_as === 'millions' ? 1000n : 1_000_000n, v = units(String(row.value)) / k
+        values = [0, 1, 2, 3, 5].map(d => text(v - (v % 10n ** BigInt(SCALE - d))))
+      } else {
+        // Around the candidate's value: exact, tiny offsets, at its precision, just past it.
+        const base = units(exactText(target.expected)), p = units(exactText(target.precision))
+        values = [0n, units('0.0000001'), -units('0.0000004'), units('0.0078125'), p, p + units('0.0000001'), units('1')]
+          .map(o => text((base + o) * (target.reads_input_as === 'dollars' ? 1000n : 1n)))   // dollars are written x1000
+      }
+      for (const value of values) {
         const { scored } = decide(value, candidates(row.geo, row.sales, row.adjustment, row.ref_date, value), tol)
-        for (const c of scored) expect(c.fit !== null, c.hypothesis).toBe(c.difference <= c.precision + tol)
+        for (const c of scored) {
+          const off = toThousands(units(value), c.reads_input_as) - units(exactText(c.expected))
+          const raw = off < 0n ? -off : off
+          expect(c.fit !== null, `${value} ${tol} ${c.hypothesis}`).toBe(raw <= units(exactText(c.precision)) + units(tol))
+          expect(c.fit === 'exact', `${value} ${c.hypothesis}`).toBe(raw === 0n && c.precision.n === 0n)
+        }
       }
     }
   })
@@ -246,7 +278,7 @@ describe('explain_difference: round 2 and round 3 repros', () => {
   it('75,311,406.1 is $100 off, said exactly', () => {
     const r = ask(75_311_406.1, 'Canada', '2026-09')
     expect(r.chip).toBe('unexplained')
-    expect(r.sentence).toMatch(/^Differs from Statistics Canada by \$100 \(75,311,406\.1 against 75,311,406 thousand\)/)
+    expect(r.sentence).toMatch(/^Differs from Statistics Canada by \$100: 75,311,406\.1 against 75,311,406 thousand\./)
   })
 
   it('74,600,000 for 2026-08 is the rounding of the first-published 74,567 million: +$147.5 million, as everywhere else', () => {
@@ -268,6 +300,59 @@ describe('explain_difference: round 2 and round 3 repros', () => {
     const r = ask(80993895, 'Canada', '2026-09')
     expect(r.difference_thousands).toBe(5682489)
     expect(r.sentence).toMatch(/adds it a second time/)
+  })
+})
+
+describe('explain_difference and the reconciler say the same thing (tests/parity_cases.json)', () => {
+  it.each(parity.cases.map(c => [`${c.value} ${c.geo} ${c.month} ${c.adjustment} tol ${c.tolerance_thousands}`, c] as const))('%s', (_n, c) => {
+    const r = explainDifference({ value: c.value, geo: c.geo, sales: c.sales as Sales, adjustment: c.adjustment as Adjustment, month: c.month,
+      tolerance_thousands: c.tolerance_thousands })
+    expect({ chip: r.chip, explained_by: r.explained_by, fit: r.fit, ties: r.ties, sentence: r.sentence })
+      .toEqual({ chip: c.chip, explained_by: c.explained_by, fit: c.fit, ties: c.ties, sentence: c.sentence })
+  })
+})
+
+describe('explain_difference: round 4 repros (exact decimals)', () => {
+  const cand = (r: ReturnType<typeof explainDifference>, h: string) => r.candidates.find(c => c.hypothesis === h)!
+
+  it('1. 75311.00001 is typed to 0.005 thousand when read as millions, so it misses by 405.99 thousand', () => {
+    const r = ask(75311.00001, 'Canada', '2026-09')
+    expect(cand(r, 'millions, not thousands')).toMatchObject({ precision: 0.005, difference: 405.99, fit: null })
+    expect([r.chip, r.explained_by, r.fit]).toEqual(['unexplained', null, null])
+    // Trailing zeros count when the number arrives as written.
+    expect(cand(ask('75311.000', 'Canada', '2026-09'), 'millions, not thousands')).toMatchObject({ precision: 0.5, difference: 406, fit: null })
+  })
+
+  it('2. 75311406.0000001 is not an exact match, and a 0.0078125 difference is compared unrounded', () => {
+    const r = ask(75311406.0000001, 'Canada', '2026-09')
+    expect([r.chip, r.fit]).toEqual(['unexplained', null])
+    expect(r.difference_thousands).toBe(1e-7)
+    expect(r.sentence).toMatch(/^Differs from Statistics Canada by less than \$0\.01: 75,311,406\.0000001 against 75,311,406 thousand\./)
+    const at = (tol: number) => ask(75311406.0078125, 'Canada', '2026-09', TOTAL, tol)
+    expect(at(0.0078125).fit).toBe('within tolerance')
+    expect(at(0.007812).fit).toBeNull()
+  })
+
+  it('3. never says $0 for a nonzero difference', () => {
+    const r = ask(75311406.000004, 'Canada', '2026-09')
+    expect(r.sentence).toMatch(/^Differs from Statistics Canada by less than \$0\.01: /)
+    expect(moneyDiff(0.000004)).toBe('less than $0.01')
+    expect(moneyDiff(0.0078125)).toBe('$7.8125')
+  })
+
+  it('4. states a reading\'s precision with a precision formatter', () => {
+    const m = ask(75311.406, 'Canada', '2026-09')
+    expect([m.explained_by, m.fit, m.precision_thousands]).toEqual(['millions, not thousands', 'within precision', 0.5])
+    expect(m.caveat).toBe('Read in millions, the number is good to $500 either way at the digits written.')
+    expect(m.sentence).toMatch(/written in millions \(75311\.406\), not thousands\. At the digits written it agrees, good to \$500 either way\./)
+    const b = ask(75.3114, 'Canada', '2026-09')
+    expect([b.explained_by, b.precision_thousands]).toEqual(['billions, not thousands', 50])
+    expect(b.sentence).toMatch(/good to \$50,000 either way/)
+  })
+
+  it('5. says which adjustment it is from the claim, not from an assumption', () => {
+    const r = explainDifference({ value: 75311406, geo: 'Canada', sales: TOTAL, adjustment: 'Unadjusted', month: '2026-09' })
+    expect(r.sentence).toBe('This is the seasonally adjusted figure, but it claims to be unadjusted. Use the unadjusted value, $75.3 billion (75,340,101 thousand).')
   })
 })
 

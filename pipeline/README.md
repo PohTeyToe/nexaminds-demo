@@ -19,7 +19,7 @@ Options:
 - `--refresh` downloads the Statistics Canada table and The Daily pages again. Without it the cached copies in `cache/` are reused, so the build is repeatable. The zip URL always serves StatCan's latest data, so a zip whose sha256 differs from the pinned one is refused: the run stops, names both hashes, and changes nothing.
 - `--accept-new-release YYYY-MM-DD` takes that changed zip as the named release of The Daily, which must be the latest in `RELEASES` (`figcheck/paths.py`; add a new release there and move `END` in `figcheck/subset.py` first). It replaces the zip and records its sha256, retrieval time and `release_date` in `../data/sources/retrieval.json`. Implies `--refresh`.
 
-The build runs in a copy of `../data/` (`cache/staging/`). Only when it passes are the files it added or changed copied into `../data/`; a failed or refused run leaves `../data/` as it was.
+The build runs in a copy of `../data/` and `generated/` (`cache/staging/data/` and `cache/staging/generated/`), and the pipeline tests it runs read that copy. Only when it passes are the files it added or changed copied back; a failed or refused run leaves `../data/` and `generated/` as they were.
 - `--ai` re-runs the three Claude steps through the Claude Code CLI (`claude -p --model claude-sonnet-5-5`). Without it the saved outputs in `../data/ai/` are reused and checked again. The page never calls a model.
 
 Pipeline tests alone: `.venv/Scripts/python.exe -m pytest tests` (needs one `run.py` first).
