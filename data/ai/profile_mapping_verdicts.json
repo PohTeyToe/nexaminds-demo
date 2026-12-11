@@ -1,0 +1,656 @@
+{
+  "note": "Verdicts are computed by plain code from the trusted table and the reconciliation; Claude's text is not trusted.",
+  "model": [
+    "claude-sonnet-5-5"
+  ],
+  "run_utc": "2026-12-11T12:28:22Z",
+  "lines": [
+    {
+      "id": "M1",
+      "sheet": "Canada",
+      "column": "B",
+      "header": "Retail sales",
+      "claude_load": true,
+      "claude_target": {
+        "geo": "Canada",
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "row label",
+        "multiplier_to_thousands": 1
+      },
+      "claude_rationale": "Sep value 75311406 matches the contract's example for the Canada total. Total retail sales already includes e-commerce, so the header 'Retail sales' means the total. Sheet states $ thousands and seasonally adjusted.",
+      "claude_suspect_cells": [
+        {
+          "cell": "B6",
+          "issue": "adjustment",
+          "note": "79,927,499 is about 9% above April and June. Large for a seasonally adjusted series, may be an unadjusted figure. Low confidence."
+        }
+      ],
+      "verdict": "accepted",
+      "reason": "4 of 6 cells reconcile with this mapping; Claude flagged B6 correctly; Claude missed B8 (other adjustment: unadjusted)",
+      "best_mapping_by_code": {
+        "load": true,
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "multiplier_to_thousands": 1,
+        "cells_reconciling": 4,
+        "cells_total": 6
+      },
+      "cells": [
+        {
+          "cell": "B5",
+          "figure_id": "Canada!B5",
+          "check_found": null,
+          "check_chip": "match",
+          "check_explained_by": "same coordinate",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "clean"
+        },
+        {
+          "cell": "B6",
+          "figure_id": "Canada!B6",
+          "check_found": "adjustment",
+          "check_chip": "definition difference",
+          "check_explained_by": "other adjustment: unadjusted",
+          "claude_flag": "adjustment",
+          "claude_note": "79,927,499 is about 9% above April and June. Large for a seasonally adjusted series, may be an unadjusted figure. Low confidence.",
+          "agreement": "caught"
+        },
+        {
+          "cell": "B7",
+          "figure_id": "Canada!B7",
+          "check_found": null,
+          "check_chip": "match",
+          "check_explained_by": "same coordinate",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "clean"
+        },
+        {
+          "cell": "B8",
+          "figure_id": "Canada!B8",
+          "check_found": "adjustment",
+          "check_chip": "definition difference",
+          "check_explained_by": "other adjustment: unadjusted",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "missed"
+        },
+        {
+          "cell": "B9",
+          "figure_id": "Canada!B9",
+          "check_found": null,
+          "check_chip": "match",
+          "check_explained_by": "same coordinate",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "clean"
+        },
+        {
+          "cell": "B10",
+          "figure_id": "Canada!B10",
+          "check_found": null,
+          "check_chip": "match",
+          "check_explained_by": "same coordinate",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "clean"
+        }
+      ],
+      "missed_cells": [
+        "B8"
+      ]
+    },
+    {
+      "id": "M2",
+      "sheet": "Canada",
+      "column": "C",
+      "header": "E-commerce sales",
+      "claude_load": true,
+      "claude_target": {
+        "geo": "Canada",
+        "sales": "Retail e-commerce sales",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "row label",
+        "multiplier_to_thousands": 1
+      },
+      "claude_rationale": "Online part of retail, Canada only, in thousands. Stored as its own series, never added to the total.",
+      "claude_suspect_cells": [],
+      "verdict": "accepted",
+      "reason": "4 of 6 cells reconcile with this mapping; Claude missed C6 (other adjustment: unadjusted), C8 (other adjustment: unadjusted)",
+      "best_mapping_by_code": {
+        "load": true,
+        "sales": "Retail e-commerce sales",
+        "adjustment": "Seasonally adjusted",
+        "multiplier_to_thousands": 1,
+        "cells_reconciling": 4,
+        "cells_total": 6
+      },
+      "cells": [
+        {
+          "cell": "C5",
+          "figure_id": "Canada!C5",
+          "check_found": null,
+          "check_chip": "match",
+          "check_explained_by": "same coordinate",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "clean"
+        },
+        {
+          "cell": "C6",
+          "figure_id": "Canada!C6",
+          "check_found": "adjustment",
+          "check_chip": "definition difference",
+          "check_explained_by": "other adjustment: unadjusted",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "missed"
+        },
+        {
+          "cell": "C7",
+          "figure_id": "Canada!C7",
+          "check_found": null,
+          "check_chip": "match",
+          "check_explained_by": "same coordinate",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "clean"
+        },
+        {
+          "cell": "C8",
+          "figure_id": "Canada!C8",
+          "check_found": "adjustment",
+          "check_chip": "definition difference",
+          "check_explained_by": "other adjustment: unadjusted",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "missed"
+        },
+        {
+          "cell": "C9",
+          "figure_id": "Canada!C9",
+          "check_found": null,
+          "check_chip": "match",
+          "check_explained_by": "same coordinate",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "clean"
+        },
+        {
+          "cell": "C10",
+          "figure_id": "Canada!C10",
+          "check_found": null,
+          "check_chip": "match",
+          "check_explained_by": "same coordinate",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "clean"
+        }
+      ],
+      "missed_cells": [
+        "C6",
+        "C8"
+      ]
+    },
+    {
+      "id": "M3",
+      "sheet": "Canada",
+      "column": "D",
+      "header": "Total retail sales (incl. e-commerce)",
+      "claude_load": false,
+      "claude_target": {
+        "geo": "Canada",
+        "sales": null,
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "row label",
+        "multiplier_to_thousands": 1
+      },
+      "claude_rationale": "Derived formula B+C. Column B already includes e-commerce, so D double counts it and does not match any published series. Do not load.",
+      "claude_suspect_cells": [
+        {
+          "cell": "D5",
+          "issue": "definition",
+          "note": "=B5+C5 adds e-commerce to a total that already contains it."
+        },
+        {
+          "cell": "D6",
+          "issue": "definition",
+          "note": "Same double count."
+        },
+        {
+          "cell": "D7",
+          "issue": "definition",
+          "note": "Same double count."
+        },
+        {
+          "cell": "D8",
+          "issue": "definition",
+          "note": "Same double count."
+        },
+        {
+          "cell": "D9",
+          "issue": "definition",
+          "note": "Same double count."
+        },
+        {
+          "cell": "D10",
+          "issue": "definition",
+          "note": "Same double count. Gives 80,993,895 instead of 75,311,406 for 2026-09."
+        }
+      ],
+      "verdict": "accepted",
+      "reason": "right not to load it: every cell is a formula over other cells (derived, not source data)",
+      "best_mapping_by_code": {
+        "load": false,
+        "why": "every cell is a formula over other cells (derived, not source data)"
+      },
+      "cells": [
+        {
+          "cell": "D5",
+          "figure_id": "Canada!D5",
+          "check_found": "definition",
+          "check_chip": "definition difference",
+          "check_explained_by": "total plus e-commerce, seasonally adjusted",
+          "claude_flag": "definition",
+          "claude_note": "=B5+C5 adds e-commerce to a total that already contains it.",
+          "agreement": "caught",
+          "note": "handled by not loading the column"
+        },
+        {
+          "cell": "D6",
+          "figure_id": "Canada!D6",
+          "check_found": "definition",
+          "check_chip": "definition difference",
+          "check_explained_by": "total plus e-commerce, unadjusted",
+          "claude_flag": "definition",
+          "claude_note": "Same double count.",
+          "agreement": "caught",
+          "note": "handled by not loading the column"
+        },
+        {
+          "cell": "D7",
+          "figure_id": "Canada!D7",
+          "check_found": "definition",
+          "check_chip": "definition difference",
+          "check_explained_by": "total plus e-commerce, seasonally adjusted",
+          "claude_flag": "definition",
+          "claude_note": "Same double count.",
+          "agreement": "caught",
+          "note": "handled by not loading the column"
+        },
+        {
+          "cell": "D8",
+          "figure_id": "Canada!D8",
+          "check_found": "definition",
+          "check_chip": "definition difference",
+          "check_explained_by": "total plus e-commerce, unadjusted",
+          "claude_flag": "definition",
+          "claude_note": "Same double count.",
+          "agreement": "caught",
+          "note": "handled by not loading the column"
+        },
+        {
+          "cell": "D9",
+          "figure_id": "Canada!D9",
+          "check_found": "definition",
+          "check_chip": "definition difference",
+          "check_explained_by": "total plus e-commerce, seasonally adjusted",
+          "claude_flag": "definition",
+          "claude_note": "Same double count.",
+          "agreement": "caught",
+          "note": "handled by not loading the column"
+        },
+        {
+          "cell": "D10",
+          "figure_id": "Canada!D10",
+          "check_found": "definition",
+          "check_chip": "definition difference",
+          "check_explained_by": "total plus e-commerce, seasonally adjusted",
+          "claude_flag": "definition",
+          "claude_note": "Same double count. Gives 80,993,895 instead of 75,311,406 for 2026-09.",
+          "agreement": "caught",
+          "note": "handled by not loading the column"
+        }
+      ],
+      "missed_cells": []
+    },
+    {
+      "id": "M4",
+      "sheet": "Provinces_East",
+      "column": "B",
+      "header": "Retail sales",
+      "claude_load": true,
+      "claude_target": {
+        "geo": "row label",
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "multiplier_to_thousands": 1
+      },
+      "claude_rationale": "Province name in column A gives geo. Values are in thousands, consistent with the sheet note and with Canada. Month comes from the title in A2.",
+      "claude_suspect_cells": [],
+      "verdict": "accepted",
+      "reason": "5 of 6 cells reconcile with this mapping; Claude missed B9 (earlier month: 2026-08)",
+      "best_mapping_by_code": {
+        "load": true,
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "multiplier_to_thousands": 1,
+        "cells_reconciling": 5,
+        "cells_total": 6
+      },
+      "cells": [
+        {
+          "cell": "B5",
+          "figure_id": "Provinces_East!B5",
+          "check_found": null,
+          "check_chip": "match",
+          "check_explained_by": "same coordinate",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "clean"
+        },
+        {
+          "cell": "B6",
+          "figure_id": "Provinces_East!B6",
+          "check_found": null,
+          "check_chip": "match",
+          "check_explained_by": "same coordinate",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "clean"
+        },
+        {
+          "cell": "B7",
+          "figure_id": "Provinces_East!B7",
+          "check_found": null,
+          "check_chip": "match",
+          "check_explained_by": "same coordinate",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "clean"
+        },
+        {
+          "cell": "B8",
+          "figure_id": "Provinces_East!B8",
+          "check_found": null,
+          "check_chip": "match",
+          "check_explained_by": "same coordinate",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "clean"
+        },
+        {
+          "cell": "B9",
+          "figure_id": "Provinces_East!B9",
+          "check_found": "timing",
+          "check_chip": "timing difference",
+          "check_explained_by": "earlier month: 2026-08",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "missed"
+        },
+        {
+          "cell": "B10",
+          "figure_id": "Provinces_East!B10",
+          "check_found": null,
+          "check_chip": "match",
+          "check_explained_by": "same coordinate",
+          "claude_flag": null,
+          "claude_note": null,
+          "agreement": "clean"
+        }
+      ],
+      "missed_cells": [
+        "B9"
+      ]
+    },
+    {
+      "id": "M5",
+      "sheet": "Provinces_West",
+      "column": "B",
+      "header": "Retail sales",
+      "claude_load": true,
+      "claude_target": {
+        "geo": "row label",
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "multiplier_to_thousands": 0.001
+      },
+      "claude_rationale": "Values are in dollars despite the '$ thousands' note, so divide by 1000. After conversion they fit the provincial shares of Canada and the east plus west total leaves a plausible territories remainder.",
+      "claude_suspect_cells": [
+        {
+          "cell": "B5",
+          "issue": "unit",
+          "note": "2,483,055,000 is in dollars, not thousands."
+        },
+        {
+          "cell": "B6",
+          "issue": "unit",
+          "note": "2,325,854,000 is in dollars, not thousands."
+        },
+        {
+          "cell": "B7",
+          "issue": "unit",
+          "note": "9,910,425,000 is in dollars, not thousands."
+        },
+        {
+          "cell": "B8",
+          "issue": "unit",
+          "note": "10,025,825,000 is in dollars, not thousands."
+        }
+      ],
+      "verdict": "accepted",
+      "reason": "4 of 4 cells reconcile with this mapping; Claude flagged B5, B6, B7, B8 correctly",
+      "best_mapping_by_code": {
+        "load": true,
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "multiplier_to_thousands": 0.001,
+        "cells_reconciling": 4,
+        "cells_total": 4
+      },
+      "cells": [
+        {
+          "cell": "B5",
+          "figure_id": "Provinces_West!B5",
+          "check_found": "unit",
+          "check_chip": "unit error",
+          "check_explained_by": "dollars, not thousands",
+          "claude_flag": "unit",
+          "claude_note": "2,483,055,000 is in dollars, not thousands.",
+          "agreement": "caught"
+        },
+        {
+          "cell": "B6",
+          "figure_id": "Provinces_West!B6",
+          "check_found": "unit",
+          "check_chip": "unit error",
+          "check_explained_by": "dollars, not thousands",
+          "claude_flag": "unit",
+          "claude_note": "2,325,854,000 is in dollars, not thousands.",
+          "agreement": "caught"
+        },
+        {
+          "cell": "B7",
+          "figure_id": "Provinces_West!B7",
+          "check_found": "unit",
+          "check_chip": "unit error",
+          "check_explained_by": "dollars, not thousands",
+          "claude_flag": "unit",
+          "claude_note": "9,910,425,000 is in dollars, not thousands.",
+          "agreement": "caught"
+        },
+        {
+          "cell": "B8",
+          "figure_id": "Provinces_West!B8",
+          "check_found": "unit",
+          "check_chip": "unit error",
+          "check_explained_by": "dollars, not thousands",
+          "claude_flag": "unit",
+          "claude_note": "10,025,825,000 is in dollars, not thousands.",
+          "agreement": "caught"
+        }
+      ],
+      "missed_cells": []
+    },
+    {
+      "id": "M6",
+      "sheet": "Summary",
+      "column": "B",
+      "header": "Value",
+      "claude_load": false,
+      "claude_target": {
+        "geo": "Canada",
+        "sales": null,
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "multiplier_to_thousands": 1
+      },
+      "claude_rationale": "Both cells are formulas over Canada!D and C, so they are derived, mix an amount and a ratio, and inherit the double count. Do not load. The correct values come from Canada!B10 and Canada!C10/Canada!B10.",
+      "claude_suspect_cells": [
+        {
+          "cell": "B5",
+          "issue": "definition",
+          "note": "Points at Canada!D10, which double counts e-commerce. Should point at Canada!B10 (75,311,406)."
+        },
+        {
+          "cell": "B6",
+          "issue": "definition",
+          "note": "Divides by the double counted total. Share is about 7.5% of B10, not 7.0%."
+        }
+      ],
+      "verdict": "accepted",
+      "reason": "right not to load it: every cell is a formula over other cells (derived, not source data)",
+      "best_mapping_by_code": {
+        "load": false,
+        "why": "every cell is a formula over other cells (derived, not source data)"
+      },
+      "cells": [
+        {
+          "cell": "B5",
+          "figure_id": "Summary!B5",
+          "check_found": "definition",
+          "check_chip": "definition difference",
+          "check_explained_by": "total plus e-commerce, seasonally adjusted",
+          "claude_flag": "definition",
+          "claude_note": "Points at Canada!D10, which double counts e-commerce. Should point at Canada!B10 (75,311,406).",
+          "agreement": "caught",
+          "note": "handled by not loading the column"
+        },
+        {
+          "cell": "B6",
+          "figure_id": "Summary!B6",
+          "check_found": "definition",
+          "check_chip": "definition difference",
+          "check_explained_by": "e-commerce / (total plus e-commerce)",
+          "claude_flag": "definition",
+          "claude_note": "Divides by the double counted total. Share is about 7.5% of B10, not 7.0%.",
+          "agreement": "caught",
+          "note": "handled by not loading the column"
+        }
+      ],
+      "missed_cells": []
+    }
+  ],
+  "unmapped_columns": [],
+  "profile_checks": [
+    {
+      "item": "grain_columns",
+      "claude": [
+        "adjustment",
+        "geo",
+        "ref_date",
+        "sales"
+      ],
+      "expected": [
+        "adjustment",
+        "geo",
+        "ref_date",
+        "sales"
+      ],
+      "pass": true,
+      "rule": "same set as the contract grain (naics allowed, it is constant)"
+    },
+    {
+      "item": "keys",
+      "claude": [
+        "adjustment",
+        "geo",
+        "ref_date",
+        "sales"
+      ],
+      "expected": [
+        "adjustment",
+        "geo",
+        "ref_date",
+        "sales"
+      ],
+      "pass": true,
+      "rule": "same set as the contract primary key (naics allowed)"
+    },
+    {
+      "item": "unit_by_sheet.Canada",
+      "claude": "thousands",
+      "expected": "thousands",
+      "pass": true,
+      "rule": "unit that makes the sheet's values reconcile with the trusted table"
+    },
+    {
+      "item": "unit_by_sheet.Provinces_East",
+      "claude": "thousands",
+      "expected": "thousands",
+      "pass": true,
+      "rule": "unit that makes the sheet's values reconcile with the trusted table"
+    },
+    {
+      "item": "unit_by_sheet.Provinces_West",
+      "claude": "dollars",
+      "expected": "dollars",
+      "pass": true,
+      "rule": "unit that makes the sheet's values reconcile with the trusted table"
+    },
+    {
+      "item": "unit_by_sheet.Summary",
+      "claude": "unknown",
+      "expected": "derived (formulas)",
+      "pass": null,
+      "rule": "not checked: the sheet only holds formulas"
+    }
+  ],
+  "observation_checks": [
+    {
+      "claude_observation": "Territories (Yukon, Northwest Territories, Nunavut) are missing. Canada minus the ten provinces leaves 408,505 thousand, which is a plausible territories total, so the provinces look consistent with the national figure once West is divided by 1000.",
+      "claude_number": 408505,
+      "arithmetic_correct": true,
+      "recomputed": 408505,
+      "trusted_territories_total": 270612,
+      "gap": 137893,
+      "gap_explained_by": [
+        {
+          "figure_id": "Provinces_East!B9",
+          "difference_thousands": -137895.0,
+          "chip": "timing difference"
+        }
+      ],
+      "unexplained_remainder_thousands": -2.0,
+      "verdict": "wrong conclusion",
+      "reason": "the subtraction is right, but the territories' real total is 270,612; the extra 137,893 is Provinces_East!B9 (timing difference, 137,895.0) plus -2.0 of rounding, so 'plausible' hid an error"
+    }
+  ],
+  "summary": {
+    "mapping_lines": 6,
+    "accepted": 6,
+    "corrected": 0,
+    "cells_caught": 13,
+    "cells_caught_wrong_reason": 0,
+    "cells_missed": 4,
+    "cells_false_alarm": 0,
+    "cells_handled_by_not_loading": 0,
+    "profile_checks_passed": 5,
+    "profile_checks_total": 5
+  }
+}

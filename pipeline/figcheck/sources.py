@@ -1,0 +1,171 @@
+"""Download the public sources once, pin when and what was retrieved, and turn
+The Daily's HTML into clean text with numbered sentences."""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import zipfile
+from datetime import datetime, timezone
+
+import requests
+from bs4 import BeautifulSoup
+
+from . import paths
+
+UA = {"User-Agent": "figure-check-demo/1.0 (public data reconciliation demo)"}
+MANIFEST = paths.SOURCES / "retrieval.json"
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _sha256(b: bytes) -> str:
+    return hashlib.sha256(b).hexdigest()
+
+
+def _get(url: str) -> requests.Response:
+    r = requests.get(url, headers=UA, timeout=60)
+    r.raise_for_status()
+    return r
+
+
+def fetch_all(refresh: bool = False) -> dict:
+    """Fetch the StatCan zip and the four Daily pages unless already cached.
+    Returns the retrieval manifest (URL, UTC time, sha256, Last-Modified)."""
+    paths.ensure_dirs()
+    manifest = json.loads(MANIFEST.read_text("utf-8")) if MANIFEST.exists() else {}
+    targets = {"statcan_20100056_zip": (paths.ZIP_URL, paths.CACHE / "20100056-eng.zip")}
+    for date, rel in paths.RELEASES.items():
+        targets[rel["slug"]] = (rel["url"], paths.CACHE / f"{rel['slug']}.htm")
+        targets[rel["slug"] + "_table1"] = (rel["table1_url"], paths.CACHE / f"{rel['slug']}_table1.htm")
+
+    for key, (url, dest) in targets.items():
+        if dest.exists() and key in manifest and not refresh:
+            continue
+        r = _get(url)
+        dest.write_bytes(r.content)
+        manifest[key] = {
+            "url": url,
+            "retrieved_utc": _now(),
+            "sha256": _sha256(r.content),
+            "bytes": len(r.content),
+            "last_modified": r.headers.get("Last-Modified"),
+        }
+    MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", "utf-8")
+    _extract_zip()
+    return manifest
+
+
+def _extract_zip() -> None:
+    out = paths.CACHE / "extract"
+    out.mkdir(exist_ok=True)
+    with zipfile.ZipFile(paths.CACHE / "20100056-eng.zip") as z:
+        for name in ("20100056.csv", "20100056_MetaData.csv"):
+            if not (out / name).exists():
+                z.extract(name, out)
+
+
+def csv_path():
+    return paths.CACHE / "extract" / "20100056.csv"
+
+
+# ---------- The Daily: HTML -> clean text ----------
+
+_WS = re.compile(r"\s+")
+_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z(])")
+
+
+def _clean(s: str) -> str:
+    return _WS.sub(" ", s.replace("\xa0", " ")).strip()
+
+
+def parse_daily(html: str) -> dict:
+    soup = BeautifulSoup(html, "html.parser")
+    title = _clean(soup.find("h1").get_text(""))
+    released = re.search(r"Released:\s*(\d{4}-\d{2}-\d{2})", _clean(soup.get_text(" "))).group(1)
+
+    boxes = []
+    for box in soup.select("div.indicator-box > div.indicator-box"):
+        head = _clean(box.select_one(".sd-indicator-heading").get_text(""))
+        geo = _clean(head.split("\u2014")[-1])
+        boxes.append({
+            "id": f"B{len(boxes) + 1}",
+            "geo_label": geo,
+            "value": _clean(box.select_one(".sd-indicator-value").get_text("")),
+            "ref_period": _clean(box.select_one(".sd-indicator-refper").get_text("")),
+            "monthly_change": _clean(box.select_one(".sd-indicator-growth").get_text("")),
+        })
+
+    # Body: headings and paragraphs between the indicator boxes and "Note to readers".
+    body, started = [], False
+    for el in soup.find("main").find_all(["h2", "h3", "p"]):
+        text = _clean(el.get_text(""))
+        if not text or (el.get("class") and any(c.startswith("sd-indicator") for c in el["class"])):
+            continue
+        if text.startswith("Retail sales increased") or text.startswith("Retail sales decreased"):
+            started = True
+        if not started:
+            continue
+        if text.startswith("Date modified") or text == "Contact information":
+            break
+        body.append({"kind": el.name, "text": text})
+
+    sentences, p_no = [], 0
+    for block in body:
+        if block["kind"] != "p":
+            continue
+        p_no += 1
+        for s_no, s in enumerate(_SENT.split(block["text"]), start=1):
+            sentences.append({"id": f"P{p_no}.S{s_no}", "text": s})
+    return {"title": title, "released": released, "indicator_boxes": boxes, "body": body, "sentences": sentences}
+
+
+def parse_table1(html: str) -> dict:
+    soup = BeautifulSoup(html, "html.parser")
+    t = soup.find("table")
+    caption = _clean(t.find("caption").get_text(" ")).replace(" \u2014 ", ", ") if t.find("caption") else ""
+    rows = [[_clean(c.get_text(" ")) for c in tr.find_all(["th", "td"])] for tr in t.find_all("tr")]
+    header, units, data = rows[0], rows[1], rows[2:]
+    return {"caption": caption, "columns": header, "units": units, "rows": data}
+
+
+def daily_text(doc: dict, url: str, retrieved: str) -> str:
+    lines = [
+        f"Title: {doc['title']}",
+        f"Publisher: Statistics Canada, The Daily",
+        f"Released: {doc['released']}",
+        f"URL: {url}",
+        f"Retrieved (UTC): {retrieved}",
+        "",
+        "Indicator boxes (as shown at the top of the release):",
+    ]
+    for b in doc["indicator_boxes"]:
+        lines.append(f"- Retail sales, {b['geo_label']}: {b['value']}, {b['ref_period']}, {b['monthly_change']} (monthly change)")
+    lines.append("")
+    for block in doc["body"]:
+        lines.append(("## " + block["text"]) if block["kind"] != "p" else block["text"])
+        lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def build_daily_outputs(manifest: dict) -> dict:
+    """Write clean text, sentence JSON and Table 1 JSON for both releases."""
+    out = {}
+    for date, rel in paths.RELEASES.items():
+        slug = rel["slug"]
+        html = (paths.CACHE / f"{slug}.htm").read_text("utf-8")
+        doc = parse_daily(html)
+        assert doc["released"] == date, (doc["released"], date)
+        t1 = parse_table1((paths.CACHE / f"{slug}_table1.htm").read_text("utf-8"))
+        retrieved = manifest[slug]["retrieved_utc"]
+        (paths.SOURCES / f"{slug}.txt").write_text(daily_text(doc, rel["url"], retrieved), "utf-8")
+        payload = {
+            "release_date": date, "ref_month": rel["ref_month"], "url": rel["url"],
+            "retrieved_utc": retrieved, **doc,
+            "table1": {"url": rel["table1_url"], "retrieved_utc": manifest[slug + "_table1"]["retrieved_utc"], **t1},
+        }
+        (paths.SOURCES / f"{slug}.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", "utf-8")
+        out[date] = payload
+    return out

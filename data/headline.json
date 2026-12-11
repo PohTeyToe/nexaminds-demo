@@ -1,0 +1,269 @@
+{
+  "as_of": {
+    "statcan_table_retrieved_utc": "2026-12-11T12:18:32Z",
+    "statcan_table_last_modified": "Fri, 20 Nov 2026 13:31:00 GMT",
+    "release": "The Daily, 2026-11-20 (September 2026 data)",
+    "delta_version": 0
+  },
+  "attribution": "Adapted from Statistics Canada, Table 20-10-0056-01 Monthly retail trade sales by province and territory, data for 2024-01 to 2026-09 as released 2026-11-20. This does not constitute an endorsement by Statistics Canada of this product.",
+  "gap": {
+    "workbook_total": {
+      "value": 80993895,
+      "display": "$81.0B",
+      "source": "data/reconciliation.json figures[Summary!B5].workbook_value (mock workbook, formula =Canada!D10)",
+      "unit": "CAD thousands",
+      "mock": true
+    },
+    "trusted_total": {
+      "value": 75311406,
+      "display": "$75.3B",
+      "source": "data/trusted_figures.json canada_total_sa_2026_09 (Delta table row, csv line 80913); equals The Daily's $75.3 billion",
+      "unit": "CAD thousands"
+    },
+    "gap": {
+      "value": 5682489,
+      "display": "$5.7B",
+      "source": "workbook_total minus trusted_total",
+      "unit": "CAD thousands"
+    },
+    "ecommerce_september": {
+      "value": 5682489,
+      "display": "$5.7B",
+      "source": "data/trusted_figures.json canada_ecommerce_sa_2026_09",
+      "unit": "CAD thousands"
+    },
+    "gap_equals_ecommerce": {
+      "value": true,
+      "display": "yes",
+      "source": "gap compared with September e-commerce, to the thousand dollars"
+    },
+    "chip": "definition difference",
+    "explained_by": "total plus e-commerce, seasonally adjusted"
+  },
+  "trusted_checks": {
+    "value": true,
+    "display": "6 of 6",
+    "source": "data/trusted_figures.json: table values rounded to The Daily's precision equal the printed figures"
+  },
+  "ecommerce_share": {
+    "workbook": {
+      "value": 0.07015947313066004,
+      "display": "7.0%",
+      "source": "data/reconciliation.json Summary!B6",
+      "mock": true
+    },
+    "trusted": {
+      "value": 0.07545323214388004,
+      "display": "7.5%",
+      "source": "data/trusted_figures.json canada_ecommerce_share_2026_09"
+    }
+  },
+  "reconciliation": {
+    "figures": {
+      "value": 30,
+      "display": "30",
+      "source": "data/reconciliation.json figure_count"
+    },
+    "chip_counts": {
+      "value": {
+        "match": 13,
+        "definition difference": 12,
+        "timing difference": 1,
+        "unit error": 4,
+        "unexplained": 0
+      },
+      "display": "13 match, 12 definition difference, 1 timing difference, 4 unit error, 0 unexplained",
+      "source": "data/reconciliation.json chip_counts"
+    },
+    "planted_errors": {
+      "value": 4,
+      "display": "4",
+      "source": "data/mock_workbook.json planted_errors"
+    }
+  },
+  "claude_mapping": {
+    "lines": {
+      "value": 6,
+      "display": "6",
+      "source": "data/ai/profile_mapping_verdicts.json summary"
+    },
+    "accepted": {
+      "value": 6,
+      "display": "6",
+      "source": "data/ai/profile_mapping_verdicts.json summary"
+    },
+    "corrected": {
+      "value": 0,
+      "display": "0",
+      "source": "data/ai/profile_mapping_verdicts.json summary"
+    },
+    "cells_caught": {
+      "value": 13,
+      "display": "13",
+      "source": "cells Claude flagged with the same issue the reconciliation found"
+    },
+    "cells_missed": {
+      "value": 4,
+      "display": "4",
+      "source": "cells the reconciliation found wrong that Claude did not flag (in loaded columns)"
+    },
+    "cells_false_alarm": {
+      "value": 0,
+      "display": "0",
+      "source": "cells Claude flagged that reconcile exactly"
+    },
+    "wrong_conclusions": {
+      "value": 1,
+      "display": "1",
+      "source": "data/ai/profile_mapping_verdicts.json observation_checks"
+    },
+    "profile_checks": {
+      "value": "5/5",
+      "display": "5 of 5",
+      "source": "data/ai/profile_mapping_verdicts.json profile_checks"
+    }
+  },
+  "claude_tests": {
+    "proposed": {
+      "value": 10,
+      "display": "10",
+      "source": "data/ai/proposed_tests_verdicts.json summary"
+    },
+    "kept": {
+      "value": 1,
+      "display": "1",
+      "source": "data/ai/proposed_tests_verdicts.json summary"
+    },
+    "dropped": {
+      "value": 9,
+      "display": "9",
+      "source": "data/ai/proposed_tests_verdicts.json summary"
+    }
+  },
+  "extraction": {
+    "extracted": {
+      "value": 85,
+      "display": "85",
+      "source": "data/ai/extraction_verdicts.json summary"
+    },
+    "checked_against_table": {
+      "value": 74,
+      "display": "74",
+      "source": "figures whose series is in the table subset"
+    },
+    "pass": {
+      "value": 52,
+      "display": "52 of 74",
+      "source": "equal today's table at The Daily's precision"
+    },
+    "revised": {
+      "value": 20,
+      "display": "20",
+      "source": "faithful to the October release, which its own Table 1 confirms; today's table differs"
+    },
+    "differs_likely_revised": {
+      "value": 2,
+      "display": "2",
+      "source": "faithful to the October text; no first-published table to confirm"
+    },
+    "fail": {
+      "value": 0,
+      "display": "0",
+      "source": "not in the release text or not equal to the table"
+    },
+    "faithful_to_text": {
+      "value": 85,
+      "display": "85 of 85",
+      "source": "sentence found verbatim and the number is in it"
+    }
+  },
+  "revision": {
+    "august_first_published_millions": {
+      "value": 74567,
+      "display": "$74,567 million",
+      "source": "The Daily 2026-10-23, Table 1, Canada, August 2026 p"
+    },
+    "august_today_thousands": {
+      "value": 74714475,
+      "display": "$74,714 million",
+      "source": "Delta v0, csv line 80175"
+    },
+    "revision_millions": {
+      "value": 147.475,
+      "display": "+$147 million",
+      "source": "today minus first published",
+      "precision": "about half a million (first published known to the million)"
+    },
+    "revision_pct": {
+      "value": 0.198,
+      "display": "+0.2%",
+      "source": "data/revision.json headline.revision_pct"
+    },
+    "headline_text_change": {
+      "value": null,
+      "display": "$74.6B to $74.7B",
+      "source": "October Daily headline vs today's table at one decimal"
+    },
+    "latest_month": {
+      "value": "2026-09",
+      "display": "2026-09 provisional",
+      "source": "The Daily 2026-11-20, Table 1 column 'September 2026 p' (p = preliminary)"
+    }
+  },
+  "tests": {
+    "generated_tests": {
+      "value": 40,
+      "display": "40",
+      "source": "data/test_results.json summary.tests (one per contract rule plus kept Claude tests)"
+    },
+    "trusted": {
+      "value": {
+        "passed": 40,
+        "failed": 0,
+        "skipped": 0
+      },
+      "display": "40 passed, 0 failed, 0 skipped",
+      "source": "data/test_results.json summary.trusted"
+    },
+    "workbook_tests_failed": {
+      "value": 7,
+      "display": "7",
+      "source": "data/test_results.json summary.workbook_failed_tests"
+    },
+    "workbook_failed_test_names": [
+      "test_adjustment_matches_label",
+      "test_claude_value_differs_from_trusted",
+      "test_ecommerce_not_added_to_total",
+      "test_one_row_per_grain",
+      "test_province_below_canada",
+      "test_unit_is_thousands",
+      "test_value_is_current_month"
+    ],
+    "seeded_faults_caught": {
+      "value": 16,
+      "display": "16 of 17",
+      "source": "data/test_results.json summary.mutant_caught_by"
+    },
+    "seeded_faults_uncaught": {
+      "value": [
+        "mutant_typo_ecommerce_small"
+      ],
+      "display": "mutant_typo_ecommerce_small",
+      "source": "data/test_results.json summary.mutants_uncaught (the reconciliation, which is exact, still marks such a cell unexplained)"
+    },
+    "claude_test_kept_catches": {
+      "value": null,
+      "display": "value_differs_from_trusted: adds coverage no contract test has: catches seeded faults typo_ecommerce_large; it still misses workbook cells Canada!C6, Provinces_East!B9",
+      "source": "data/ai/proposed_tests_verdicts.json"
+    },
+    "pipeline_tests": {
+      "value": {
+        "passed": 22,
+        "failed": 0,
+        "skipped": 0
+      },
+      "display": "22 passed, 0 failed",
+      "source": "data/pipeline_test_results.json (python -m pytest tests)"
+    }
+  }
+}

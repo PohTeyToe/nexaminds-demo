@@ -1,0 +1,244 @@
+"""Tests of the pipeline's real behaviour: tracing, Delta versions, the
+reconciler's classification, the generated tests, and the checks on Claude."""
+import csv
+import re
+
+import pandas as pd
+import pytest
+from openpyxl import load_workbook
+
+from figcheck import (ai_checks, checks, daily_refs, datasets, delta_store, paths, reconcile, sources,
+                      subset, workbook)
+
+
+# ---------- source and subset ----------
+
+def test_every_row_traces_to_its_csv_line(table):
+    """csv_line points at the exact line of the original file holding the row."""
+    lines = subset.raw_lines(sources.csv_path(), table.csv_line.tolist())
+    for r in table.itertuples():
+        f = next(csv.reader([lines[r.csv_line]]))
+        assert (f[0], f[1], f[4], f[5], f[10], f[11], int(f[12])) == (
+            r.ref_date, r.geo, r.sales, r.adjustment, r.vector, r.coordinate, r.value), r.csv_line
+
+
+def test_subset_shape(table):
+    assert len(table) == 990   # 14 geographies x 33 months x 2 adjustments + Canada e-commerce x 33 x 2
+    assert table.ref_date.min() == "2024-01" and table.ref_date.max() == "2026-09"
+    assert table.groupby(["ref_date", "geo", "sales", "adjustment"]).size().max() == 1
+
+
+def test_september_matches_the_daily(out):
+    t = {f["id"]: f for f in out["trusted_figures.json"]["figures"]}
+    assert t["canada_total_sa_2026_09"]["value"] == 75311406
+    assert t["canada_total_sa_2026_09"]["daily_value"] == 75.3
+    assert t["canada_ecommerce_sa_2026_09"]["value"] == 5682489
+    assert t["canada_ecommerce_sa_2026_09"]["daily_value"] == 5.7
+    assert out["trusted_figures.json"]["all_equal_daily"]
+
+
+def test_daily_text_is_clean():
+    for rel in paths.RELEASES.values():
+        txt = (paths.SOURCES / f"{rel['slug']}.txt").read_text("utf-8")
+        assert "\xa0" not in txt and "<" not in txt
+        assert re.search(r"Retail sales (increased|decreased) [\d.]+% to \$[\d.]+ billion", txt)
+
+
+# ---------- Delta ----------
+
+def test_delta_writes_a_new_version_only_when_the_source_changes(tmp_path, monkeypatch, table):
+    monkeypatch.setattr(paths, "DELTA", tmp_path / "t")
+    a = delta_store.write_if_changed(table, "sha-a", "u", "r")
+    b = delta_store.write_if_changed(table, "sha-a", "u", "r")
+    assert (a["version"], a["written_this_run"], b["version"], b["written_this_run"]) == (0, True, 0, False)
+    changed = table.assign(value=table.value + 1)
+    c = delta_store.write_if_changed(changed, "sha-b", "u", "r")
+    assert c["version"] == 1
+    assert delta_store.read(0).value.sum() == table.value.sum()     # time travel keeps the old vintage
+    assert delta_store.read(1).value.sum() == changed.value.sum()
+
+
+def test_delta_commit_records_the_source(out):
+    d = out["delta_commit.json"]
+    assert d["commit"]["source_sha256"] == out["statcan_subset.json"]["source"]["sha256"]
+    assert d["row_count"] == 990
+
+
+# ---------- workbook ----------
+
+def test_workbook_every_record_is_mock(out):
+    wb = load_workbook(paths.DATA / "mock_workbook.xlsx")
+    for ws in wb.worksheets:
+        assert str(ws["A1"].value).startswith("MOCK")
+        mock_col = [c.column for c in ws[4] if c.value == "Mock"][0]
+        for row in range(5, ws.max_row + 1):
+            if ws.cell(row=row, column=2).value is not None:
+                assert ws.cell(row=row, column=mock_col).value is True
+    with open(paths.DATA / "mock_workbook.csv", encoding="utf-8") as f:
+        assert {r["mock"] for r in csv.DictReader(f)} == {"true"}
+    assert all(f["mock"] for f in out["mock_workbook.json"]["figures"])
+
+
+def test_headline_is_total_plus_ecommerce(out):
+    wbv = out["mock_workbook.json"]["september_headline"]["value_thousands"]
+    assert wbv == 75311406 + 5682489
+    h = out["headline.json"]["gap"]
+    assert h["gap"]["value"] == h["ecommerce_september"]["value"] and h["gap_equals_ecommerce"]["value"] is True
+
+
+# ---------- reconciliation ----------
+
+EXPECTED_CHIP = {"definition": "definition difference", "unit": "unit error", "timing": "timing difference"}
+
+
+def test_each_planted_error_gets_the_right_chip(out):
+    by = {f["figure_id"]: f for f in out["reconciliation.json"]["figures"]}
+    planted = {}
+    for p in out["mock_workbook.json"]["planted_errors"]:
+        for c in p["cells"]:
+            planted.setdefault(c, set()).add(p["kind"])
+    for cell, kinds in planted.items():
+        assert by[cell]["chip"] in {EXPECTED_CHIP[k] for k in kinds}, (cell, by[cell]["chip"])
+    for fid, f in by.items():
+        if fid not in planted:
+            assert f["chip"] == "match", fid
+
+
+def test_reconciler_never_reads_the_planted_list():
+    src = (paths.PIPELINE / "figcheck" / "reconcile.py").read_text("utf-8")
+    assert "planted" not in src.lower().replace("planted-error list", "")
+
+
+def test_an_unknown_error_is_unexplained(table, out):
+    """A typo matches no known cause, so it must not be forced into a chip."""
+    fig = {"figure_id": "X!B1", "row_label": "Ontario", "column_label": "Retail sales", "formula": None,
+           "value": 28717773, "mock": True,
+           "claimed": {"geo": "Ontario", "sales": "Total retail sales", "adjustment": "Seasonally adjusted",
+                       "ref_date": "2026-09", "unit": "thousands"}}
+    r = reconcile.run(reconcile.connect(table), [fig], out["delta_commit.json"], sources.csv_path(),
+                      daily_refs.load_releases())
+    assert r["figures"][0]["chip"] == "unexplained"
+    assert r["figures"][0]["difference"] == 36
+
+
+def test_trace_reaches_csv_line_and_daily_sentence(out):
+    f = next(x for x in out["reconciliation.json"]["figures"] if x["figure_id"] == "Summary!B5")
+    rows = f["trace"]["statcan"]["rows"]
+    trusted = next(r for r in rows if r["role"] == "trusted figure")
+    assert trusted["vector"] == "v1446859483" and trusted["coordinate"] == "1.1.1.2"
+    assert trusted["text"].endswith('"75311406","A","","","0"')
+    assert any("75.3 billion" in d["text"] for d in f["trace"]["daily"])
+    assert f["trace"]["delta"]["version"] == out["delta_commit.json"]["version"]
+
+
+# ---------- revision ----------
+
+def test_revision_uses_first_published_august(out):
+    r = out["revision.json"]["headline"]
+    assert r["first_published"]["millions"] == 74567 and r["first_published"]["text_value_billions"] == 74.6
+    assert r["today"]["thousands"] == 74714475
+    assert r["revision_millions"] == pytest.approx(147.475)
+    assert out["revision.json"]["today_matches_nov_release"]
+    assert out["revision.json"]["latest_month"]["ref_date"] == "2026-09"
+
+
+# ---------- generated data tests ----------
+
+def test_trusted_table_passes_every_generated_test(out):
+    s = out["test_results.json"]["summary"]
+    assert s["trusted"]["failed"] == 0 and s["trusted"]["skipped"] == 0
+
+
+def test_each_planted_error_is_caught_by_a_named_test(out):
+    failing = out["test_results.json"]["summary"]["workbook_failing_cells"]
+    caught = {c for cells in failing.values() for c in cells}
+    for p in out["mock_workbook.json"]["planted_errors"]:
+        level_cells = [c for c in p["cells"] if c != "Summary!B6"]   # the share is a ratio, not a contract row
+        assert set(level_cells) & caught, p["id"]
+    assert "Provinces_East!B9" in failing["test_value_is_current_month"]
+    assert set(failing["test_unit_is_thousands"]) == {f"Provinces_West!B{i}" for i in range(5, 9)}
+    assert {"Canada!B6", "Canada!B8", "Canada!C6", "Canada!C8"} <= set(failing["test_adjustment_matches_label"])
+
+
+def test_every_contract_check_catches_something(out):
+    res = out["test_results.json"]["results"]
+    for c in out["contract_docs.json"]["checks"]:
+        r = res[c["test"]]
+        assert any(v["outcome"] == "failed" for k, v in r.items() if k != "trusted"), c["test"]
+
+
+def test_generated_file_matches_contract():
+    from figcheck import contract
+    c = contract.load_contract()
+    src = (paths.GENERATED / "test_data_contract.py").read_text("utf-8")
+    for t in contract.column_tests(c) + contract.check_tests(c):
+        assert f"def {t['test']}(ds):" in src
+
+
+# ---------- checks on Claude ----------
+
+def _wb_recon(out):
+    return out["mock_workbook.json"], out["reconciliation.json"]
+
+
+def test_mapping_check_corrects_a_wrong_multiplier(out, table):
+    wb, recon = _wb_recon(out)
+    saved = {"models_reported_by_cli": ["x"], "run_utc": "t", "parsed": {"profile": {}, "mapping": [
+        {"id": "M1", "sheet": "Provinces_West", "column": "B", "load": True,
+         "target": {"geo": "row label", "sales": "Total retail sales", "adjustment": "Seasonally adjusted",
+                    "ref_date": "2026-09", "multiplier_to_thousands": 1}, "suspect_cells": []},
+        {"id": "M2", "sheet": "Canada", "column": "D", "load": True,
+         "target": {"geo": "Canada", "sales": "Total retail sales", "adjustment": "Seasonally adjusted",
+                    "ref_date": "row label", "multiplier_to_thousands": 1}, "suspect_cells": []}]}}
+    v = ai_checks.check_mapping(saved, wb, recon, table)
+    assert [l["verdict"] for l in v["lines"]] == ["corrected", "corrected"]
+    assert "0.001" in v["lines"][0]["reason"] and "not be loaded" in v["lines"][1]["reason"]
+    assert v["lines"][0]["missed_cells"] == ["B5", "B6", "B7", "B8"]
+
+
+def test_extraction_check_fails_invented_or_wrong_figures(table):
+    rel = daily_refs.load_releases()
+    good = "Retail sales increased 0.8% to $75.3 billion in September."
+    saved = {"models_reported_by_cli": ["x"], "run_utc": "t", "parsed": {"figures": [
+        {"release_date": "2026-11-20", "ref_month": "2026-09", "geo": "Canada", "series": "total_retail_sales",
+         "measure": "level", "adjustment": "Seasonally adjusted", "value": 75.3, "source_sentence": good},
+        {"release_date": "2026-11-20", "ref_month": "2026-09", "geo": "Canada", "series": "total_retail_sales",
+         "measure": "level", "adjustment": "Seasonally adjusted", "value": 75.4, "source_sentence": good},
+        {"release_date": "2026-11-20", "ref_month": "2026-09", "geo": "Canada", "series": "total_retail_sales",
+         "measure": "level", "adjustment": "Seasonally adjusted", "value": 75.3,
+         "source_sentence": "Retail sales soared to $75.3 billion."}]}}
+    v = ai_checks.check_extraction(saved, table, rel)
+    assert [f["status"] for f in v["figures"]] == ["pass", "fail", "fail"]
+
+
+def test_proposed_test_rules(out):
+    sets = datasets.load()
+    base = out["test_results.json"]
+    recon = out["reconciliation.json"]
+    saved = {"models_reported_by_cli": ["x"], "run_utc": "t", "parsed": {"tests": [
+        {"name": "broken", "description": "", "sql": "SELECT * FROM nowhere"},
+        {"name": "noisy", "description": "", "sql": "SELECT * FROM dataset WHERE value > 0"},
+        {"name": "silent", "description": "", "sql": "SELECT * FROM dataset WHERE value < -1e12"},
+        {"name": "dup", "description": "", "sql": "SELECT * FROM dataset WHERE value < 0"}]}}
+    v = ai_checks.check_proposed_tests(saved, sets, base, recon)
+    assert [t["verdict"] for t in v["tests"]] == ["dropped"] * 4
+    reasons = [t["reason"] for t in v["tests"]]
+    assert reasons[0].startswith("does not run") and reasons[1].startswith("false alarm")
+    assert reasons[2].startswith("caught none") and "test_value_min" in reasons[3]
+
+
+def test_saved_claude_outputs_are_verbatim():
+    from figcheck import ai_steps
+    for step in ("profile_mapping", "proposed_tests", "extraction"):
+        s = ai_steps.load_saved(step)
+        assert s["parsed"] == ai_steps.parse_json(s["raw_output"])
+        assert s["prompt"] and s["models_reported_by_cli"]
+
+
+# ---------- prose rules ----------
+
+def test_no_em_dashes_in_written_prose():
+    files = [paths.DATA / "SOURCES.md", paths.PIPELINE / "README.md", paths.CONTRACT]
+    for f in files:
+        if f.exists():
+            assert "\u2014" not in f.read_text("utf-8"), f.name

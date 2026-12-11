@@ -1,0 +1,2775 @@
+{
+  "pytest_exit_code": 1,
+  "results": {
+    "test_ref_date_required": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_ref_date_pattern": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80913"
+        ]
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_geo_required": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_geo_allowed_values": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 81221"
+        ]
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_naics_required": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_naics_allowed_values": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_sales_required": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_sales_allowed_values": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_adjustment_required": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_adjustment_allowed_values": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_uom_required": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_uom_allowed_values": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_scalar_factor_required": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_scalar_factor_allowed_values": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80913"
+        ]
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_value_required": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 81405"
+        ]
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_value_is_integer": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_value_min": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 81558"
+        ]
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_vector_required": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "skipped",
+        "reason": "dataset has no vector column"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_vector_pattern": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "skipped",
+        "reason": "dataset has no vector column"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_coordinate_required": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "skipped",
+        "reason": "dataset has no coordinate column"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_coordinate_pattern": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "skipped",
+        "reason": "dataset has no coordinate column"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_status_required": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "skipped",
+        "reason": "dataset has no status column"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_status_allowed_values": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "skipped",
+        "reason": "dataset has no status column"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_release_status_required": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "skipped",
+        "reason": "dataset has no release_status column"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_release_status_allowed_values": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "skipped",
+        "reason": "dataset has no release_status column"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_csv_line_required": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "skipped",
+        "reason": "dataset has no csv_line column"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_csv_line_is_integer": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "skipped",
+        "reason": "dataset has no csv_line column"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_csv_line_min": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "skipped",
+        "reason": "dataset has no csv_line column"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_one_row_per_grain": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "failed",
+        "failing": [
+          "Canada!B10",
+          "Canada!B5",
+          "Canada!B6",
+          "Canada!B7",
+          "Canada!B8",
+          "Canada!B9",
+          "Canada!D10",
+          "Canada!D5",
+          "Canada!D6",
+          "Canada!D7",
+          "Canada!D8",
+          "Canada!D9",
+          "Summary!B5"
+        ]
+      },
+      "mutant_duplicate_key": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 81221"
+        ]
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_ecommerce_within_total": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80915"
+        ]
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_canada_total_in_thousands": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80913"
+        ]
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_province_below_canada": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "failed",
+        "failing": [
+          "Provinces_West!B5",
+          "Provinces_West!B6",
+          "Provinces_West!B7",
+          "Provinces_West!B8"
+        ]
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 81221"
+        ]
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_parts_sum_to_canada": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "skipped",
+        "reason": "no month has all 13 provinces and territories"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80913"
+        ]
+      },
+      "mutant_null_value": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80913"
+        ]
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80913"
+        ]
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80913"
+        ]
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80913"
+        ]
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 76485"
+        ]
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80913"
+        ]
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80913"
+        ]
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80913"
+        ]
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_no_missing_months": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "passed"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 57297",
+          "csv line 58035",
+          "csv line 58773",
+          "csv line 59511",
+          "csv line 60249",
+          "csv line 60987",
+          "csv line 61725",
+          "csv line 62463",
+          "csv line 63201",
+          "csv line 63939",
+          "csv line 64677",
+          "csv line 65415",
+          "csv line 66153",
+          "csv line 66891",
+          "csv line 67629",
+          "csv line 68367",
+          "csv line 69105",
+          "csv line 69843",
+          "csv line 70581",
+          "csv line 71319",
+          "csv line 72057",
+          "csv line 72795",
+          "csv line 73533",
+          "csv line 74271",
+          "csv line 75009",
+          "csv line 75747",
+          "csv line 76485",
+          "csv line 77223",
+          "csv line 77961",
+          "csv line 79437",
+          "csv line 80175",
+          "csv line 80913"
+        ]
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_ecommerce_not_added_to_total": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "failed",
+        "failing": [
+          "Canada!D10",
+          "Canada!D5",
+          "Canada!D6",
+          "Canada!D7",
+          "Canada!D8",
+          "Canada!D9",
+          "Summary!B5"
+        ]
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80913"
+        ]
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_adjustment_matches_label": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "failed",
+        "failing": [
+          "Canada!B6",
+          "Canada!B8",
+          "Canada!C6",
+          "Canada!C8"
+        ]
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 76485"
+        ]
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_value_is_current_month": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "failed",
+        "failing": [
+          "Provinces_East!B9"
+        ]
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 81099"
+        ]
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_unit_is_thousands": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "failed",
+        "failing": [
+          "Provinces_West!B5",
+          "Provinces_West!B6",
+          "Provinces_West!B7",
+          "Provinces_West!B8"
+        ]
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 81221"
+        ]
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80913"
+        ]
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_latest_month_is_provisional": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "skipped",
+        "reason": "dataset has no release_status column"
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "passed"
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "passed"
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "passed"
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80912",
+          "csv line 80913",
+          "csv line 80914",
+          "csv line 80915",
+          "csv line 80974",
+          "csv line 80975",
+          "csv line 81005",
+          "csv line 81006",
+          "csv line 81036",
+          "csv line 81037",
+          "csv line 81067",
+          "csv line 81068",
+          "csv line 81098",
+          "csv line 81099",
+          "csv line 81220",
+          "csv line 81221",
+          "csv line 81312",
+          "csv line 81313",
+          "csv line 81373",
+          "csv line 81374",
+          "csv line 81404",
+          "csv line 81405",
+          "csv line 81495",
+          "csv line 81496",
+          "csv line 81557",
+          "csv line 81558",
+          "csv line 81588",
+          "csv line 81589",
+          "csv line 81619",
+          "csv line 81620"
+        ]
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "passed"
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "passed"
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    },
+    "test_claude_value_differs_from_trusted": {
+      "trusted": {
+        "outcome": "passed"
+      },
+      "workbook_as_declared": {
+        "outcome": "failed",
+        "failing": [
+          "Canada!B6",
+          "Canada!B8",
+          "Canada!C8",
+          "Canada!D10",
+          "Canada!D5",
+          "Canada!D6",
+          "Canada!D7",
+          "Canada!D8",
+          "Canada!D9",
+          "Provinces_West!B5",
+          "Provinces_West!B6",
+          "Provinces_West!B7",
+          "Provinces_West!B8",
+          "Summary!B5"
+        ]
+      },
+      "mutant_duplicate_key": {
+        "outcome": "passed"
+      },
+      "mutant_null_value": {
+        "outcome": "passed"
+      },
+      "mutant_ecommerce_above_total": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80915"
+        ]
+      },
+      "mutant_province_in_dollars": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 81221"
+        ]
+      },
+      "mutant_canada_in_dollars": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80913"
+        ]
+      },
+      "mutant_missing_month": {
+        "outcome": "passed"
+      },
+      "mutant_stale_month": {
+        "outcome": "passed"
+      },
+      "mutant_adjustment_swap": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 76485"
+        ]
+      },
+      "mutant_ecommerce_added_to_total": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80913"
+        ]
+      },
+      "mutant_latest_not_provisional": {
+        "outcome": "passed"
+      },
+      "mutant_bad_geo_label": {
+        "outcome": "passed"
+      },
+      "mutant_bad_month_format": {
+        "outcome": "passed"
+      },
+      "mutant_negative_value": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 81558"
+        ]
+      },
+      "mutant_wrong_scalar_factor": {
+        "outcome": "passed"
+      },
+      "mutant_typo_province": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 81221"
+        ]
+      },
+      "mutant_typo_ecommerce_large": {
+        "outcome": "failed",
+        "failing": [
+          "csv line 80915"
+        ]
+      },
+      "mutant_typo_ecommerce_small": {
+        "outcome": "passed"
+      }
+    }
+  },
+  "mutants": {
+    "mutant_duplicate_key": "Two values for Ontario, total, seasonally adjusted, September 2026",
+    "mutant_null_value": "Alberta September 2026 value is blank",
+    "mutant_ecommerce_above_total": "Canada e-commerce September 2026 set above the total",
+    "mutant_province_in_dollars": "Ontario September 2026 entered in dollars",
+    "mutant_canada_in_dollars": "Canada total September 2026 entered in dollars",
+    "mutant_missing_month": "Canada total, seasonally adjusted, June 2026 row removed",
+    "mutant_stale_month": "Quebec September 2026 holds its August value",
+    "mutant_adjustment_swap": "Canada March 2026 seasonally adjusted total replaced by the unadjusted value",
+    "mutant_ecommerce_added_to_total": "Canada September 2026 total has e-commerce added on top",
+    "mutant_latest_not_provisional": "September 2026 marked final",
+    "mutant_bad_geo_label": "Ontario relabelled ON",
+    "mutant_bad_month_format": "A month written 2026-9",
+    "mutant_negative_value": "Yukon September 2026 set to -5",
+    "mutant_wrong_scalar_factor": "Canada September 2026 scalar factor set to units",
+    "mutant_typo_province": "Ontario September 2026 with two digits swapped (28,717,737 to 27,817,737)",
+    "mutant_typo_ecommerce_large": "Canada e-commerce September 2026 with two digits swapped (5,682,489 to 5,862,489)",
+    "mutant_typo_ecommerce_small": "Canada e-commerce September 2026 with its last two digits swapped (5,682,489 to 5,682,498)"
+  },
+  "summary": {
+    "tests": 40,
+    "trusted": {
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0
+    },
+    "workbook_as_declared": {
+      "passed": 20,
+      "failed": 7,
+      "skipped": 13
+    },
+    "workbook_failed_tests": [
+      "test_adjustment_matches_label",
+      "test_claude_value_differs_from_trusted",
+      "test_ecommerce_not_added_to_total",
+      "test_one_row_per_grain",
+      "test_province_below_canada",
+      "test_unit_is_thousands",
+      "test_value_is_current_month"
+    ],
+    "workbook_failing_cells": {
+      "test_one_row_per_grain": [
+        "Canada!B10",
+        "Canada!B5",
+        "Canada!B6",
+        "Canada!B7",
+        "Canada!B8",
+        "Canada!B9",
+        "Canada!D10",
+        "Canada!D5",
+        "Canada!D6",
+        "Canada!D7",
+        "Canada!D8",
+        "Canada!D9",
+        "Summary!B5"
+      ],
+      "test_province_below_canada": [
+        "Provinces_West!B5",
+        "Provinces_West!B6",
+        "Provinces_West!B7",
+        "Provinces_West!B8"
+      ],
+      "test_ecommerce_not_added_to_total": [
+        "Canada!D10",
+        "Canada!D5",
+        "Canada!D6",
+        "Canada!D7",
+        "Canada!D8",
+        "Canada!D9",
+        "Summary!B5"
+      ],
+      "test_adjustment_matches_label": [
+        "Canada!B6",
+        "Canada!B8",
+        "Canada!C6",
+        "Canada!C8"
+      ],
+      "test_value_is_current_month": [
+        "Provinces_East!B9"
+      ],
+      "test_unit_is_thousands": [
+        "Provinces_West!B5",
+        "Provinces_West!B6",
+        "Provinces_West!B7",
+        "Provinces_West!B8"
+      ],
+      "test_claude_value_differs_from_trusted": [
+        "Canada!B6",
+        "Canada!B8",
+        "Canada!C8",
+        "Canada!D10",
+        "Canada!D5",
+        "Canada!D6",
+        "Canada!D7",
+        "Canada!D8",
+        "Canada!D9",
+        "Provinces_West!B5",
+        "Provinces_West!B6",
+        "Provinces_West!B7",
+        "Provinces_West!B8",
+        "Summary!B5"
+      ]
+    },
+    "mutants_caught": 16,
+    "mutants_uncaught": [
+      "mutant_typo_ecommerce_small"
+    ],
+    "mutants_total": 17,
+    "mutant_caught_by": {
+      "mutant_adjustment_swap": [
+        "test_adjustment_matches_label",
+        "test_claude_value_differs_from_trusted",
+        "test_parts_sum_to_canada"
+      ],
+      "mutant_bad_geo_label": [
+        "test_geo_allowed_values"
+      ],
+      "mutant_bad_month_format": [
+        "test_ref_date_pattern"
+      ],
+      "mutant_canada_in_dollars": [
+        "test_canada_total_in_thousands",
+        "test_claude_value_differs_from_trusted",
+        "test_parts_sum_to_canada",
+        "test_unit_is_thousands"
+      ],
+      "mutant_duplicate_key": [
+        "test_one_row_per_grain",
+        "test_parts_sum_to_canada"
+      ],
+      "mutant_ecommerce_above_total": [
+        "test_claude_value_differs_from_trusted",
+        "test_ecommerce_within_total"
+      ],
+      "mutant_ecommerce_added_to_total": [
+        "test_claude_value_differs_from_trusted",
+        "test_ecommerce_not_added_to_total",
+        "test_parts_sum_to_canada"
+      ],
+      "mutant_latest_not_provisional": [
+        "test_latest_month_is_provisional"
+      ],
+      "mutant_missing_month": [
+        "test_no_missing_months"
+      ],
+      "mutant_negative_value": [
+        "test_claude_value_differs_from_trusted",
+        "test_parts_sum_to_canada",
+        "test_value_min"
+      ],
+      "mutant_null_value": [
+        "test_parts_sum_to_canada",
+        "test_value_required"
+      ],
+      "mutant_province_in_dollars": [
+        "test_claude_value_differs_from_trusted",
+        "test_parts_sum_to_canada",
+        "test_province_below_canada",
+        "test_unit_is_thousands"
+      ],
+      "mutant_stale_month": [
+        "test_parts_sum_to_canada",
+        "test_value_is_current_month"
+      ],
+      "mutant_typo_ecommerce_large": [
+        "test_claude_value_differs_from_trusted"
+      ],
+      "mutant_typo_ecommerce_small": [],
+      "mutant_typo_province": [
+        "test_claude_value_differs_from_trusted",
+        "test_parts_sum_to_canada"
+      ],
+      "mutant_wrong_scalar_factor": [
+        "test_scalar_factor_allowed_values"
+      ]
+    }
+  }
+}

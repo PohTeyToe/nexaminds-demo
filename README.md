@@ -1,0 +1,138 @@
+# Figure Check
+
+A business user's workbook says Canadian retail sales were $81.0 billion in September 2026. Statistics Canada says $75.3 billion. This repo finds out why, for one real table: Claude profiles the sheet and proposes a mapping, plain code decides what matches, and every number traces back to the CSV line and the sentence in The Daily it came from. The gap is $5.7 billion, exactly September's e-commerce sales, added on top of a total that already contains them.
+
+Built by Abdallah Safi for an application to Nexaminds (AI-Native Data Engineer). Nexaminds did not ask for it and is not involved.
+
+## Why
+
+The posting asks for:
+
+- "ensuring data reconciles with trusted figures and differences in definitions or timing are identified early"
+- to "investigate undocumented assumptions"
+- to "profile unfamiliar data sources, propose schema mappings, generate automated tests, and maintain living documentation"
+- to "extract structured data from documents ... including validating the results"
+- "traceability from consumption back to the original source"
+- "tools for AI agents"
+
+Each step of the page answers one of those lines: profile and mapping, reconcile, extraction check, the August revision, tests and contract, and an MCP endpoint for agents.
+
+## What is real and what is mock
+
+- **Real:** Statistics Canada table 20-10-0056-01 (monthly retail trade sales by province and territory), kept as a 990-row subset from 2024-01 to 2026-09, and two releases of The Daily (2026-11-20 for September, 2026-10-23 for August). Retrieved 2026-12-11; URLs, times and sha256 hashes are in `data/sources/retrieval.json`.
+- **Mock:** the business user's workbook (`data/mock_workbook.*`). It is built from the real table and then broken on purpose with four kinds of error: e-commerce added to the total, seasonally adjusted and unadjusted months mixed, one sheet in dollars instead of thousands, and one province with a stale month. Every record has `mock: true` and the page labels it mock. `data/SOURCES.md` lists every planted error.
+- **Claude's output:** `claude-sonnet-5-5` through the Claude Code CLI, run beforehand on 2026-12-11. Saved verbatim with its prompts in `data/ai/`. The page shows it with the checks plain code ran on it, including what it missed (three unadjusted cells and Quebec's stale value) and one wrong conclusion. The site never calls a model.
+- **Recorded MCP session:** `data/ai/mcp-session.json` is a real Claude Code CLI session (same model, 2026-12-11) answering three business-user questions through this repo's MCP tools.
+
+## What it runs on
+
+- Python 3.11 with pandas, DuckDB and the open-source `deltalake` package (delta-rs), on a PC. The table is stored as a Delta table (`data/delta/`, version 0).
+- A static TypeScript and React site (Vite), meant for Vercel.
+- One read-only serverless MCP endpoint at `/mcp` (`api/mcp.ts`), which reads the bundled JSON and needs no secrets.
+
+It does not use Databricks, Spark, Unity Catalog, Delta Sharing or Azure.
+
+## Run it
+
+Node 24 and Python 3.11.
+
+### The site
+
+```
+npm install
+npm run dev          # http://localhost:5000, with /mcp served too
+```
+
+To serve the production build the way reviewers see it:
+
+```
+npm run build
+npx vite preview --port 5000      # dist/ on http://localhost:5000, /mcp included
+```
+
+### The MCP endpoint
+
+Both `npm run dev` and `npx vite preview` mount the same handler Vercel runs at `/mcp`. To run it on its own (no Vercel login needed):
+
+```
+npm run mcp                       # http://localhost:5001/mcp (set PORT to change it)
+```
+
+A browser GET on `/mcp` returns a short note. MCP clients use POST (Streamable HTTP, stateless). Try it with curl:
+
+```
+curl -s -X POST http://localhost:5001/mcp \
+  -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"explain_difference","arguments":{"value":80993895,"geo":"Canada","sales":"total"}}}'
+```
+
+Two tools, both read-only, no SQL from callers:
+
+- `get_retail_figure(geo, sales, adjustment?, month?)` returns the value in CAD thousands with its unit, definition, seasonal adjustment, release status (provisional, revised or final), quality code, vector, coordinate, CSV line, Delta version, the first-published value when it was revised, and the sentence or Table 1 cell in The Daily. The output schema makes those fields required.
+- `explain_difference(value, geo, sales, adjustment?, month?, tolerance_thousands?)` tries the same known causes as the reconciliation (other adjustment, e-commerce added to the total, an earlier month, dollars entered as thousands) and returns a chip and one plain sentence.
+
+### Connect it to Claude
+
+Claude Code:
+
+```
+claude mcp add --transport http figure-check http://localhost:5001/mcp
+```
+
+Use the deployed URL (`https://<your-deployment>/mcp`) instead of localhost once it is on Vercel. Any client that takes a JSON config:
+
+```json
+{ "mcpServers": { "figure-check": { "type": "http", "url": "http://localhost:5001/mcp" } } }
+```
+
+In Claude.ai or Claude Desktop, add the deployed URL as a custom connector.
+
+To record the Claude session again (uses your own Claude Code login; nothing about it is saved):
+
+```
+npm run record-session            # writes data/ai/mcp-session.json
+```
+
+### The pipeline
+
+```
+cd pipeline
+uv venv .venv --python 3.11
+uv pip install --python .venv/Scripts/python.exe -r requirements.txt
+.venv/Scripts/python.exe run.py
+```
+
+On Linux or macOS use `.venv/bin/python`. `run.py` rebuilds everything under `data/` from cached downloads and the saved Claude outputs, runs the generated data tests and the pipeline's own tests, and prints `OK`. `--refresh` downloads the sources again; `--ai` re-runs the Claude steps. Details: `pipeline/README.md`.
+
+## Tests
+
+- `npm test` (vitest): the tool logic and data loading, including a check that `explain_difference` reaches the same chip and cause as the DuckDB reconciliation for all 29 level figures in the workbook, and the MCP endpoint over HTTP.
+- `python ci_check.py` in `pipeline/`: re-runs the 40 generated data tests on the committed Delta table, the workbook and the 17 seeded faults, and requires the outcomes to equal `data/test_results.json`. The trusted table must pass all 40.
+- `python -m pytest tests` in `pipeline/`: the pipeline's own 22 tests.
+
+GitHub Actions (`.github/workflows/ci.yml`) runs all three and the build on every push. It needs no network data: the source zip is pinned in `data/sources/20100056-eng.zip` and checked against its sha256 before use.
+
+## Layout
+
+```
+api/mcp.ts               Vercel function: the MCP endpoint
+lib/retail.ts            domain logic behind the tools (reads data/*.json)
+lib/server.ts            the MCP server and its two tools
+lib/http.ts              runs the handler under plain Node (local runner, tests, Vite)
+scripts/serve-mcp.ts     local runner for /mcp
+scripts/record-session.ts  records a Claude Code CLI session against the tools
+src/                     the page
+tests/                   vitest
+pipeline/                Python pipeline, contract, generated tests
+data/                    everything the page and the tools read
+```
+
+## Data sources and licence
+
+- Statistics Canada, Table 20-10-0056-01, Monthly retail trade sales by province and territory: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2010005601
+- The Daily, 2026-11-20, Retail trade, September 2026: https://www150.statcan.gc.ca/n1/daily-quotidien/261120/dq261120a-eng.htm
+- The Daily, 2026-10-23, Retail trade, August 2026: https://www150.statcan.gc.ca/n1/daily-quotidien/261023/dq261023a-eng.htm
+
+Adapted from Statistics Canada, Table 20-10-0056-01 Monthly retail trade sales by province and territory, data for 2024-01 to 2026-09 as released 2026-11-20. This does not constitute an endorsement by Statistics Canada of this product.
+
+Used under the Statistics Canada Open Licence: https://www.statcan.gc.ca/en/reference/licence . September 2026 is provisional and will be revised in the release of 2026-12-18; this repo is pinned to the 2026-11-20 release.

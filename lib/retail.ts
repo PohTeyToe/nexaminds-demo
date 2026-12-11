@@ -1,0 +1,274 @@
+// Domain logic behind the MCP tools. Reads only the bundled JSON the pipeline wrote;
+// no database, no SQL from callers, no secrets. Every figure leaves with its unit,
+// definition, release status and source coordinate, or not at all.
+import subsetJson from '../data/statcan_subset.json' with { type: 'json' }
+import contractJson from '../data/contract_docs.json' with { type: 'json' }
+import revisionJson from '../data/revision.json' with { type: 'json' }
+import novJson from '../data/sources/daily_2026-11-20_retail_september.json' with { type: 'json' }
+import octJson from '../data/sources/daily_2026-10-23_retail_august.json' with { type: 'json' }
+
+export type Sales = 'Total retail sales' | 'Retail e-commerce sales'
+export type Adjustment = 'Seasonally adjusted' | 'Unadjusted'
+export type ReleaseStatus = 'provisional' | 'revised' | 'final'
+
+export interface Row {
+  csv_line: number
+  ref_date: string
+  geo: string
+  sales: Sales
+  adjustment: Adjustment
+  vector: string
+  coordinate: string
+  value: number
+  status: string
+  release_status: ReleaseStatus
+}
+
+interface Release {
+  release_date: string
+  ref_month: string
+  url: string
+  sentences: { id: string; text: string }[]
+  indicator_boxes: { id: string; geo_label: string; value: string; ref_period: string; monthly_change: string }[]
+  table1: { url: string; columns: string[]; rows: string[][] }
+}
+
+export interface DailyRef {
+  release_date: string
+  kind: 'sentence' | 'indicator_box' | 'table1_cell'
+  id: string
+  text: string
+  url: string
+  note?: string
+}
+
+export const ROWS = subsetJson.rows as Row[]
+export const SOURCE = subsetJson.source
+export const DELTA_VERSION = subsetJson.delta_version
+export const ATTRIBUTION: string = contractJson.source.attribution
+export const TABLE = '20-10-0056-01'
+export const GEOS: string[] = subsetJson.filter.geo
+export const FIRST_MONTH = subsetJson.filter.ref_date[0]
+export const LATEST_MONTH = subsetJson.filter.ref_date[1]
+const RELEASES = [novJson, octJson] as unknown as Release[]
+
+const describe = (name: string) => contractJson.columns.find(c => c.name === name)!.description
+export const DEFINITIONS = {
+  unit: contractJson.units.value.meaning,
+  sales: describe('sales'),
+  adjustment: describe('adjustment'),
+  release_status: describe('release_status'),
+  quality: describe('status'),
+}
+
+// The Daily's abbreviations, so "Que." or "B.C." work as well as the full name.
+const ABBREV: Record<string, string> = {
+  Canada: 'Canada', 'Newfoundland and Labrador': 'N.L.', 'Prince Edward Island': 'P.E.I.',
+  'Nova Scotia': 'N.S.', 'New Brunswick': 'N.B.', Quebec: 'Que.', Ontario: 'Ont.',
+  Manitoba: 'Man.', Saskatchewan: 'Sask.', Alberta: 'Alta.', 'British Columbia': 'B.C.',
+  Yukon: 'Y.T.', 'Northwest Territories': 'N.W.T.', Nunavut: 'Nvt.',
+}
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
+  'September', 'October', 'November', 'December']
+
+export const monthName = (ym: string) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`
+
+export function shiftMonth(ym: string, back: number): string {
+  const k = Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1 - back
+  return `${String(Math.floor(k / 12)).padStart(4, '0')}-${String((k % 12) + 1).padStart(2, '0')}`
+}
+
+/** 75311406 (thousands) -> "$75.3 billion". */
+export function money(thousands: number): string {
+  const k = Math.round(thousands)
+  return Math.abs(k) >= 1_000_000 ? `$${(k / 1e6).toFixed(1)} billion` : `$${(k / 1e3).toFixed(1)} million`
+}
+const grouped = (n: number) => Math.round(n).toLocaleString('en-US')
+const moneyLong = (thousands: number) => `${money(thousands)} (${grouped(thousands)} thousand)`
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
+export function resolveGeo(input: string): string | undefined {
+  const n = norm(input)
+  return GEOS.find(g => norm(g) === n || norm(ABBREV[g] ?? '') === n)
+}
+
+const key = (r: { ref_date: string; geo: string; sales: string; adjustment: string }) =>
+  `${r.ref_date}|${r.geo}|${r.sales}|${r.adjustment}`
+const BY_KEY = new Map(ROWS.map(r => [key(r), r]))
+
+export function findRow(geo: string, sales: Sales, adjustment: Adjustment, ref_date: string): Row | undefined {
+  return BY_KEY.get(key({ ref_date, geo, sales, adjustment }))
+}
+
+/** Where The Daily quotes this figure: a sentence, an indicator box or a Table 1 cell.
+ * Same rules as pipeline/figcheck/daily_refs.py. */
+export function dailyRefs(geo: string, sales: Sales, adjustment: Adjustment, ref_date: string): DailyRef[] {
+  const out: DailyRef[] = []
+  for (const rel of RELEASES) {
+    const base = { release_date: rel.release_date, url: rel.url }
+    if (adjustment !== 'Seasonally adjusted') {
+      const s = rel.sentences.find(s => s.text.startsWith('All data in this release are seasonally adjusted'))
+      if (s) out.push({ ...base, kind: 'sentence', id: s.id, text: s.text, note: 'The Daily quotes seasonally adjusted figures only.' })
+      continue
+    }
+    if (rel.ref_month === ref_date) {
+      if (sales === 'Total retail sales') {
+        if (geo === 'Canada') out.push({ ...base, kind: 'sentence', id: rel.sentences[0].id, text: rel.sentences[0].text })
+        const box = rel.indicator_boxes.find(b => b.geo_label === ABBREV[geo])
+        if (box) out.push({ ...base, kind: 'indicator_box', id: box.id,
+          text: `Retail sales, ${box.geo_label}: ${box.value}, ${box.ref_period}, ${box.monthly_change} (monthly change)` })
+      } else if (geo === 'Canada') {
+        const s = rel.sentences.find(s => s.text.includes('e-commerce sales') && s.text.includes('billion'))
+        if (s) out.push({ ...base, kind: 'sentence', id: s.id, text: s.text })
+      }
+    }
+    if (sales === 'Total retail sales') {
+      const row = rel.table1.rows.find(r => r[0] === geo)
+      rel.table1.columns.forEach((col, j) => {
+        if (row && j > 0 && col.startsWith(monthName(ref_date)))
+          out.push({ ...base, kind: 'table1_cell', id: `Table 1, ${geo}, ${col}`, url: rel.table1.url,
+            text: `${geo}, ${col}: ${row[j]} millions of dollars (seasonally adjusted)` })
+      })
+    }
+  }
+  return out
+}
+
+const QUALITY: Record<string, string> = { A: 'excellent', B: 'very good', C: 'good', D: 'acceptable', E: 'use with caution' }
+
+export class FigureError extends Error {}
+
+export interface FigureQuery { geo: string; sales: Sales; adjustment: Adjustment; month: string }
+
+function lookup(q: FigureQuery): Row {
+  const geo = resolveGeo(q.geo)
+  if (!geo) throw new FigureError(`Unknown geography "${q.geo}". Use one of: ${GEOS.join(', ')}.`)
+  if (q.sales === 'Retail e-commerce sales' && geo !== 'Canada')
+    throw new FigureError(`Statistics Canada publishes retail e-commerce sales for Canada only, not ${geo}.`)
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(q.month)) throw new FigureError(`Month must be YYYY-MM, got "${q.month}".`)
+  if (q.month < FIRST_MONTH || q.month > LATEST_MONTH)
+    throw new FigureError(`This subset covers ${FIRST_MONTH} to ${LATEST_MONTH}. ${q.month} is outside it` +
+      (q.month > LATEST_MONTH ? '; it has not been published in the release this demo is pinned to (2026-11-20).' : '.'))
+  const row = findRow(geo, q.sales, q.adjustment, q.month)
+  if (!row) throw new FigureError(`No row for ${geo}, ${q.sales}, ${q.adjustment}, ${q.month}.`)
+  return row
+}
+
+const REVISIONS = revisionJson.by_geography
+
+export function getRetailFigure(q: FigureQuery) {
+  const r = lookup(q)
+  const rev = r.sales === 'Total retail sales' && r.adjustment === 'Seasonally adjusted'
+    ? REVISIONS.find(x => x.geo === r.geo && x.ref_date === r.ref_date) : undefined
+  return {
+    geo: r.geo,
+    sales: r.sales,
+    adjustment: r.adjustment,
+    month: r.ref_date,
+    value: r.value,
+    unit: 'CAD thousands' as const,
+    display: money(r.value),
+    definition: `${DEFINITIONS.unit} ${DEFINITIONS.sales} ${DEFINITIONS.adjustment}`,
+    release_status: r.release_status,
+    release_status_meaning: DEFINITIONS.release_status,
+    quality: `${r.status} (${QUALITY[r.status] ?? 'see StatCan symbol legend'})`,
+    source: {
+      table: TABLE,
+      vector: r.vector,
+      coordinate: r.coordinate,
+      csv_file: '20100056.csv',
+      csv_line: r.csv_line,
+      delta_version: DELTA_VERSION,
+      retrieved_utc: SOURCE.retrieved_utc,
+      as_released: '2026-11-20',
+    },
+    first_published: rev ? {
+      release: '2026-10-23',
+      column: rev.first_published_column,
+      millions: rev.first_published_millions,
+      revision_millions: Math.round(rev.revision_millions * 1000) / 1000,
+      note: 'First-published values are known to the million, so the revision is accurate to about half a million.',
+    } : null,
+    daily: dailyRefs(r.geo, r.sales, r.adjustment, r.ref_date),
+    attribution: ATTRIBUTION,
+  }
+}
+
+export type Chip = 'match' | 'definition difference' | 'timing difference' | 'unit error' | 'unexplained'
+
+interface Candidate { hypothesis: string; chip: Exclude<Chip, 'unexplained'>; expected: number; csv_lines: number[] }
+
+/** Candidate explanations for a value that claims a coordinate. Same list and order as
+ * pipeline/figcheck/reconcile.py level_sql: same coordinate, the other adjustment,
+ * total plus e-commerce, an earlier month (up to 3 back), dollars entered as thousands. */
+export function candidates(geo: string, sales: Sales, adjustment: Adjustment, month: string, lookback = 3): Candidate[] {
+  const out: Candidate[] = []
+  const same = findRow(geo, sales, adjustment, month)
+  if (same) out.push({ hypothesis: 'same coordinate', chip: 'match', expected: same.value, csv_lines: [same.csv_line] })
+  const otherAdj: Adjustment = adjustment === 'Seasonally adjusted' ? 'Unadjusted' : 'Seasonally adjusted'
+  const other = findRow(geo, sales, otherAdj, month)
+  if (other) out.push({ hypothesis: `other adjustment: ${otherAdj.toLowerCase()}`, chip: 'definition difference', expected: other.value, csv_lines: [other.csv_line] })
+  if (sales === 'Total retail sales') {
+    for (const adj of ['Seasonally adjusted', 'Unadjusted'] as Adjustment[]) {
+      const t = findRow(geo, 'Total retail sales', adj, month)
+      const e = findRow(geo, 'Retail e-commerce sales', adj, month)
+      if (t && e) out.push({ hypothesis: `total plus e-commerce, ${adj.toLowerCase()}`, chip: 'definition difference', expected: t.value + e.value, csv_lines: [t.csv_line, e.csv_line] })
+    }
+  }
+  for (let b = 1; b <= lookback; b++) {
+    const r = findRow(geo, sales, adjustment, shiftMonth(month, b))
+    if (r) out.push({ hypothesis: `earlier month: ${r.ref_date}`, chip: 'timing difference', expected: r.value, csv_lines: [r.csv_line] })
+  }
+  if (same) out.push({ hypothesis: 'dollars, not thousands', chip: 'unit error', expected: same.value * 1000, csv_lines: [same.csv_line] })
+  return out
+}
+
+const PRIORITY: Record<string, number> = { match: 0, 'definition difference': 1, 'timing difference': 2, 'unit error': 3 }
+
+export interface DifferenceQuery extends FigureQuery { value: number; tolerance_thousands?: number }
+
+/** Why does a number someone quotes differ from the trusted figure? Plain code tries each
+ * known cause in a fixed order; if none fits exactly (or within the stated tolerance), it says so. */
+export function explainDifference(q: DifferenceQuery) {
+  const trusted = lookup(q)
+  const tol = q.tolerance_thousands ?? 0
+  const cands = candidates(trusted.geo, trusted.sales, trusted.adjustment, trusted.ref_date)
+    .map(c => ({ ...c, difference: Math.abs(q.value - c.expected) }))
+  const hits = cands.filter(c => c.difference <= tol)
+    .sort((a, b) => PRIORITY[a.chip] - PRIORITY[b.chip] || a.difference - b.difference)
+  const hit = hits[0]
+  const chip: Chip = hit ? hit.chip : 'unexplained'
+  return {
+    claimed: { geo: trusted.geo, sales: trusted.sales, adjustment: trusted.adjustment, month: trusted.ref_date, value: q.value, unit: 'CAD thousands' as const },
+    trusted: getRetailFigure(q),
+    difference_thousands: q.value - trusted.value,
+    chip,
+    explained_by: hit?.hypothesis ?? null,
+    sentence: plainSentence(trusted, q.value, hit),
+    candidates: cands.sort((a, b) => a.difference - b.difference),
+    tolerance_thousands: tol,
+  }
+}
+
+function plainSentence(t: Row, value: number, hit: Candidate | undefined): string {
+  if (!hit) return `Differs from Statistics Canada by ${moneyLong(Math.abs(value - t.value))} and no known cause fits. Ask the sheet's owner where it came from.`
+  const h = hit.hypothesis
+  if (hit.chip === 'match') return 'Matches Statistics Canada.'
+  if (h.startsWith('other adjustment'))
+    return t.adjustment === 'Seasonally adjusted'
+      ? `This is the unadjusted figure, but it claims to be seasonally adjusted. Use the seasonally adjusted value, ${moneyLong(t.value)}.`
+      : `This is the seasonally adjusted figure, but it claims to be unadjusted. Use the unadjusted value, ${moneyLong(t.value)}.`
+  if (h.startsWith('total plus e-commerce')) {
+    const extra = h.endsWith('unadjusted') && t.adjustment !== 'Unadjusted' ? ' It also mixes in unadjusted figures.' : ''
+    return `E-commerce is already inside total retail sales; this number adds it a second time.${extra} Use ${moneyLong(t.value)}.`
+  }
+  if (h.startsWith('earlier month'))
+    return `This is ${t.geo}'s ${monthName(h.split(': ')[1])} figure under a ${monthName(t.ref_date)} label. Update it to ${moneyLong(t.value)}.`
+  return `This number is in dollars, not thousands. Divide by 1,000 to get ${moneyLong(t.value)}.`
+}
+
+/** What the data covers, for the server instructions and error messages. */
+export const COVERAGE = `Statistics Canada table ${TABLE} (monthly retail trade sales), retail trade [44-45], ` +
+  `${FIRST_MONTH} to ${LATEST_MONTH}, as released 2026-11-20 and retrieved ${SOURCE.retrieved_utc.slice(0, 10)}. ` +
+  `Geographies: ${GEOS.join(', ')}. Sales: total retail sales (every geography) and retail e-commerce sales (Canada only). ` +
+  `Both seasonally adjusted and unadjusted. ${LATEST_MONTH} is provisional and will be revised on 2026-12-18.`

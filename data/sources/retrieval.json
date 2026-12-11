@@ -1,0 +1,37 @@
+{
+  "statcan_20100056_zip": {
+    "url": "https://www150.statcan.gc.ca/n1/tbl/csv/20100056-eng.zip",
+    "retrieved_utc": "2026-12-11T12:18:32Z",
+    "sha256": "86f2fe8316bfa9cd2e4853db32b48d38f3acf09a9d79bd8bda5ca63aa8657591",
+    "bytes": 1246171,
+    "last_modified": "Fri, 20 Nov 2026 13:31:00 GMT"
+  },
+  "daily_2026-11-20_retail_september": {
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261120/dq261120a-eng.htm",
+    "retrieved_utc": "2026-12-11T12:18:32Z",
+    "sha256": "129943c0d9399525e21f734ee1a9f766e4df2f94184a06d1af393c451e9a685a",
+    "bytes": 37463,
+    "last_modified": null
+  },
+  "daily_2026-11-20_retail_september_table1": {
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261120/t001a-eng.htm",
+    "retrieved_utc": "2026-12-11T12:18:33Z",
+    "sha256": "898c0e5824dd172b45fe0aac6897b3b20755dc6431432ebcceeaee0b50c6bfcb",
+    "bytes": 24066,
+    "last_modified": null
+  },
+  "daily_2026-10-23_retail_august": {
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261023/dq261023a-eng.htm",
+    "retrieved_utc": "2026-12-11T12:18:33Z",
+    "sha256": "2a4e00ccfd9075a974f96dbbc36516d7250bc64551b78c6810cc29c040bbcd86",
+    "bytes": 37305,
+    "last_modified": null
+  },
+  "daily_2026-10-23_retail_august_table1": {
+    "url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261023/t001a-eng.htm",
+    "retrieved_utc": "2026-12-11T12:18:33Z",
+    "sha256": "f43af7d6b139a917aa4e25cd1c2188b56fc9a717adaaf05dae00c7a16a2535de",
+    "bytes": 24045,
+    "last_modified": null
+  }
+}

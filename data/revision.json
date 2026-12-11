@@ -1,0 +1,549 @@
+{
+  "headline": {
+    "what": "Canada retail sales, August 2026, seasonally adjusted",
+    "first_published": {
+      "release": "2026-10-23",
+      "millions": 74567,
+      "flag": "p (preliminary)",
+      "text": "Retail sales increased 1.2% to $74.6 billion in August.",
+      "text_id": "P1.S1",
+      "text_value_billions": 74.6,
+      "source": "https://www150.statcan.gc.ca/n1/daily-quotidien/261023/t001a-eng.htm"
+    },
+    "today": {
+      "thousands": 74714475,
+      "millions_rounded": 74714,
+      "billions_rounded": 74.7,
+      "delta_version": 0,
+      "csv_line": 80175,
+      "vector": "v1446859483",
+      "coordinate": "1.1.1.2",
+      "nov_table1_value_millions": 74714,
+      "nov_table1_column": "August 2026 r"
+    },
+    "revision_millions": 147.475,
+    "revision_pct": 0.198,
+    "precision_note": "The first-published value is known to the nearest million (Table 1 of the October release), so the revision is accurate to about half a million dollars.",
+    "values_match": false
+  },
+  "ecommerce_august": {
+    "first_published_text": "On a seasonally adjusted basis, retail e-commerce sales increased 1.1% to $5.6 billion in August, accounting for 7.6% of total retail trade.",
+    "first_published_billions": 5.6,
+    "today_thousands": 5692241,
+    "today_billions_rounded": 5.7,
+    "note": "The Daily gives e-commerce only in billions, so the revision is visible only at that precision."
+  },
+  "by_geography": [
+    {
+      "geo": "Canada",
+      "ref_date": "2026-08",
+      "first_published_column": "August 2026 p",
+      "first_published_millions": 74567,
+      "today_thousands": 74714475,
+      "today_millions": 74714.475,
+      "revision_millions": 147.475,
+      "revision_pct": 0.198,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80175,
+        "vector": "v1446859483",
+        "coordinate": "1.1.1.2",
+        "ref_date": "2026-08",
+        "release_status": "revised"
+      }
+    },
+    {
+      "geo": "Canada",
+      "ref_date": "2026-07",
+      "first_published_column": "July 2026 r",
+      "first_published_millions": 73685,
+      "today_thousands": 73690595,
+      "today_millions": 73690.595,
+      "revision_millions": 5.595,
+      "revision_pct": 0.008,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 79437,
+        "vector": "v1446859483",
+        "coordinate": "1.1.1.2",
+        "ref_date": "2026-07",
+        "release_status": "final"
+      }
+    },
+    {
+      "geo": "Newfoundland and Labrador",
+      "ref_date": "2026-08",
+      "first_published_column": "August 2026 p",
+      "first_published_millions": 1107,
+      "today_thousands": 1093865,
+      "today_millions": 1093.865,
+      "revision_millions": -13.135,
+      "revision_pct": -1.187,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80237,
+        "vector": "v1446859543",
+        "coordinate": "2.1.1.2",
+        "ref_date": "2026-08",
+        "release_status": "revised"
+      }
+    },
+    {
+      "geo": "Newfoundland and Labrador",
+      "ref_date": "2026-07",
+      "first_published_column": "July 2026 r",
+      "first_published_millions": 1114,
+      "today_thousands": 1109920,
+      "today_millions": 1109.92,
+      "revision_millions": -4.08,
+      "revision_pct": -0.366,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 79499,
+        "vector": "v1446859543",
+        "coordinate": "2.1.1.2",
+        "ref_date": "2026-07",
+        "release_status": "final"
+      }
+    },
+    {
+      "geo": "Prince Edward Island",
+      "ref_date": "2026-08",
+      "first_published_column": "August 2026 p",
+      "first_published_millions": 331,
+      "today_thousands": 330756,
+      "today_millions": 330.756,
+      "revision_millions": -0.244,
+      "revision_pct": -0.074,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80268,
+        "vector": "v1446859574",
+        "coordinate": "3.1.1.2",
+        "ref_date": "2026-08",
+        "release_status": "revised"
+      }
+    },
+    {
+      "geo": "Prince Edward Island",
+      "ref_date": "2026-07",
+      "first_published_column": "July 2026 r",
+      "first_published_millions": 333,
+      "today_thousands": 333143,
+      "today_millions": 333.143,
+      "revision_millions": 0.143,
+      "revision_pct": 0.043,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 79530,
+        "vector": "v1446859574",
+        "coordinate": "3.1.1.2",
+        "ref_date": "2026-07",
+        "release_status": "final"
+      }
+    },
+    {
+      "geo": "Nova Scotia",
+      "ref_date": "2026-08",
+      "first_published_column": "August 2026 p",
+      "first_published_millions": 2005,
+      "today_thousands": 2005047,
+      "today_millions": 2005.047,
+      "revision_millions": 0.047,
+      "revision_pct": 0.002,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80299,
+        "vector": "v1446859605",
+        "coordinate": "4.1.1.2",
+        "ref_date": "2026-08",
+        "release_status": "revised"
+      }
+    },
+    {
+      "geo": "Nova Scotia",
+      "ref_date": "2026-07",
+      "first_published_column": "July 2026 r",
+      "first_published_millions": 1992,
+      "today_thousands": 1992991,
+      "today_millions": 1992.991,
+      "revision_millions": 0.991,
+      "revision_pct": 0.05,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 79561,
+        "vector": "v1446859605",
+        "coordinate": "4.1.1.2",
+        "ref_date": "2026-07",
+        "release_status": "final"
+      }
+    },
+    {
+      "geo": "New Brunswick",
+      "ref_date": "2026-08",
+      "first_published_column": "August 2026 p",
+      "first_published_millions": 1639,
+      "today_thousands": 1641467,
+      "today_millions": 1641.467,
+      "revision_millions": 2.467,
+      "revision_pct": 0.151,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80330,
+        "vector": "v1446859636",
+        "coordinate": "5.1.1.2",
+        "ref_date": "2026-08",
+        "release_status": "revised"
+      }
+    },
+    {
+      "geo": "New Brunswick",
+      "ref_date": "2026-07",
+      "first_published_column": "July 2026 r",
+      "first_published_millions": 1649,
+      "today_thousands": 1651198,
+      "today_millions": 1651.198,
+      "revision_millions": 2.198,
+      "revision_pct": 0.133,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 79592,
+        "vector": "v1446859636",
+        "coordinate": "5.1.1.2",
+        "ref_date": "2026-07",
+        "release_status": "final"
+      }
+    },
+    {
+      "geo": "Quebec",
+      "ref_date": "2026-08",
+      "first_published_column": "August 2026 p",
+      "first_published_millions": 16222,
+      "today_thousands": 16293287,
+      "today_millions": 16293.287,
+      "revision_millions": 71.287,
+      "revision_pct": 0.439,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80361,
+        "vector": "v1446859667",
+        "coordinate": "6.1.1.2",
+        "ref_date": "2026-08",
+        "release_status": "revised"
+      }
+    },
+    {
+      "geo": "Quebec",
+      "ref_date": "2026-07",
+      "first_published_column": "July 2026 r",
+      "first_published_millions": 16198,
+      "today_thousands": 16203021,
+      "today_millions": 16203.021,
+      "revision_millions": 5.021,
+      "revision_pct": 0.031,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 79623,
+        "vector": "v1446859667",
+        "coordinate": "6.1.1.2",
+        "ref_date": "2026-07",
+        "release_status": "final"
+      }
+    },
+    {
+      "geo": "Ontario",
+      "ref_date": "2026-08",
+      "first_published_column": "August 2026 p",
+      "first_published_millions": 28541,
+      "today_thousands": 28508864,
+      "today_millions": 28508.864,
+      "revision_millions": -32.136,
+      "revision_pct": -0.113,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80483,
+        "vector": "v1446859789",
+        "coordinate": "10.1.1.2",
+        "ref_date": "2026-08",
+        "release_status": "revised"
+      }
+    },
+    {
+      "geo": "Ontario",
+      "ref_date": "2026-07",
+      "first_published_column": "July 2026 r",
+      "first_published_millions": 27937,
+      "today_thousands": 27915459,
+      "today_millions": 27915.459,
+      "revision_millions": -21.541,
+      "revision_pct": -0.077,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 79745,
+        "vector": "v1446859789",
+        "coordinate": "10.1.1.2",
+        "ref_date": "2026-07",
+        "release_status": "final"
+      }
+    },
+    {
+      "geo": "Manitoba",
+      "ref_date": "2026-08",
+      "first_published_column": "August 2026 p",
+      "first_published_millions": 2530,
+      "today_thousands": 2522967,
+      "today_millions": 2522.967,
+      "revision_millions": -7.033,
+      "revision_pct": -0.278,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80575,
+        "vector": "v1446859881",
+        "coordinate": "13.1.1.2",
+        "ref_date": "2026-08",
+        "release_status": "revised"
+      }
+    },
+    {
+      "geo": "Manitoba",
+      "ref_date": "2026-07",
+      "first_published_column": "July 2026 r",
+      "first_published_millions": 2490,
+      "today_thousands": 2481560,
+      "today_millions": 2481.56,
+      "revision_millions": -8.44,
+      "revision_pct": -0.339,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 79837,
+        "vector": "v1446859881",
+        "coordinate": "13.1.1.2",
+        "ref_date": "2026-07",
+        "release_status": "final"
+      }
+    },
+    {
+      "geo": "Saskatchewan",
+      "ref_date": "2026-08",
+      "first_published_column": "August 2026 p",
+      "first_published_millions": 2315,
+      "today_thousands": 2312600,
+      "today_millions": 2312.6,
+      "revision_millions": -2.4,
+      "revision_pct": -0.104,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80636,
+        "vector": "v1446859942",
+        "coordinate": "15.1.1.2",
+        "ref_date": "2026-08",
+        "release_status": "revised"
+      }
+    },
+    {
+      "geo": "Saskatchewan",
+      "ref_date": "2026-07",
+      "first_published_column": "July 2026 r",
+      "first_published_millions": 2290,
+      "today_thousands": 2290793,
+      "today_millions": 2290.793,
+      "revision_millions": 0.793,
+      "revision_pct": 0.035,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 79898,
+        "vector": "v1446859942",
+        "coordinate": "15.1.1.2",
+        "ref_date": "2026-07",
+        "release_status": "final"
+      }
+    },
+    {
+      "geo": "Alberta",
+      "ref_date": "2026-08",
+      "first_published_column": "August 2026 p",
+      "first_published_millions": 9649,
+      "today_thousands": 9749423,
+      "today_millions": 9749.423,
+      "revision_millions": 100.423,
+      "revision_pct": 1.041,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80667,
+        "vector": "v1446859973",
+        "coordinate": "16.1.1.2",
+        "ref_date": "2026-08",
+        "release_status": "revised"
+      }
+    },
+    {
+      "geo": "Alberta",
+      "ref_date": "2026-07",
+      "first_published_column": "July 2026 r",
+      "first_published_millions": 9663,
+      "today_thousands": 9699670,
+      "today_millions": 9699.67,
+      "revision_millions": 36.67,
+      "revision_pct": 0.379,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 79929,
+        "vector": "v1446859973",
+        "coordinate": "16.1.1.2",
+        "ref_date": "2026-07",
+        "release_status": "final"
+      }
+    },
+    {
+      "geo": "British Columbia",
+      "ref_date": "2026-08",
+      "first_published_column": "August 2026 p",
+      "first_published_millions": 9970,
+      "today_thousands": 9995596,
+      "today_millions": 9995.596,
+      "revision_millions": 25.596,
+      "revision_pct": 0.257,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80758,
+        "vector": "v1446860064",
+        "coordinate": "19.1.1.2",
+        "ref_date": "2026-08",
+        "release_status": "revised"
+      }
+    },
+    {
+      "geo": "British Columbia",
+      "ref_date": "2026-07",
+      "first_published_column": "July 2026 r",
+      "first_published_millions": 9763,
+      "today_thousands": 9755870,
+      "today_millions": 9755.87,
+      "revision_millions": -7.13,
+      "revision_pct": -0.073,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80020,
+        "vector": "v1446860064",
+        "coordinate": "19.1.1.2",
+        "ref_date": "2026-07",
+        "release_status": "final"
+      }
+    },
+    {
+      "geo": "Yukon",
+      "ref_date": "2026-08",
+      "first_published_column": "August 2026 p",
+      "first_published_millions": 107,
+      "today_thousands": 107572,
+      "today_millions": 107.572,
+      "revision_millions": 0.572,
+      "revision_pct": 0.535,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80820,
+        "vector": "v1446860126",
+        "coordinate": "21.1.1.2",
+        "ref_date": "2026-08",
+        "release_status": "revised"
+      }
+    },
+    {
+      "geo": "Yukon",
+      "ref_date": "2026-07",
+      "first_published_column": "July 2026 r",
+      "first_published_millions": 107,
+      "today_thousands": 107786,
+      "today_millions": 107.786,
+      "revision_millions": 0.786,
+      "revision_pct": 0.735,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80082,
+        "vector": "v1446860126",
+        "coordinate": "21.1.1.2",
+        "ref_date": "2026-07",
+        "release_status": "final"
+      }
+    },
+    {
+      "geo": "Northwest Territories",
+      "ref_date": "2026-08",
+      "first_published_column": "August 2026 p",
+      "first_published_millions": 86,
+      "today_thousands": 86119,
+      "today_millions": 86.119,
+      "revision_millions": 0.119,
+      "revision_pct": 0.138,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80851,
+        "vector": "v1446860157",
+        "coordinate": "22.1.1.2",
+        "ref_date": "2026-08",
+        "release_status": "revised"
+      }
+    },
+    {
+      "geo": "Northwest Territories",
+      "ref_date": "2026-07",
+      "first_published_column": "July 2026 r",
+      "first_published_millions": 82,
+      "today_thousands": 82943,
+      "today_millions": 82.943,
+      "revision_millions": 0.943,
+      "revision_pct": 1.15,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80113,
+        "vector": "v1446860157",
+        "coordinate": "22.1.1.2",
+        "ref_date": "2026-07",
+        "release_status": "final"
+      }
+    },
+    {
+      "geo": "Nunavut",
+      "ref_date": "2026-08",
+      "first_published_column": "August 2026 p",
+      "first_published_millions": 66,
+      "today_thousands": 66911,
+      "today_millions": 66.911,
+      "revision_millions": 0.911,
+      "revision_pct": 1.38,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80882,
+        "vector": "v1446860188",
+        "coordinate": "23.1.1.2",
+        "ref_date": "2026-08",
+        "release_status": "revised"
+      }
+    },
+    {
+      "geo": "Nunavut",
+      "ref_date": "2026-07",
+      "first_published_column": "July 2026 r",
+      "first_published_millions": 66,
+      "today_thousands": 66242,
+      "today_millions": 66.242,
+      "revision_millions": 0.242,
+      "revision_pct": 0.367,
+      "trace_today": {
+        "delta_version": 0,
+        "csv_line": 80144,
+        "vector": "v1446860188",
+        "coordinate": "23.1.1.2",
+        "ref_date": "2026-07",
+        "release_status": "final"
+      }
+    }
+  ],
+  "latest_month": {
+    "ref_date": "2026-09",
+    "release_status": "provisional",
+    "evidence": "The Daily 2026-11-20, Table 1 column 'September 2026 p' (p = preliminary)",
+    "next_release_sentence": "Data on retail trade for October 2026 will be released on December 18."
+  },
+  "today_matches_nov_release": true
+}

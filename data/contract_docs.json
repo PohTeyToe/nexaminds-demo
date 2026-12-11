@@ -1,0 +1,480 @@
+{
+  "dataset": "retail_sales_monthly",
+  "title": "Monthly retail trade sales, Canada, provinces and territories",
+  "version": 1,
+  "source": {
+    "publisher": "Statistics Canada",
+    "table": "20-10-0056-01",
+    "table_title": "Monthly retail trade sales by province and territory",
+    "url": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2010005601",
+    "licence": "Statistics Canada Open Licence (https://www.statcan.gc.ca/en/reference/licence)",
+    "attribution": "Adapted from Statistics Canada, Table 20-10-0056-01 Monthly retail trade sales by province and territory, data for 2024-01 to 2026-09 as released 2026-11-20. This does not constitute an endorsement by Statistics Canada of this product."
+  },
+  "grain": {
+    "description": "One row per reference month, geography, sales type and seasonal adjustment. Industry is fixed to Retail trade [44-45].",
+    "columns": [
+      "ref_date",
+      "geo",
+      "sales",
+      "adjustment"
+    ]
+  },
+  "keys": {
+    "primary": [
+      "ref_date",
+      "geo",
+      "sales",
+      "adjustment"
+    ],
+    "source": [
+      "vector",
+      "ref_date"
+    ]
+  },
+  "units": {
+    "value": {
+      "uom": "Dollars",
+      "scalar_factor": "thousands",
+      "meaning": "Canadian dollars, current prices, in thousands. 75311406 means $75.3 billion.",
+      "plausible_canada_total_thousands": [
+        20000000,
+        200000000
+      ]
+    }
+  },
+  "time": {
+    "ref_date": "Reference month (YYYY-MM), the month the sales happened. Not the release date.",
+    "release": "The Daily publishes a month about seven weeks after it ends. In each release the latest month is preliminary and the month before it is revised.",
+    "latest_month_status": "provisional"
+  },
+  "columns": [
+    {
+      "name": "ref_date",
+      "type": "string",
+      "description": "Reference month, YYYY-MM.",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+      "required": true,
+      "tests": [
+        "test_ref_date_required",
+        "test_ref_date_pattern"
+      ]
+    },
+    {
+      "name": "geo",
+      "type": "string",
+      "description": "Geography. Canada is the national total; the 13 provinces and territories sum to it.",
+      "required": true,
+      "allowed": [
+        "Canada",
+        "Newfoundland and Labrador",
+        "Prince Edward Island",
+        "Nova Scotia",
+        "New Brunswick",
+        "Quebec",
+        "Ontario",
+        "Manitoba",
+        "Saskatchewan",
+        "Alberta",
+        "British Columbia",
+        "Yukon",
+        "Northwest Territories",
+        "Nunavut"
+      ],
+      "tests": [
+        "test_geo_required",
+        "test_geo_allowed_values"
+      ]
+    },
+    {
+      "name": "naics",
+      "type": "string",
+      "description": "Industry. This contract covers all retail trade only.",
+      "required": true,
+      "allowed": [
+        "Retail trade [44-45]"
+      ],
+      "tests": [
+        "test_naics_required",
+        "test_naics_allowed_values"
+      ]
+    },
+    {
+      "name": "sales",
+      "type": "string",
+      "description": "Total retail sales already includes e-commerce. Retail e-commerce sales is the online part of that total, by Canadian-based retailers only; never add it to the total. E-commerce is published for Canada only.",
+      "required": true,
+      "allowed": [
+        "Total retail sales",
+        "Retail e-commerce sales"
+      ],
+      "tests": [
+        "test_sales_required",
+        "test_sales_allowed_values"
+      ]
+    },
+    {
+      "name": "adjustment",
+      "type": "string",
+      "description": "Seasonally adjusted figures are the ones The Daily quotes. Unadjusted figures are raw monthly sales. Never mix the two in one series.",
+      "required": true,
+      "allowed": [
+        "Seasonally adjusted",
+        "Unadjusted"
+      ],
+      "tests": [
+        "test_adjustment_required",
+        "test_adjustment_allowed_values"
+      ]
+    },
+    {
+      "name": "uom",
+      "type": "string",
+      "description": "Unit of measure as published.",
+      "required": true,
+      "allowed": [
+        "Dollars"
+      ],
+      "tests": [
+        "test_uom_required",
+        "test_uom_allowed_values"
+      ]
+    },
+    {
+      "name": "scalar_factor",
+      "type": "string",
+      "description": "Multiplier on value. Thousands for this table.",
+      "required": true,
+      "allowed": [
+        "thousands"
+      ],
+      "tests": [
+        "test_scalar_factor_required",
+        "test_scalar_factor_allowed_values"
+      ]
+    },
+    {
+      "name": "value",
+      "type": "integer",
+      "description": "Sales in thousands of current Canadian dollars.",
+      "required": true,
+      "min": 0,
+      "tests": [
+        "test_value_required",
+        "test_value_is_integer",
+        "test_value_min"
+      ]
+    },
+    {
+      "name": "vector",
+      "type": "string",
+      "description": "StatCan series identifier (one geo x industry x sales x adjustment).",
+      "required": true,
+      "pattern": "^v\\d+$",
+      "tests": [
+        "test_vector_required",
+        "test_vector_pattern"
+      ]
+    },
+    {
+      "name": "coordinate",
+      "type": "string",
+      "description": "StatCan member coordinate, geo.industry.sales.adjustment member ids.",
+      "required": true,
+      "pattern": "^\\d+\\.\\d+\\.\\d+\\.\\d+$",
+      "tests": [
+        "test_coordinate_required",
+        "test_coordinate_pattern"
+      ]
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "description": "StatCan data quality code, A excellent to E use with caution. F means too unreliable to publish.",
+      "required": true,
+      "allowed": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "tests": [
+        "test_status_required",
+        "test_status_allowed_values"
+      ]
+    },
+    {
+      "name": "release_status",
+      "type": "string",
+      "description": "provisional for the latest month (marked p in The Daily's Table 1), revised for the month before it (marked r), final for older months in this release (still open to StatCan's annual revision).",
+      "required": true,
+      "allowed": [
+        "provisional",
+        "revised",
+        "final"
+      ],
+      "tests": [
+        "test_release_status_required",
+        "test_release_status_allowed_values"
+      ]
+    },
+    {
+      "name": "csv_line",
+      "type": "integer",
+      "description": "1-based line number of this row in the original 20100056.csv (line 1 is the header).",
+      "required": true,
+      "min": 2,
+      "tests": [
+        "test_csv_line_required",
+        "test_csv_line_is_integer",
+        "test_csv_line_min"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "test": "test_one_row_per_grain",
+      "check": "one_row_per_grain",
+      "kind": "unique",
+      "reference": false,
+      "description": "Two different values must never claim the same month, geography, sales type and adjustment.",
+      "caught": {
+        "trusted": "passed",
+        "workbook_cells": [
+          "Canada!B10",
+          "Canada!B5",
+          "Canada!B6",
+          "Canada!B7",
+          "Canada!B8",
+          "Canada!B9",
+          "Canada!D10",
+          "Canada!D5",
+          "Canada!D6",
+          "Canada!D7",
+          "Canada!D8",
+          "Canada!D9",
+          "Summary!B5"
+        ],
+        "mutants": [
+          "mutant_duplicate_key"
+        ]
+      }
+    },
+    {
+      "test": "test_ecommerce_within_total",
+      "check": "ecommerce_within_total",
+      "kind": "ecommerce_within_total",
+      "reference": false,
+      "description": "For the same month, geography and adjustment, e-commerce must be smaller than total retail sales, because it is part of it.",
+      "caught": {
+        "trusted": "passed",
+        "workbook_cells": [],
+        "mutants": [
+          "mutant_ecommerce_above_total"
+        ]
+      }
+    },
+    {
+      "test": "test_canada_total_in_thousands",
+      "check": "canada_total_in_thousands",
+      "kind": "magnitude",
+      "reference": false,
+      "description": "A Canada monthly total outside $20B to $200B (in thousands) means the unit is wrong.",
+      "caught": {
+        "trusted": "passed",
+        "workbook_cells": [],
+        "mutants": [
+          "mutant_canada_in_dollars"
+        ]
+      }
+    },
+    {
+      "test": "test_province_below_canada",
+      "check": "province_below_canada",
+      "kind": "part_below_whole",
+      "reference": false,
+      "description": "A province or territory can never sell more than Canada in the same month; if it does, it is in the wrong unit.",
+      "caught": {
+        "trusted": "passed",
+        "workbook_cells": [
+          "Provinces_West!B5",
+          "Provinces_West!B6",
+          "Provinces_West!B7",
+          "Provinces_West!B8"
+        ],
+        "mutants": [
+          "mutant_province_in_dollars"
+        ]
+      }
+    },
+    {
+      "test": "test_parts_sum_to_canada",
+      "check": "parts_sum_to_canada",
+      "kind": "parts_sum_to_whole",
+      "reference": false,
+      "description": "The 13 provinces and territories add up to Canada (within rounding) for each month, sales type and adjustment. Skipped when not all 13 are present.",
+      "caught": {
+        "trusted": "passed",
+        "workbook_cells": [],
+        "mutants": [
+          "mutant_adjustment_swap",
+          "mutant_canada_in_dollars",
+          "mutant_duplicate_key",
+          "mutant_ecommerce_added_to_total",
+          "mutant_negative_value",
+          "mutant_null_value",
+          "mutant_province_in_dollars",
+          "mutant_stale_month",
+          "mutant_typo_province"
+        ]
+      }
+    },
+    {
+      "test": "test_no_missing_months",
+      "check": "no_missing_months",
+      "kind": "complete_months",
+      "reference": false,
+      "description": "Every series has every month from its first to its last, with no gaps.",
+      "caught": {
+        "trusted": "passed",
+        "workbook_cells": [],
+        "mutants": [
+          "mutant_missing_month"
+        ]
+      }
+    },
+    {
+      "test": "test_ecommerce_not_added_to_total",
+      "check": "ecommerce_not_added_to_total",
+      "kind": "not_total_plus_ecommerce",
+      "reference": true,
+      "description": "A value labelled total retail sales must not equal the trusted total plus trusted e-commerce; that counts e-commerce twice.",
+      "caught": {
+        "trusted": "passed",
+        "workbook_cells": [
+          "Canada!D10",
+          "Canada!D5",
+          "Canada!D6",
+          "Canada!D7",
+          "Canada!D8",
+          "Canada!D9",
+          "Summary!B5"
+        ],
+        "mutants": [
+          "mutant_ecommerce_added_to_total"
+        ]
+      }
+    },
+    {
+      "test": "test_adjustment_matches_label",
+      "check": "adjustment_matches_label",
+      "kind": "matches_other_adjustment",
+      "reference": true,
+      "description": "A value labelled seasonally adjusted must not equal the unadjusted figure for the same month (or the reverse); that means the two were mixed.",
+      "caught": {
+        "trusted": "passed",
+        "workbook_cells": [
+          "Canada!B6",
+          "Canada!B8",
+          "Canada!C6",
+          "Canada!C8"
+        ],
+        "mutants": [
+          "mutant_adjustment_swap"
+        ]
+      }
+    },
+    {
+      "test": "test_value_is_current_month",
+      "check": "value_is_current_month",
+      "kind": "matches_earlier_month",
+      "reference": true,
+      "description": "A value must not equal the same series in an earlier month; that is a stale month carried forward.",
+      "caught": {
+        "trusted": "passed",
+        "workbook_cells": [
+          "Provinces_East!B9"
+        ],
+        "mutants": [
+          "mutant_stale_month"
+        ]
+      }
+    },
+    {
+      "test": "test_unit_is_thousands",
+      "check": "unit_is_thousands",
+      "kind": "thousand_times_reference",
+      "reference": true,
+      "description": "A value must not be 1000 times the trusted figure; that is dollars entered where thousands were declared.",
+      "caught": {
+        "trusted": "passed",
+        "workbook_cells": [
+          "Provinces_West!B5",
+          "Provinces_West!B6",
+          "Provinces_West!B7",
+          "Provinces_West!B8"
+        ],
+        "mutants": [
+          "mutant_canada_in_dollars",
+          "mutant_province_in_dollars"
+        ]
+      }
+    },
+    {
+      "test": "test_latest_month_is_provisional",
+      "check": "latest_month_is_provisional",
+      "kind": "latest_month_status",
+      "reference": false,
+      "description": "The latest month must be marked provisional, so nobody quotes it as final.",
+      "caught": {
+        "trusted": "passed",
+        "workbook_cells": [],
+        "mutants": [
+          "mutant_latest_not_provisional"
+        ]
+      }
+    }
+  ],
+  "claude_tests_kept": [
+    {
+      "test": "test_claude_value_differs_from_trusted",
+      "check": "value_differs_from_trusted",
+      "kind": "sql",
+      "origin": "claude",
+      "description": "Flags values more than 1% away from the official figure for the same month, geography, sales type and adjustment, such as total plus e-commerce double counting or hand-edited numbers.",
+      "sql": "SELECT d.ref_date, d.geo, d.sales, d.adjustment, d.value, t.value AS trusted_value, d.value - t.value AS diff FROM dataset d JOIN trusted t ON d.ref_date = t.ref_date AND d.geo = t.geo AND d.sales = t.sales AND d.adjustment = t.adjustment WHERE abs(d.value - t.value) > 0.01 * t.value",
+      "caught": {
+        "trusted": "passed",
+        "workbook_cells": [
+          "Canada!B6",
+          "Canada!B8",
+          "Canada!C8",
+          "Canada!D10",
+          "Canada!D5",
+          "Canada!D6",
+          "Canada!D7",
+          "Canada!D8",
+          "Canada!D9",
+          "Provinces_West!B5",
+          "Provinces_West!B6",
+          "Provinces_West!B7",
+          "Provinces_West!B8",
+          "Summary!B5"
+        ],
+        "mutants": [
+          "mutant_adjustment_swap",
+          "mutant_canada_in_dollars",
+          "mutant_ecommerce_above_total",
+          "mutant_ecommerce_added_to_total",
+          "mutant_negative_value",
+          "mutant_province_in_dollars",
+          "mutant_typo_ecommerce_large",
+          "mutant_typo_province"
+        ]
+      }
+    }
+  ],
+  "contract_file": "pipeline/contract/retail_sales.yaml",
+  "contract_yaml": "# Data contract for the retail figures this demo reconciles.\n# One file drives both the generated data tests (generated/test_data_contract.py)\n# and the docs JSON the page renders (data/contract_docs.json).\n# Edit this file, then run `python run.py`; never edit the generated files.\n\ndataset: retail_sales_monthly\ntitle: Monthly retail trade sales, Canada, provinces and territories\nversion: 1\nowner: figure-check demo\nsource:\n  publisher: Statistics Canada\n  table: \"20-10-0056-01\"\n  table_title: Monthly retail trade sales by province and territory\n  url: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2010005601\n  licence: Statistics Canada Open Licence (https://www.statcan.gc.ca/en/reference/licence)\n  attribution: \"Adapted from Statistics Canada, Table 20-10-0056-01 Monthly retail trade sales by province and territory, data for 2024-01 to 2026-09 as released 2026-11-20. This does not constitute an endorsement by Statistics Canada of this product.\"\n\ngrain:\n  description: One row per reference month, geography, sales type and seasonal adjustment. Industry is fixed to Retail trade [44-45].\n  columns: [ref_date, geo, sales, adjustment]\n\nkeys:\n  primary: [ref_date, geo, sales, adjustment]\n  source: [vector, ref_date]   # a StatCan vector is one geo x industry x sales x adjustment series\n\nunits:\n  value:\n    uom: Dollars\n    scalar_factor: thousands\n    meaning: Canadian dollars, current prices, in thousands. 75311406 means $75.3 billion.\n    plausible_canada_total_thousands: [20000000, 200000000]   # $20B to $200B a month\n\ntime:\n  ref_date: Reference month (YYYY-MM), the month the sales happened. Not the release date.\n  release: The Daily publishes a month about seven weeks after it ends. In each release the latest month is preliminary and the month before it is revised.\n  latest_month_status: provisional\n\ncolumns:\n  - name: ref_date\n    type: string\n    description: Reference month, YYYY-MM.\n    pattern: '^\\d{4}-(0[1-9]|1[0-2])$'\n    required: true\n  - name: geo\n    type: string\n    description: Geography. Canada is the national total; the 13 provinces and territories sum to it.\n    required: true\n    allowed: [Canada, Newfoundland and Labrador, Prince Edward Island, Nova Scotia, New Brunswick, Quebec, Ontario, Manitoba, Saskatchewan, Alberta, British Columbia, Yukon, Northwest Territories, Nunavut]\n  - name: naics\n    type: string\n    description: Industry. This contract covers all retail trade only.\n    required: true\n    allowed: [\"Retail trade [44-45]\"]\n  - name: sales\n    type: string\n    description: \"Total retail sales already includes e-commerce. Retail e-commerce sales is the online part of that total, by Canadian-based retailers only; never add it to the total. E-commerce is published for Canada only.\"\n    required: true\n    allowed: [Total retail sales, Retail e-commerce sales]\n  - name: adjustment\n    type: string\n    description: Seasonally adjusted figures are the ones The Daily quotes. Unadjusted figures are raw monthly sales. Never mix the two in one series.\n    required: true\n    allowed: [Seasonally adjusted, Unadjusted]\n  - name: uom\n    type: string\n    description: Unit of measure as published.\n    required: true\n    allowed: [Dollars]\n  - name: scalar_factor\n    type: string\n    description: Multiplier on value. Thousands for this table.\n    required: true\n    allowed: [thousands]\n  - name: value\n    type: integer\n    description: Sales in thousands of current Canadian dollars.\n    required: true\n    min: 0\n  - name: vector\n    type: string\n    description: StatCan series identifier (one geo x industry x sales x adjustment).\n    required: true\n    pattern: '^v\\d+$'\n  - name: coordinate\n    type: string\n    description: StatCan member coordinate, geo.industry.sales.adjustment member ids.\n    required: true\n    pattern: '^\\d+\\.\\d+\\.\\d+\\.\\d+$'\n  - name: status\n    type: string\n    description: StatCan data quality code, A excellent to E use with caution. F means too unreliable to publish.\n    required: true\n    allowed: [A, B, C, D, E]\n  - name: release_status\n    type: string\n    description: provisional for the latest month (marked p in The Daily's Table 1), revised for the month before it (marked r), final for older months in this release (still open to StatCan's annual revision).\n    required: true\n    allowed: [provisional, revised, final]\n  - name: csv_line\n    type: integer\n    description: 1-based line number of this row in the original 20100056.csv (line 1 is the header).\n    required: true\n    min: 2\n\n# Row and cross-row checks. Each kind has one template in figcheck/contract.py.\n# `reference: true` checks compare a dataset to the trusted table at the same key.\nchecks:\n  - name: one_row_per_grain\n    kind: unique\n    columns: [ref_date, geo, sales, adjustment]\n    description: Two different values must never claim the same month, geography, sales type and adjustment.\n  - name: ecommerce_within_total\n    kind: ecommerce_within_total\n    description: For the same month, geography and adjustment, e-commerce must be smaller than total retail sales, because it is part of it.\n  - name: canada_total_in_thousands\n    kind: magnitude\n    filter: {geo: Canada, sales: Total retail sales}\n    range_from: units.value.plausible_canada_total_thousands\n    description: A Canada monthly total outside $20B to $200B (in thousands) means the unit is wrong.\n  - name: province_below_canada\n    kind: part_below_whole\n    description: A province or territory can never sell more than Canada in the same month; if it does, it is in the wrong unit.\n  - name: parts_sum_to_canada\n    kind: parts_sum_to_whole\n    tolerance_thousands: 10\n    description: The 13 provinces and territories add up to Canada (within rounding) for each month, sales type and adjustment. Skipped when not all 13 are present.\n  - name: no_missing_months\n    kind: complete_months\n    description: Every series has every month from its first to its last, with no gaps.\n  - name: ecommerce_not_added_to_total\n    kind: not_total_plus_ecommerce\n    reference: true\n    description: A value labelled total retail sales must not equal the trusted total plus trusted e-commerce; that counts e-commerce twice.\n  - name: adjustment_matches_label\n    kind: matches_other_adjustment\n    reference: true\n    description: A value labelled seasonally adjusted must not equal the unadjusted figure for the same month (or the reverse); that means the two were mixed.\n  - name: value_is_current_month\n    kind: matches_earlier_month\n    reference: true\n    lookback_months: 3\n    description: A value must not equal the same series in an earlier month; that is a stale month carried forward.\n  - name: unit_is_thousands\n    kind: thousand_times_reference\n    reference: true\n    description: A value must not be 1000 times the trusted figure; that is dollars entered where thousands were declared.\n  - name: latest_month_is_provisional\n    kind: latest_month_status\n    description: The latest month must be marked provisional, so nobody quotes it as final.\n",
+  "generated_tests_file": "pipeline/generated/test_data_contract.py"
+}

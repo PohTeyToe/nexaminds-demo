@@ -1,0 +1,87 @@
+Title: Retail trade, September 2026
+Publisher: Statistics Canada, The Daily
+Released: 2026-11-20
+URL: https://www150.statcan.gc.ca/n1/daily-quotidien/261120/dq261120a-eng.htm
+Retrieved (UTC): 2026-12-11T12:18:32Z
+
+Indicator boxes (as shown at the top of the release):
+- Retail sales, Canada: $75.3 billion, September 2026, 0.8% (monthly change)
+- Retail sales, N.L.: $1.1 billion, September 2026, 0.2% (monthly change)
+- Retail sales, P.E.I.: $0.3 billion, September 2026, 2.9% (monthly change)
+- Retail sales, N.S.: $2.0 billion, September 2026, 1.3% (monthly change)
+- Retail sales, N.B.: $1.7 billion, September 2026, 2.3% (monthly change)
+- Retail sales, Que.: $16.4 billion, September 2026, 0.8% (monthly change)
+- Retail sales, Ont.: $28.7 billion, September 2026, 0.7% (monthly change)
+- Retail sales, Man.: $2.5 billion, September 2026, -1.6% (monthly change)
+- Retail sales, Sask.: $2.3 billion, September 2026, 0.6% (monthly change)
+- Retail sales, Alta.: $9.9 billion, September 2026, 1.7% (monthly change)
+- Retail sales, B.C.: $10.0 billion, September 2026, 0.3% (monthly change)
+- Retail sales, Y.T.: $0.1 billion, September 2026, 4.2% (monthly change)
+- Retail sales, N.W.T.: $0.1 billion, September 2026, 4.9% (monthly change)
+- Retail sales, Nvt.: $0.1 billion, September 2026, 1.8% (monthly change)
+
+Retail sales increased 0.8% to $75.3 billion in September. Sales were up in five of nine subsectors, led by increases at gasoline stations and fuel vendors.
+
+Core retail sales, which exclude gasoline stations and fuel vendors and motor vehicle and parts dealers, edged up 0.1% in September.
+
+In volume terms, retail sales edged up 0.1% in September.
+
+Retail sales were up 1.2% in the third quarter. In volume terms, quarterly sales increased 1.0%.
+
+## Chart 1 Retail sales increase in September
+
+## Sales up at gasoline stations and fuel vendors and motor vehicle and parts dealers
+
+The largest increase in retail sales in September was observed at gasoline stations and fuel vendors (+6.9%), up for a second month in a row. In volume terms, sales at gasoline stations and fuel vendors were up 1.6% in September.
+
+Sales at motor vehicle and parts dealers were up 0.2% in September, rising for a second consecutive month. The increase was led by higher sales at new car dealers (+0.2%), which posted a second consecutive monthly gain. Sales were also up at other motor vehicle dealers (+2.2%) and used car dealers (+0.6%).
+
+## Core retail sales edge up
+
+Core retail sales edged up 0.1% in September. The increase was led by higher sales at general merchandise retailers (+1.5%), up for a second consecutive month.
+
+In September, higher sales were also recorded at clothing, clothing accessories, shoes, jewelry, luggage and leather goods retailers (+0.8%) and health and personal care retailers (+0.3%).
+
+The largest decrease in core retail sales in September came from food and beverage retailers (-0.4%). The decline in this subsector was led by sales at supermarkets and other grocery retailers (except convenience retailers), which were down 0.5% in September after increasing 1.0% in August.
+
+## Chart 2 Sales increase in five of nine subsectors in September
+
+## Sales up in nine provinces
+
+Retail sales increased in nine provinces in September. The largest provincial increase in dollar terms was observed in Ontario (+0.7%), led by higher sales at gasoline stations and fuel vendors. In the census metropolitan area of Toronto, retail sales increased 1.0%.
+
+In Alberta, retail sales were up 1.7% in September, led by higher sales at gasoline stations and fuel vendors.
+
+The sole provincial decrease in retail sales in September was observed in Manitoba (-1.6%). This decline was led by lower sales at motor vehicle and parts dealers.
+
+## Retail e-commerce sales in Canada
+
+On a seasonally adjusted basis, retail e-commerce sales decreased 0.2% to $5.7 billion in September, accounting for 7.5% of total retail trade, compared with 7.6% in August.
+
+## Advance retail indicator
+
+Statistics Canada is providing an advance estimate of retail sales, which suggests that sales decreased 1.5% in October. Owing to its early nature, this figure will be revised. This unofficial estimate was calculated based on responses received from 58.1% of companies surveyed. The average final response rate for the survey over the previous 12 months was 86.6%.
+
+## Note to readers
+
+All data in this release are seasonally adjusted and expressed in current dollars, unless otherwise noted.
+
+Seasonally adjusted data are data that have been modified to eliminate the effect of seasonal and calendar influences to allow for more meaningful comparisons of economic conditions from period to period. For more information on seasonal adjustment, see Seasonal adjustment: Concepts and interpretation, 2026.
+
+The percentage change for the advance estimate of retail sales is calculated using seasonally adjusted data and is expressed in current dollars.
+
+The early indicator in this release is an unofficial estimate being provided to offer Canadians timely information on the retail sector. The data sources and methodology used are the same as those outlined on the Monthly Retail Trade Survey information page. The article "Advance indicators: Production, use and interpretation, 2026," provides non-technical answers to questions related to the production, use and interpretation of advance indicators.
+
+Trend-cycle estimates are included in selected charts as a complement to the seasonally adjusted series. These data represent a smoothed version of the seasonally adjusted time series and provide information on longer-term movements, including changes in direction underlying the series. For information on trend-cycle data, see Trend-cycle estimation: Concepts, interpretation, and calculation, 2026.
+
+Both seasonally adjusted data and trend-cycle estimates are subject to revision as additional observations become available. These revisions could be extensive and could even lead to a reversal of movement, especially for the reference months near the end of the series or during periods of economic disruption.
+
+Some common e-commerce transactions, such as travel and accommodation bookings, ticket purchases and financial transactions, are not included in Canadian retail sales figures.
+
+Total retail sales expressed in volume terms are calculated by deflating current-dollar values using consumer price indexes.
+
+Find more statistics on retail trade.
+
+## Next release
+
+Data on retail trade for October 2026 will be released on December 18.

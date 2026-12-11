@@ -1,0 +1,121 @@
+{
+  "command": "python -m pytest tests",
+  "exit_code": 0,
+  "counts": {
+    "passed": 22,
+    "failed": 0,
+    "skipped": 0
+  },
+  "tests": [
+    {
+      "test": "test_every_row_traces_to_its_csv_line",
+      "outcome": "passed",
+      "seconds": 0.051
+    },
+    {
+      "test": "test_subset_shape",
+      "outcome": "passed",
+      "seconds": 0.003
+    },
+    {
+      "test": "test_september_matches_the_daily",
+      "outcome": "passed",
+      "seconds": 0.006
+    },
+    {
+      "test": "test_daily_text_is_clean",
+      "outcome": "passed",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_delta_writes_a_new_version_only_when_the_source_changes",
+      "outcome": "passed",
+      "seconds": 0.053
+    },
+    {
+      "test": "test_delta_commit_records_the_source",
+      "outcome": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_workbook_every_record_is_mock",
+      "outcome": "passed",
+      "seconds": 0.008
+    },
+    {
+      "test": "test_headline_is_total_plus_ecommerce",
+      "outcome": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_each_planted_error_gets_the_right_chip",
+      "outcome": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_reconciler_never_reads_the_planted_list",
+      "outcome": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_an_unknown_error_is_unexplained",
+      "outcome": "passed",
+      "seconds": 0.074
+    },
+    {
+      "test": "test_trace_reaches_csv_line_and_daily_sentence",
+      "outcome": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_revision_uses_first_published_august",
+      "outcome": "passed",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_trusted_table_passes_every_generated_test",
+      "outcome": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_each_planted_error_is_caught_by_a_named_test",
+      "outcome": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_every_contract_check_catches_something",
+      "outcome": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_generated_file_matches_contract",
+      "outcome": "passed",
+      "seconds": 0.026
+    },
+    {
+      "test": "test_mapping_check_corrects_a_wrong_multiplier",
+      "outcome": "passed",
+      "seconds": 0.012
+    },
+    {
+      "test": "test_extraction_check_fails_invented_or_wrong_figures",
+      "outcome": "passed",
+      "seconds": 0.014
+    },
+    {
+      "test": "test_proposed_test_rules",
+      "outcome": "passed",
+      "seconds": 2.505
+    },
+    {
+      "test": "test_saved_claude_outputs_are_verbatim",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_no_em_dashes_in_written_prose",
+      "outcome": "passed",
+      "seconds": 0.001
+    }
+  ]
+}

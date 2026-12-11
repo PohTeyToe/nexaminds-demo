@@ -1,0 +1,991 @@
+csv_line,ref_date,geo,dguid,naics,sales,adjustment,uom,scalar_factor,vector,coordinate,value,status,symbol,release_status
+57296,2024-01,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,56795411,A,,final
+57297,2024-01,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,67090062,A,,final
+57298,2024-01,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4015605,B,,final
+57299,2024-01,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4527838,B,,final
+57358,2024-01,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,793546,A,,final
+57359,2024-01,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,967774,A,,final
+57389,2024-01,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,255113,A,,final
+57390,2024-01,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,302541,A,,final
+57420,2024-01,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1585433,A,,final
+57421,2024-01,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1819160,A,,final
+57451,2024-01,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1281172,A,,final
+57452,2024-01,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1513101,A,,final
+57482,2024-01,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,12134948,A,,final
+57483,2024-01,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,14767544,A,,final
+57604,2024-01,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,21997312,A,,final
+57605,2024-01,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,25934861,A,,final
+57696,2024-01,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,1909867,A,,final
+57697,2024-01,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2262967,A,,final
+57757,2024-01,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,1785707,A,,final
+57758,2024-01,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2078225,A,,final
+57788,2024-01,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,7203973,A,,final
+57789,2024-01,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8395621,A,,final
+57879,2024-01,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,7641585,A,,final
+57880,2024-01,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,8814883,A,,final
+57941,2024-01,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,78352,A,,final
+57942,2024-01,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,97173,A,,final
+57972,2024-01,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,79690,A,,final
+57973,2024-01,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,84792,A,,final
+58003,2024-01,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,48712,A,,final
+58004,2024-01,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,51419,A,,final
+58034,2024-02,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,57401452,A,,final
+58035,2024-02,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,67161392,A,,final
+58036,2024-02,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,3712135,C,,final
+58037,2024-02,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4625696,C,,final
+58096,2024-02,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,824519,A,,final
+58097,2024-02,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1000440,A,,final
+58127,2024-02,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,236939,A,,final
+58128,2024-02,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,293416,A,,final
+58158,2024-02,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1519044,A,,final
+58159,2024-02,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1805562,A,,final
+58189,2024-02,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1199558,A,,final
+58190,2024-02,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1462733,A,,final
+58220,2024-02,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,12510466,A,,final
+58221,2024-02,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,14702148,A,,final
+58342,2024-02,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,22115317,A,,final
+58343,2024-02,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,26004500,A,,final
+58434,2024-02,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,1899494,A,,final
+58435,2024-02,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2202628,A,,final
+58495,2024-02,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,1782364,A,,final
+58496,2024-02,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2083272,A,,final
+58526,2024-02,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,7263225,A,,final
+58527,2024-02,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8418580,A,,final
+58617,2024-02,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,7836243,A,,final
+58618,2024-02,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,8952506,A,,final
+58679,2024-02,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,80434,A,,final
+58680,2024-02,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,99739,A,,final
+58710,2024-02,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,86319,A,,final
+58711,2024-02,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,85393,A,,final
+58741,2024-02,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,47531,A,,final
+58742,2024-02,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,50474,A,,final
+58772,2024-03,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,64047104,A,,final
+58773,2024-03,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,66654941,A,,final
+58774,2024-03,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4382994,C,,final
+58775,2024-03,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4718038,C,,final
+58834,2024-03,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,888199,A,,final
+58835,2024-03,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,981813,A,,final
+58865,2024-03,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,274846,A,,final
+58866,2024-03,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,301445,A,,final
+58896,2024-03,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1728255,A,,final
+58897,2024-03,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1785104,A,,final
+58927,2024-03,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1374573,A,,final
+58928,2024-03,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1461779,A,,final
+58958,2024-03,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,14015568,A,,final
+58959,2024-03,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,14786536,A,,final
+59080,2024-03,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,24321235,A,,final
+59081,2024-03,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,25477144,A,,final
+59172,2024-03,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2132930,A,,final
+59173,2024-03,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2219536,A,,final
+59233,2024-03,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,1963084,A,,final
+59234,2024-03,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2047409,A,,final
+59264,2024-03,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,8213327,A,,final
+59265,2024-03,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8409819,A,,final
+59355,2024-03,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,8895217,A,,final
+59356,2024-03,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,8948558,A,,final
+59417,2024-03,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,95093,A,,final
+59418,2024-03,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,100885,A,,final
+59448,2024-03,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,89116,A,,final
+59449,2024-03,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,82723,A,,final
+59479,2024-03,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,55660,A,,final
+59480,2024-03,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,52190,A,,final
+59510,2024-04,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,67576734,A,,final
+59511,2024-04,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,67248485,A,,final
+59512,2024-04,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4511254,B,,final
+59513,2024-04,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4698685,B,,final
+59572,2024-04,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,958760,A,,final
+59573,2024-04,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1003770,A,,final
+59603,2024-04,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,302424,A,,final
+59604,2024-04,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,307294,A,,final
+59634,2024-04,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1772529,A,,final
+59635,2024-04,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1798020,A,,final
+59665,2024-04,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1489421,A,,final
+59666,2024-04,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1504433,A,,final
+59696,2024-04,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,15279796,A,,final
+59697,2024-04,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,14946847,A,,final
+59818,2024-04,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,25415714,A,,final
+59819,2024-04,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,25237074,A,,final
+59910,2024-04,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2292049,A,,final
+59911,2024-04,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2259708,A,,final
+59971,2024-04,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2190139,A,,final
+59972,2024-04,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2134083,A,,final
+60002,2024-04,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,8664079,A,,final
+60003,2024-04,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8843180,A,,final
+60093,2024-04,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,8979476,A,,final
+60094,2024-04,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,8976138,A,,final
+60155,2024-04,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,95943,A,,final
+60156,2024-04,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,101062,A,,final
+60186,2024-04,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,81306,A,,final
+60187,2024-04,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,82493,A,,final
+60217,2024-04,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,55098,A,,final
+60218,2024-04,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,54384,A,,final
+60248,2024-05,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,73949545,A,,final
+60249,2024-05,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,66881905,A,,final
+60250,2024-05,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4760833,B,,final
+60251,2024-05,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4580199,B,,final
+60310,2024-05,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1082966,A,,final
+60311,2024-05,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1004801,A,,final
+60341,2024-05,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,326724,A,,final
+60342,2024-05,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,293847,A,,final
+60372,2024-05,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,2005972,A,,final
+60373,2024-05,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1803083,A,,final
+60403,2024-05,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1642851,A,,final
+60404,2024-05,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1476923,A,,final
+60434,2024-05,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,16886474,A,,final
+60435,2024-05,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,14980570,A,,final
+60556,2024-05,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,27928136,A,,final
+60557,2024-05,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,25273959,A,,final
+60648,2024-05,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2486795,A,,final
+60649,2024-05,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2240453,A,,final
+60709,2024-05,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2391964,A,,final
+60710,2024-05,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2125118,A,,final
+60740,2024-05,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,9395144,A,,final
+60741,2024-05,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8532721,A,,final
+60831,2024-05,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,9555065,A,,final
+60832,2024-05,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,8914176,A,,final
+60893,2024-05,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,106235,A,,final
+60894,2024-05,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,97742,A,,final
+60924,2024-05,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,85801,A,,final
+60925,2024-05,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,83360,A,,final
+60955,2024-05,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,55419,A,,final
+60956,2024-05,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,55153,A,,final
+60986,2024-06,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,69462431,A,,final
+60987,2024-06,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,66441657,A,,final
+60988,2024-06,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4566048,B,,final
+60989,2024-06,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4637405,B,,final
+61048,2024-06,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1067644,A,,final
+61049,2024-06,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1024086,A,,final
+61079,2024-06,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,312544,A,,final
+61080,2024-06,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,287250,A,,final
+61110,2024-06,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1892121,A,,final
+61111,2024-06,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1789589,A,,final
+61141,2024-06,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1549743,A,,final
+61142,2024-06,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1465444,A,,final
+61172,2024-06,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,15634365,A,,final
+61173,2024-06,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,14857326,A,,final
+61294,2024-06,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,26325662,A,,final
+61295,2024-06,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,25206447,A,,final
+61386,2024-06,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2347361,A,,final
+61387,2024-06,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2217089,A,,final
+61447,2024-06,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2254161,A,,final
+61448,2024-06,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2112974,A,,final
+61478,2024-06,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,8866751,A,,final
+61479,2024-06,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8465277,A,,final
+61569,2024-06,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,8960589,A,,final
+61570,2024-06,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,8776221,A,,final
+61631,2024-06,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,117329,A,,final
+61632,2024-06,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,102846,A,,final
+61662,2024-06,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,82341,A,,final
+61663,2024-06,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,81568,A,,final
+61693,2024-06,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,51820,A,,final
+61694,2024-06,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,55541,A,,final
+61724,2024-07,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,70864339,A,,final
+61725,2024-07,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,67786847,A,,final
+61726,2024-07,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4455975,B,,final
+61727,2024-07,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4937157,B,,final
+61786,2024-07,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1148219,A,,final
+61787,2024-07,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1033385,A,,final
+61817,2024-07,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,335791,A,,final
+61818,2024-07,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,292413,A,,final
+61848,2024-07,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1897851,A,,final
+61849,2024-07,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1805985,A,,final
+61879,2024-07,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1607784,A,,final
+61880,2024-07,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1479312,A,,final
+61910,2024-07,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,15901121,A,,final
+61911,2024-07,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15079223,A,,final
+62032,2024-07,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,26395309,A,,final
+62033,2024-07,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,25595906,A,,final
+62124,2024-07,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2387935,A,,final
+62125,2024-07,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2265266,A,,final
+62185,2024-07,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2310711,A,,final
+62186,2024-07,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2221580,A,,final
+62216,2024-07,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,9151663,A,,final
+62217,2024-07,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8778598,A,,final
+62307,2024-07,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,9470217,A,,final
+62308,2024-07,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,8994978,A,,final
+62369,2024-07,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,116967,A,,final
+62370,2024-07,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,99879,A,,final
+62400,2024-07,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,85165,A,,final
+62401,2024-07,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,82435,A,,final
+62431,2024-07,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,55605,A,,final
+62432,2024-07,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,57887,A,,final
+62462,2024-08,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,70817113,A,,final
+62463,2024-08,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,67604219,A,,final
+62464,2024-08,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4398623,B,,final
+62465,2024-08,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4739656,B,,final
+62524,2024-08,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1139507,A,,final
+62525,2024-08,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1029130,A,,final
+62555,2024-08,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,341573,A,,final
+62556,2024-08,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,301029,A,,final
+62586,2024-08,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1936404,A,,final
+62587,2024-08,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1830875,A,,final
+62617,2024-08,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1634519,A,,final
+62618,2024-08,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1505539,A,,final
+62648,2024-08,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,15894234,A,,final
+62649,2024-08,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15047423,A,,final
+62770,2024-08,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,26502520,A,,final
+62771,2024-08,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,25689183,A,,final
+62862,2024-08,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2405431,A,,final
+62863,2024-08,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2285756,A,,final
+62923,2024-08,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2275879,A,,final
+62924,2024-08,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2164068,A,,final
+62954,2024-08,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,9003333,A,,final
+62955,2024-08,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8511455,A,,final
+63045,2024-08,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,9429446,A,,final
+63046,2024-08,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9000468,A,,final
+63107,2024-08,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,113284,A,,final
+63108,2024-08,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,97724,A,,final
+63138,2024-08,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,82627,A,,final
+63139,2024-08,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,82360,A,,final
+63169,2024-08,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,58357,A,,final
+63170,2024-08,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,59208,A,,final
+63200,2024-09,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,66645091,A,,final
+63201,2024-09,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,68321269,A,,final
+63202,2024-09,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4813094,B,,final
+63203,2024-09,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4967175,B,,final
+63262,2024-09,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1012104,A,,final
+63263,2024-09,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1032195,A,,final
+63293,2024-09,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,292711,A,,final
+63294,2024-09,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,302041,A,,final
+63324,2024-09,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1764881,A,,final
+63325,2024-09,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1813498,A,,final
+63355,2024-09,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1465802,A,,final
+63356,2024-09,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1506823,A,,final
+63386,2024-09,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,14741436,A,,final
+63387,2024-09,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15157063,A,,final
+63508,2024-09,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,25332459,A,,final
+63509,2024-09,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,25822657,A,,final
+63600,2024-09,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2163493,A,,final
+63601,2024-09,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2255668,A,,final
+63661,2024-09,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2140196,A,,final
+63662,2024-09,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2188087,A,,final
+63692,2024-09,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,8587653,A,,final
+63693,2024-09,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8854602,A,,final
+63783,2024-09,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,8908236,A,,final
+63784,2024-09,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9145763,A,,final
+63845,2024-09,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,102238,A,,final
+63846,2024-09,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,100111,A,,final
+63876,2024-09,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,76518,A,,final
+63877,2024-09,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,83263,A,,final
+63907,2024-09,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,57365,A,,final
+63908,2024-09,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,59497,A,,final
+63938,2024-10,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,71758061,A,,final
+63939,2024-10,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,69041870,A,,final
+63940,2024-10,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,5018759,B,,final
+63941,2024-10,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,5044865,B,,final
+64000,2024-10,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1082986,A,,final
+64001,2024-10,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1034670,A,,final
+64031,2024-10,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,300320,A,,final
+64032,2024-10,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,292626,A,,final
+64062,2024-10,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1928574,A,,final
+64063,2024-10,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1850214,A,,final
+64093,2024-10,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1545560,A,,final
+64094,2024-10,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1484424,A,,final
+64124,2024-10,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,16220440,A,,final
+64125,2024-10,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15368225,A,,final
+64246,2024-10,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,27087376,A,,final
+64247,2024-10,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,26155247,A,,final
+64338,2024-10,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2416395,A,,final
+64339,2024-10,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2325791,A,,final
+64399,2024-10,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2258596,A,,final
+64400,2024-10,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2170500,A,,final
+64430,2024-10,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,9300541,A,,final
+64431,2024-10,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8852601,A,,final
+64521,2024-10,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,9369590,A,,final
+64522,2024-10,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9265410,A,,final
+64583,2024-10,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,99766,A,,final
+64584,2024-10,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,97034,A,,final
+64614,2024-10,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,87480,A,,final
+64615,2024-10,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,86792,A,,final
+64645,2024-10,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,60437,A,,final
+64646,2024-10,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,58336,A,,final
+64676,2024-11,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,71853986,A,,final
+64677,2024-11,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,69070294,A,,final
+64678,2024-11,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,6432941,B,,final
+64679,2024-11,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,5051712,B,,final
+64738,2024-11,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1086238,A,,final
+64739,2024-11,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1041028,A,,final
+64769,2024-11,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,282494,A,,final
+64770,2024-11,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,284026,A,,final
+64800,2024-11,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1865660,A,,final
+64801,2024-11,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1828612,A,,final
+64831,2024-11,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1510193,A,,final
+64832,2024-11,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1450468,A,,final
+64862,2024-11,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,15856740,A,,final
+64863,2024-11,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15329704,A,,final
+64984,2024-11,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,28074984,A,,final
+64985,2024-11,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,26423938,A,,final
+65076,2024-11,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2316709,A,,final
+65077,2024-11,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2291584,A,,final
+65137,2024-11,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2153933,A,,final
+65138,2024-11,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2172272,A,,final
+65168,2024-11,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,8924433,A,,final
+65169,2024-11,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8765710,A,,final
+65259,2024-11,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,9548453,A,,final
+65260,2024-11,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9239591,A,,final
+65321,2024-11,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,90364,A,,final
+65322,2024-11,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,96579,A,,final
+65352,2024-11,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,82396,A,,final
+65353,2024-11,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,86957,A,,final
+65383,2024-11,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,61390,A,,final
+65384,2024-11,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,59824,A,,final
+65414,2024-12,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,73022887,A,,final
+65415,2024-12,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,70891213,A,,final
+65416,2024-12,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,6503046,B,,final
+65417,2024-12,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,5042880,B,,final
+65476,2024-12,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1116888,A,,final
+65477,2024-12,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1048484,A,,final
+65507,2024-12,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,298002,A,,final
+65508,2024-12,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,301552,A,,final
+65538,2024-12,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1910858,A,,final
+65539,2024-12,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1877878,A,,final
+65569,2024-12,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1545255,A,,final
+65570,2024-12,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1535450,A,,final
+65600,2024-12,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,15764546,A,,final
+65601,2024-12,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15817522,A,,final
+65722,2024-12,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,28474819,A,,final
+65723,2024-12,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,27149927,A,,final
+65814,2024-12,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2444054,A,,final
+65815,2024-12,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2376066,A,,final
+65875,2024-12,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2199551,A,,final
+65876,2024-12,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2208697,A,,final
+65906,2024-12,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,9186571,A,,final
+65907,2024-12,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8932531,A,,final
+65997,2024-12,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,9830810,A,,final
+65998,2024-12,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9396235,A,,final
+66059,2024-12,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,92726,A,,final
+66060,2024-12,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,97958,A,,final
+66090,2024-12,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,90021,A,,final
+66091,2024-12,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,86645,A,,final
+66121,2024-12,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,68787,A,,final
+66122,2024-12,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,62267,A,,final
+66152,2025-01,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,60525808,A,,final
+66153,2025-01,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,70573782,A,,final
+66154,2025-01,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4414056,B,,final
+66155,2025-01,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4980050,B,,final
+66214,2025-01,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,878951,A,,final
+66215,2025-01,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1060023,A,,final
+66245,2025-01,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,256619,A,,final
+66246,2025-01,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,302372,A,,final
+66276,2025-01,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1698125,A,,final
+66277,2025-01,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1910209,A,,final
+66307,2025-01,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1337944,A,,final
+66308,2025-01,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1548586,A,,final
+66338,2025-01,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,12889490,A,,final
+66339,2025-01,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15471204,A,,final
+66460,2025-01,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,22961418,A,,final
+66461,2025-01,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,26683884,A,,final
+66552,2025-01,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2024645,A,,final
+66553,2025-01,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2371153,A,,final
+66613,2025-01,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,1934371,A,,final
+66614,2025-01,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2228928,A,,final
+66644,2025-01,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,7708571,A,,final
+66645,2025-01,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8911794,A,,final
+66735,2025-01,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,8611631,A,,final
+66736,2025-01,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9837480,A,,final
+66797,2025-01,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,81338,A,,final
+66798,2025-01,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,100315,A,,final
+66828,2025-01,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,85703,A,,final
+66829,2025-01,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,88795,A,,final
+66859,2025-01,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,57003,A,,final
+66860,2025-01,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,59041,A,,final
+66890,2025-02,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,57311827,A,,final
+66891,2025-02,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,69400454,A,,final
+66892,2025-02,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,3985960,B,,final
+66893,2025-02,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4951163,B,,final
+66952,2025-02,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,855312,A,,final
+66953,2025-02,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1069254,A,,final
+66983,2025-02,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,236585,A,,final
+66984,2025-02,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,300595,A,,final
+67014,2025-02,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1498841,A,,final
+67015,2025-02,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1838281,A,,final
+67045,2025-02,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1221709,A,,final
+67046,2025-02,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1542830,A,,final
+67076,2025-02,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,12482524,A,,final
+67077,2025-02,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15230056,A,,final
+67198,2025-02,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,21717181,A,,final
+67199,2025-02,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,26379755,A,,final
+67290,2025-02,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,1992729,A,,final
+67291,2025-02,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2385525,A,,final
+67351,2025-02,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,1833545,A,,final
+67352,2025-02,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2213035,A,,final
+67382,2025-02,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,7250012,A,,final
+67383,2025-02,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8746495,A,,final
+67473,2025-02,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,8006317,A,,final
+67474,2025-02,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9448525,A,,final
+67535,2025-02,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,78269,A,,final
+67536,2025-02,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,99934,A,,final
+67566,2025-02,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,85515,A,,final
+67567,2025-02,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,87819,A,,final
+67597,2025-02,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,53290,A,,final
+67598,2025-02,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,58348,A,,final
+67628,2025-03,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,67399909,A,,final
+67629,2025-03,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,70269650,A,,final
+67630,2025-03,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4510425,B,,final
+67631,2025-03,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4843867,B,,final
+67690,2025-03,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,963893,A,,final
+67691,2025-03,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1072533,A,,final
+67721,2025-03,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,283582,A,,final
+67722,2025-03,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,306227,A,,final
+67752,2025-03,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1828113,A,,final
+67753,2025-03,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1904261,A,,final
+67783,2025-03,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1461741,A,,final
+67784,2025-03,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1573937,A,,final
+67814,2025-03,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,14525646,A,,final
+67815,2025-03,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15502754,A,,final
+67936,2025-03,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,25636332,A,,final
+67937,2025-03,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,26683008,A,,final
+68028,2025-03,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2306709,A,,final
+68029,2025-03,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2374777,A,,final
+68089,2025-03,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2145973,A,,final
+68090,2025-03,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2208795,A,,final
+68120,2025-03,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,8703898,A,,final
+68121,2025-03,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8936018,A,,final
+68211,2025-03,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,9292837,A,,final
+68212,2025-03,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9458693,A,,final
+68273,2025-03,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,95728,A,,final
+68274,2025-03,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,101597,A,,final
+68304,2025-03,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,92435,A,,final
+68305,2025-03,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,86983,A,,final
+68335,2025-03,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,63022,A,,final
+68336,2025-03,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,60066,A,,final
+68366,2025-04,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,71181787,A,,final
+68367,2025-04,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,70413365,A,,final
+68368,2025-04,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4881056,B,,final
+68369,2025-04,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,5043638,B,,final
+68428,2025-04,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1027426,A,,final
+68429,2025-04,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1062396,A,,final
+68459,2025-04,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,293327,A,,final
+68460,2025-04,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,299947,A,,final
+68490,2025-04,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1878633,A,,final
+68491,2025-04,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1872938,A,,final
+68521,2025-04,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1545232,A,,final
+68522,2025-04,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1538795,A,,final
+68552,2025-04,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,16144115,A,,final
+68553,2025-04,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15596844,A,,final
+68674,2025-04,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,26917493,A,,final
+68675,2025-04,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,26754966,A,,final
+68766,2025-04,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2408232,A,,final
+68767,2025-04,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2372356,A,,final
+68827,2025-04,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2284125,A,,final
+68828,2025-04,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2239581,A,,final
+68858,2025-04,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,8626983,A,,final
+68859,2025-04,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8772096,A,,final
+68949,2025-04,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,9807394,A,,final
+68950,2025-04,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9652492,A,,final
+69011,2025-04,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,98992,A,,final
+69012,2025-04,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,102440,A,,final
+69042,2025-04,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,86882,A,,final
+69043,2025-04,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,87173,A,,final
+69073,2025-04,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,62951,A,,final
+69074,2025-04,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,61340,A,,final
+69104,2025-05,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,76831848,A,,final
+69105,2025-05,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,69612679,A,,final
+69106,2025-05,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,5047085,B,,final
+69107,2025-05,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4873856,B,,final
+69166,2025-05,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1138831,B,,final
+69167,2025-05,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1055417,B,,final
+69197,2025-05,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,332428,A,,final
+69198,2025-05,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,301757,A,,final
+69228,2025-05,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,2079581,A,,final
+69229,2025-05,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1873567,A,,final
+69259,2025-05,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1673922,A,,final
+69260,2025-05,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1523018,A,,final
+69290,2025-05,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,17274946,A,,final
+69291,2025-05,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15413556,A,,final
+69412,2025-05,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,28896168,A,,final
+69413,2025-05,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,26207816,A,,final
+69504,2025-05,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2620411,A,,final
+69505,2025-05,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2351969,A,,final
+69565,2025-05,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2469141,A,,final
+69566,2025-05,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2196422,A,,final
+69596,2025-05,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,9807800,A,,final
+69597,2025-05,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8853989,A,,final
+69687,2025-05,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,10282840,A,,final
+69688,2025-05,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9590037,A,,final
+69749,2025-05,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,110169,A,,final
+69750,2025-05,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,100609,A,,final
+69780,2025-05,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,86354,A,,final
+69781,2025-05,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,84766,A,,final
+69811,2025-05,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,59257,A,,final
+69812,2025-05,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,59755,A,,final
+69842,2025-06,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,73174736,A,,final
+69843,2025-06,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,70579225,A,,final
+69844,2025-06,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4743938,B,,final
+69845,2025-06,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4823340,B,,final
+69904,2025-06,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1108436,B,,final
+69905,2025-06,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1059241,B,,final
+69935,2025-06,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,324947,A,,final
+69936,2025-06,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,302228,A,,final
+69966,2025-06,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1910430,A,,final
+69967,2025-06,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1833270,A,,final
+69997,2025-06,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1642960,A,,final
+69998,2025-06,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1561492,A,,final
+70028,2025-06,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,16210591,A,,final
+70029,2025-06,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15503850,A,,final
+70150,2025-06,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,27708512,A,,final
+70151,2025-06,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,26818327,A,,final
+70242,2025-06,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2429509,A,,final
+70243,2025-06,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2331197,A,,final
+70303,2025-06,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2321994,A,,final
+70304,2025-06,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2173911,A,,final
+70334,2025-06,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,9305717,A,,final
+70335,2025-06,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8924813,A,,final
+70425,2025-06,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,9960911,A,,final
+70426,2025-06,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9829150,A,,final
+70487,2025-06,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,110214,A,,final
+70488,2025-06,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,97642,A,,final
+70518,2025-06,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,85653,B,,final
+70519,2025-06,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,85139,B,,final
+70549,2025-06,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,54861,A,,final
+70550,2025-06,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,58965,A,,final
+70580,2025-07,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,74134516,A,,final
+70581,2025-07,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,70134576,A,,final
+70582,2025-07,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4757926,C,,final
+70583,2025-07,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,5183994,C,,final
+70642,2025-07,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1092980,B,,final
+70643,2025-07,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,967164,B,,final
+70673,2025-07,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,349441,A,,final
+70674,2025-07,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,304000,A,,final
+70704,2025-07,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1965882,A,,final
+70705,2025-07,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1857004,A,,final
+70735,2025-07,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1697306,A,,final
+70736,2025-07,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1549188,A,,final
+70766,2025-07,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,16632335,A,,final
+70767,2025-07,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15552827,A,,final
+70888,2025-07,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,27755193,A,,final
+70889,2025-07,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,26617674,A,,final
+70980,2025-07,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2488541,A,,final
+70981,2025-07,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2336117,A,,final
+71041,2025-07,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2291019,A,,final
+71042,2025-07,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2181082,A,,final
+71072,2025-07,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,9347158,A,,final
+71073,2025-07,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8873067,A,,final
+71163,2025-07,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,10248280,A,,final
+71164,2025-07,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9649357,A,,final
+71225,2025-07,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,117375,B,,final
+71226,2025-07,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,99321,B,,final
+71256,2025-07,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,91197,A,,final
+71257,2025-07,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,87595,A,,final
+71287,2025-07,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,57809,A,,final
+71288,2025-07,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,60177,A,,final
+71318,2025-08,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,73046640,A,,final
+71319,2025-08,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,70780386,A,,final
+71320,2025-08,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4561453,B,,final
+71321,2025-08,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4900198,B,,final
+71380,2025-08,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1122614,B,,final
+71381,2025-08,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1024442,B,,final
+71411,2025-08,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,336776,A,,final
+71412,2025-08,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,301505,A,,final
+71442,2025-08,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1914111,A,,final
+71443,2025-08,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1848340,A,,final
+71473,2025-08,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1685351,A,,final
+71474,2025-08,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1579690,A,,final
+71504,2025-08,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,16536859,A,,final
+71505,2025-08,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15868463,A,,final
+71626,2025-08,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,27296487,A,,final
+71627,2025-08,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,26827533,A,,final
+71718,2025-08,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2402205,A,,final
+71719,2025-08,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2331566,A,,final
+71779,2025-08,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2246397,A,,final
+71780,2025-08,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2176538,A,,final
+71810,2025-08,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,9303697,A,,final
+71811,2025-08,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8963486,A,,final
+71901,2025-08,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,9944784,A,,final
+71902,2025-08,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9613278,A,,final
+71963,2025-08,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,114551,B,,final
+71964,2025-08,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,100223,B,,final
+71994,2025-08,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,83083,B,,final
+71995,2025-08,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,84718,B,,final
+72025,2025-08,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,59726,A,,final
+72026,2025-08,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,60605,A,,final
+72056,2025-09,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,69561507,A,,final
+72057,2025-09,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,70059094,A,,final
+72058,2025-09,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4683201,C,,final
+72059,2025-09,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4828931,C,,final
+72118,2025-09,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1049635,B,,final
+72119,2025-09,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1039148,B,,final
+72149,2025-09,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,304819,A,,final
+72150,2025-09,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,305923,A,,final
+72180,2025-09,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1861723,A,,final
+72181,2025-09,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1880900,A,,final
+72211,2025-09,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1497540,A,,final
+72212,2025-09,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1513406,A,,final
+72242,2025-09,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,15634876,A,,final
+72243,2025-09,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15769257,A,,final
+72364,2025-09,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,26347588,A,,final
+72365,2025-09,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,26484398,A,,final
+72456,2025-09,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2309883,A,,final
+72457,2025-09,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2358264,A,,final
+72517,2025-09,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2142276,A,,final
+72518,2025-09,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2144037,A,,final
+72548,2025-09,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,8752249,A,,final
+72549,2025-09,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8788286,A,,final
+72639,2025-09,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,9422580,A,,final
+72640,2025-09,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9535143,A,,final
+72701,2025-09,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,104509,B,,final
+72702,2025-09,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,99903,B,,final
+72732,2025-09,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,74196,B,,final
+72733,2025-09,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,79402,B,,final
+72763,2025-09,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,59633,A,,final
+72764,2025-09,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,61027,A,,final
+72794,2025-10,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,73101615,A,,final
+72795,2025-10,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,70112774,A,,final
+72796,2025-10,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4934131,B,,final
+72797,2025-10,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4930486,B,,final
+72856,2025-10,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1091184,B,,final
+72857,2025-10,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1034448,B,,final
+72887,2025-10,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,313631,A,,final
+72888,2025-10,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,305960,A,,final
+72918,2025-10,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1973656,A,,final
+72919,2025-10,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1882310,A,,final
+72949,2025-10,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1684195,A,,final
+72950,2025-10,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1602061,A,,final
+72980,2025-10,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,16581056,A,,final
+72981,2025-10,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15601219,A,,final
+73102,2025-10,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,27539353,A,,final
+73103,2025-10,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,26570735,A,,final
+73194,2025-10,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2421425,A,,final
+73195,2025-10,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2328604,A,,final
+73255,2025-10,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2281715,A,,final
+73256,2025-10,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2180706,A,,final
+73286,2025-10,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,9316914,A,,final
+73287,2025-10,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8872432,A,,final
+73377,2025-10,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,9650440,A,,final
+73378,2025-10,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9493269,A,,final
+73439,2025-10,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,100697,B,,final
+73440,2025-10,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,98692,B,,final
+73470,2025-10,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,81231,B,,final
+73471,2025-10,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,79976,B,,final
+73501,2025-10,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,66120,A,,final
+73502,2025-10,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,62361,A,,final
+73532,2025-11,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,72845874,A,,final
+73533,2025-11,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,70985144,A,,final
+73534,2025-11,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,6150939,B,,final
+73535,2025-11,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,4826915,B,,final
+73594,2025-11,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1069608,B,,final
+73595,2025-11,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1041652,B,,final
+73625,2025-11,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,297641,A,,final
+73626,2025-11,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,306265,A,,final
+73656,2025-11,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1924547,A,,final
+73657,2025-11,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1922846,A,,final
+73687,2025-11,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1603011,A,,final
+73688,2025-11,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1578334,A,,final
+73718,2025-11,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,15956237,A,,final
+73719,2025-11,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15648579,A,,final
+73840,2025-11,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,28090196,A,,final
+73841,2025-11,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,26736104,A,,final
+73932,2025-11,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2385558,A,,final
+73933,2025-11,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2390847,A,,final
+73993,2025-11,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2157336,A,,final
+73994,2025-11,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2207896,A,,final
+74024,2025-11,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,9282851,A,,final
+74025,2025-11,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,9247734,A,,final
+74115,2025-11,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,9853839,A,,final
+74116,2025-11,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9665996,A,,final
+74177,2025-11,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,91463,B,,final
+74178,2025-11,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,99650,B,,final
+74208,2025-11,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,73751,A,,final
+74209,2025-11,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,79862,A,,final
+74239,2025-11,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,59837,A,,final
+74240,2025-11,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,59379,A,,final
+74270,2025-12,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,74513803,A,,final
+74271,2025-12,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,70708740,A,,final
+74272,2025-12,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,6569253,B,,final
+74273,2025-12,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,5052983,B,,final
+74332,2025-12,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1090812,B,,final
+74333,2025-12,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1003962,B,,final
+74363,2025-12,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,308163,A,,final
+74364,2025-12,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,301180,A,,final
+74394,2025-12,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1989951,A,,final
+74395,2025-12,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1899667,A,,final
+74425,2025-12,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1653880,A,,final
+74426,2025-12,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1593453,A,,final
+74456,2025-12,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,16038793,A,,final
+74457,2025-12,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15748859,A,,final
+74578,2025-12,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,28637935,A,,final
+74579,2025-12,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,26739658,A,,final
+74670,2025-12,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2519961,A,,final
+74671,2025-12,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2377432,A,,final
+74731,2025-12,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2229381,A,,final
+74732,2025-12,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2186340,A,,final
+74762,2025-12,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,9483372,A,,final
+74763,2025-12,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,8999012,A,,final
+74853,2025-12,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,10311522,A,,final
+74854,2025-12,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9619953,A,,final
+74915,2025-12,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,97424,B,,final
+74916,2025-12,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,100400,B,,final
+74946,2025-12,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,88283,A,,final
+74947,2025-12,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,82055,A,,final
+74977,2025-12,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,64327,A,,final
+74978,2025-12,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,56770,A,,final
+75008,2026-01,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,61583860,A,,final
+75009,2026-01,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,71650547,A,,final
+75010,2026-01,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4521777,C,,final
+75011,2026-01,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,5096915,C,,final
+75070,2026-01,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,859151,B,,final
+75071,2026-01,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1042899,B,,final
+75101,2026-01,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,264151,A,,final
+75102,2026-01,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,312868,A,,final
+75132,2026-01,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1720354,A,,final
+75133,2026-01,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1938055,A,,final
+75163,2026-01,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1385568,A,,final
+75164,2026-01,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1608138,A,,final
+75194,2026-01,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,13142631,A,,final
+75195,2026-01,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15817860,A,,final
+75316,2026-01,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,23201965,A,,final
+75317,2026-01,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,26922746,A,,final
+75408,2026-01,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2042987,A,,final
+75409,2026-01,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2380453,A,,final
+75469,2026-01,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,1948040,A,,final
+75470,2026-01,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2229074,A,,final
+75500,2026-01,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,8202914,A,,final
+75501,2026-01,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,9379934,A,,final
+75591,2026-01,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,8588046,A,,final
+75592,2026-01,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9764666,A,,final
+75653,2026-01,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,83849,B,,final
+75654,2026-01,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,103670,B,,final
+75684,2026-01,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,80988,B,,final
+75685,2026-01,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,83999,B,,final
+75715,2026-01,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,63215,A,,final
+75716,2026-01,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,66183,A,,final
+75746,2026-02,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,59716252,A,,final
+75747,2026-02,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,72053890,A,,final
+75748,2026-02,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4052475,C,,final
+75749,2026-02,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,5042563,C,,final
+75808,2026-02,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,841612,B,,final
+75809,2026-02,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1048012,B,,final
+75839,2026-02,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,247996,A,,final
+75840,2026-02,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,315633,A,,final
+75870,2026-02,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1612927,A,,final
+75871,2026-02,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1966003,A,,final
+75901,2026-02,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1294828,A,,final
+75902,2026-02,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1621641,A,,final
+75932,2026-02,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,13237021,A,,final
+75933,2026-02,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,16075953,A,,final
+76054,2026-02,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,22408097,A,,final
+76055,2026-02,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,27146489,A,,final
+76146,2026-02,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2044362,A,,final
+76147,2026-02,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2426790,A,,final
+76207,2026-02,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,1886920,A,,final
+76208,2026-02,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2254648,A,,final
+76238,2026-02,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,7646476,A,,final
+76239,2026-02,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,9241585,A,,final
+76329,2026-02,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,8274541,A,,final
+76330,2026-02,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9706874,A,,final
+76391,2026-02,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,82427,B,,final
+76392,2026-02,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,104194,B,,final
+76422,2026-02,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,77108,A,,final
+76423,2026-02,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,78508,A,,final
+76453,2026-02,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,61939,A,,final
+76454,2026-02,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,67561,A,,final
+76484,2026-03,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,70067715,A,,final
+76485,2026-03,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,72725905,A,,final
+76486,2026-03,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4886046,B,,final
+76487,2026-03,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,5259301,B,,final
+76546,2026-03,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,997873,B,,final
+76547,2026-03,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1096248,B,,final
+76577,2026-03,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,300068,A,,final
+76578,2026-03,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,323779,A,,final
+76608,2026-03,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1910463,A,,final
+76609,2026-03,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1970303,A,,final
+76639,2026-03,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1532337,A,,final
+76640,2026-03,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1632335,A,,final
+76670,2026-03,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,15085798,A,,final
+76671,2026-03,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,15965095,A,,final
+76792,2026-03,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,26582799,A,,final
+76793,2026-03,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,27565851,A,,final
+76884,2026-03,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2415272,A,,final
+76885,2026-03,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2473924,A,,final
+76945,2026-03,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2194145,A,,final
+76946,2026-03,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2242857,A,,final
+76976,2026-03,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,9308754,A,,final
+76977,2026-03,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,9473476,A,,final
+77067,2026-03,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,9467994,A,,final
+77068,2026-03,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9716105,A,,final
+77129,2026-03,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,105721,C,,final
+77130,2026-03,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,111078,C,,final
+77160,2026-03,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,94124,A,,final
+77161,2026-03,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,86865,A,,final
+77191,2026-03,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,72366,A,,final
+77192,2026-03,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,67990,A,,final
+77222,2026-04,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,73338373,A,,final
+77223,2026-04,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,73018478,A,,final
+77224,2026-04,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,4984643,B,,final
+77225,2026-04,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,5187686,B,,final
+77284,2026-04,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1045152,B,,final
+77285,2026-04,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1094466,B,,final
+77315,2026-04,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,320842,A,,final
+77316,2026-04,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,326318,A,,final
+77346,2026-04,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,1987970,A,,final
+77347,2026-04,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1980428,A,,final
+77377,2026-04,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1618711,A,,final
+77378,2026-04,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1623243,A,,final
+77408,2026-04,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,16537164,A,,final
+77409,2026-04,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,16018066,A,,final
+77530,2026-04,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,27816428,A,,final
+77531,2026-04,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,27781108,A,,final
+77622,2026-04,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2432697,A,,final
+77623,2026-04,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2422583,A,,final
+77683,2026-04,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2204093,A,,final
+77684,2026-04,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2206446,A,,final
+77714,2026-04,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,9365817,A,,final
+77715,2026-04,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,9583271,A,,final
+77805,2026-04,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,9754260,A,,final
+77806,2026-04,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9725378,A,,final
+77867,2026-04,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,101657,B,,final
+77868,2026-04,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,105859,B,,final
+77898,2026-04,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,84366,B,,final
+77899,2026-04,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,84070,B,,final
+77929,2026-04,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,69214,A,,final
+77930,2026-04,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,67242,A,,final
+77960,2026-05,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,79927499,A,,final
+77961,2026-05,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,73818846,A,,final
+77962,2026-05,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,5243242,B,,final
+77963,2026-05,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,5203470,B,,final
+78022,2026-05,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1176551,B,,final
+78023,2026-05,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1116505,B,,final
+78053,2026-05,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,357491,A,,final
+78054,2026-05,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,329842,A,,final
+78084,2026-05,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,2123949,A,,final
+78085,2026-05,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1964151,A,,final
+78115,2026-05,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1761344,A,,final
+78116,2026-05,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1639292,A,,final
+78146,2026-05,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,17667444,A,,final
+78147,2026-05,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,16123288,A,,final
+78268,2026-05,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,30235544,A,,final
+78269,2026-05,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,27962279,A,,final
+78360,2026-05,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2701928,A,,final
+78361,2026-05,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2484696,A,,final
+78421,2026-05,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2487952,A,,final
+78422,2026-05,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2271103,A,,final
+78452,2026-05,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,10576402,A,,final
+78453,2026-05,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,9708950,A,,final
+78543,2026-05,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,10572835,A,,final
+78544,2026-05,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9960317,A,,final
+78605,2026-05,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,117657,B,,final
+78606,2026-05,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,108436,B,,final
+78636,2026-05,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,80682,B,,final
+78637,2026-05,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,81802,B,,final
+78667,2026-05,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,67720,A,,final
+78668,2026-05,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,68184,A,,final
+78698,2026-06,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,78475890,A,,final
+78699,2026-06,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,74334733,A,,final
+78700,2026-06,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,5706625,A,,final
+78701,2026-06,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,5713398,A,,final
+78760,2026-06,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1212855,B,,final
+78761,2026-06,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1126974,B,,final
+78791,2026-06,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,365672,A,,final
+78792,2026-06,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,332947,A,,final
+78822,2026-06,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,2084365,A,,final
+78823,2026-06,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1980898,A,,final
+78853,2026-06,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1731438,A,,final
+78854,2026-06,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1626213,A,,final
+78884,2026-06,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,17145290,A,,final
+78885,2026-06,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,16189813,A,,final
+79006,2026-06,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,30062833,A,,final
+79007,2026-06,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,28493963,A,,final
+79098,2026-06,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2648690,A,,final
+79099,2026-06,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2495595,A,,final
+79159,2026-06,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2467631,A,,final
+79160,2026-06,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2278428,A,,final
+79190,2026-06,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,10166657,A,,final
+79191,2026-06,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,9601115,A,,final
+79281,2026-06,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,10322473,A,,final
+79282,2026-06,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9952884,A,,final
+79343,2026-06,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,121770,B,,final
+79344,2026-06,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,106667,B,,final
+79374,2026-06,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,81549,A,,final
+79375,2026-06,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,80456,A,,final
+79405,2026-06,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,64668,B,,final
+79406,2026-06,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,68780,B,,final
+79436,2026-07,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,77684078,A,,final
+79437,2026-07,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,73690595,A,,final
+79438,2026-07,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,5128262,B,,final
+79439,2026-07,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,5619649,B,,final
+79498,2026-07,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1251334,B,,final
+79499,2026-07,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1109920,B,,final
+79529,2026-07,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,382727,A,,final
+79530,2026-07,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,333143,A,,final
+79560,2026-07,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,2107146,A,,final
+79561,2026-07,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,1992991,A,,final
+79591,2026-07,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1816600,A,,final
+79592,2026-07,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1651198,A,,final
+79622,2026-07,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,17351727,A,,final
+79623,2026-07,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,16203021,A,,final
+79744,2026-07,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,29008883,A,,final
+79745,2026-07,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,27915459,A,,final
+79836,2026-07,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2630740,A,,final
+79837,2026-07,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2481560,A,,final
+79897,2026-07,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2414431,A,,final
+79898,2026-07,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2290793,A,,final
+79928,2026-07,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,10109129,A,,final
+79929,2026-07,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,9699670,A,,final
+80019,2026-07,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,10335891,A,,final
+80020,2026-07,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9755870,A,,final
+80081,2026-07,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,126421,B,,final
+80082,2026-07,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,107786,B,,final
+80112,2026-07,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,85096,B,,final
+80113,2026-07,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,82943,B,,final
+80143,2026-07,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,63953,A,,final
+80144,2026-07,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,66242,A,,final
+80174,2026-08,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,76497950,A,,revised
+80175,2026-08,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,74714475,A,,revised
+80176,2026-08,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,5291224,B,,revised
+80177,2026-08,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,5692241,B,,revised
+80236,2026-08,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1177947,B,,revised
+80237,2026-08,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1093865,B,,revised
+80267,2026-08,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,365046,A,,revised
+80268,2026-08,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,330756,A,,revised
+80298,2026-08,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,2051119,A,,revised
+80299,2026-08,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,2005047,A,,revised
+80329,2026-08,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1728001,A,,revised
+80330,2026-08,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1641467,A,,revised
+80360,2026-08,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,16824977,A,,revised
+80361,2026-08,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,16293287,A,,revised
+80482,2026-08,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,28783763,A,,revised
+80483,2026-08,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,28508864,A,,revised
+80574,2026-08,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2598917,A,,revised
+80575,2026-08,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2522967,A,,revised
+80635,2026-08,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2390686,A,,revised
+80636,2026-08,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2312600,A,,revised
+80666,2026-08,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,10065323,A,,revised
+80667,2026-08,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,9749423,A,,revised
+80757,2026-08,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,10242135,B,,revised
+80758,2026-08,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,9995596,B,,revised
+80819,2026-08,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,121199,B,,revised
+80820,2026-08,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,107572,B,,revised
+80850,2026-08,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,84156,A,,revised
+80851,2026-08,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,86119,A,,revised
+80881,2026-08,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,64681,A,,revised
+80882,2026-08,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,66911,A,,revised
+80912,2026-09,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859481,1.1.1.1,75340101,A,,provisional
+80913,2026-09,Canada,2021A000011124,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859483,1.1.1.2,75311406,A,,provisional
+80914,2026-09,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Unadjusted,Dollars,thousands,v1446859482,1.1.2.1,5487593,B,,provisional
+80915,2026-09,Canada,2021A000011124,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,v1446859484,1.1.2.2,5682489,B,,provisional
+80974,2026-09,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859542,2.1.1.1,1101706,B,,provisional
+80975,2026-09,Newfoundland and Labrador,2021A000210,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859543,2.1.1.2,1095827,B,,provisional
+81005,2026-09,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859573,3.1.1.1,346731,A,,provisional
+81006,2026-09,Prince Edward Island,2021A000211,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859574,3.1.1.2,340284,A,,provisional
+81036,2026-09,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859604,4.1.1.1,2035621,A,,provisional
+81037,2026-09,Nova Scotia,2021A000212,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859605,4.1.1.2,2031702,A,,provisional
+81067,2026-09,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859635,5.1.1.1,1691994,A,,provisional
+81068,2026-09,New Brunswick,2021A000213,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859636,5.1.1.2,1678905,A,,provisional
+81098,2026-09,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859666,6.1.1.1,16462516,A,,provisional
+81099,2026-09,Quebec,2021A000224,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859667,6.1.1.2,16431182,A,,provisional
+81220,2026-09,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859788,10.1.1.1,28767261,A,,provisional
+81221,2026-09,Ontario,2021A000235,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859789,10.1.1.2,28717737,A,,provisional
+81312,2026-09,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859880,13.1.1.1,2430690,A,,provisional
+81313,2026-09,Manitoba,2021A000246,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859881,13.1.1.2,2483055,A,,provisional
+81373,2026-09,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859941,15.1.1.1,2319282,A,,provisional
+81374,2026-09,Saskatchewan,2021A000247,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859942,15.1.1.2,2325854,A,,provisional
+81404,2026-09,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446859972,16.1.1.1,9927779,A,,provisional
+81405,2026-09,Alberta,2021A000248,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446859973,16.1.1.2,9910425,A,,provisional
+81495,2026-09,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860063,19.1.1.1,9984035,B,,provisional
+81496,2026-09,British Columbia,2021A000259,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860064,19.1.1.2,10025825,B,,provisional
+81557,2026-09,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860125,21.1.1.1,119339,C,,provisional
+81558,2026-09,Yukon,2021A000260,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860126,21.1.1.2,112121,C,,provisional
+81588,2026-09,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860156,22.1.1.1,86326,B,,provisional
+81589,2026-09,Northwest Territories,2021A000261,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860157,22.1.1.2,90355,B,,provisional
+81619,2026-09,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Unadjusted,Dollars,thousands,v1446860187,23.1.1.1,66821,B,,provisional
+81620,2026-09,Nunavut,2021A000262,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,v1446860188,23.1.1.2,68136,B,,provisional

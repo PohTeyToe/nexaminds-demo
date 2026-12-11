@@ -1,0 +1,144 @@
+{
+  "note": "Trusted figures come from the Delta table; each is checked by plain code against the number The Daily printed, at The Daily's precision.",
+  "all_equal_daily": true,
+  "figures": [
+    {
+      "id": "canada_total_sa_2026_09",
+      "label": "Canada retail sales, September 2026, seasonally adjusted",
+      "value": 75311406,
+      "unit": "CAD thousands",
+      "computed_at_daily_precision": 75.3,
+      "daily_value": 75.3,
+      "daily_unit": "CAD billions",
+      "daily_ref": {
+        "release": "2026-11-20",
+        "id": "P1.S1",
+        "text": "Retail sales increased 0.8% to $75.3 billion in September."
+      },
+      "trace": {
+        "delta_version": 0,
+        "csv_line": 80913,
+        "vector": "v1446859483",
+        "coordinate": "1.1.1.2",
+        "ref_date": "2026-09",
+        "release_status": "provisional"
+      },
+      "equals_daily": true
+    },
+    {
+      "id": "canada_total_sa_2026_09_table1",
+      "label": "Same figure, The Daily Table 1 (millions)",
+      "value": 75311406,
+      "unit": "CAD thousands",
+      "computed_at_daily_precision": 75311,
+      "daily_value": 75311.0,
+      "daily_unit": "CAD millions",
+      "daily_ref": {
+        "release": "2026-11-20",
+        "id": "Table 1, Canada, September 2026 p",
+        "text": "Canada, September 2026 p: 75,311 millions of dollars"
+      },
+      "trace": {
+        "delta_version": 0,
+        "csv_line": 80913,
+        "vector": "v1446859483",
+        "coordinate": "1.1.1.2",
+        "ref_date": "2026-09",
+        "release_status": "provisional"
+      },
+      "equals_daily": true
+    },
+    {
+      "id": "canada_total_sa_mom_2026_09",
+      "label": "Monthly change, September 2026",
+      "value": 0.007989496011315156,
+      "unit": "ratio",
+      "computed_at_daily_precision": 0.8,
+      "daily_value": 0.8,
+      "daily_unit": "percent",
+      "daily_ref": {
+        "release": "2026-11-20",
+        "id": "P1.S1",
+        "text": "Retail sales increased 0.8% to $75.3 billion in September."
+      },
+      "trace": {
+        "delta_version": 0,
+        "csv_line": 80913,
+        "vector": "v1446859483",
+        "coordinate": "1.1.1.2",
+        "ref_date": "2026-09",
+        "release_status": "provisional"
+      },
+      "equals_daily": true
+    },
+    {
+      "id": "canada_ecommerce_sa_2026_09",
+      "label": "Canada retail e-commerce sales, September 2026, seasonally adjusted",
+      "value": 5682489,
+      "unit": "CAD thousands",
+      "computed_at_daily_precision": 5.7,
+      "daily_value": 5.7,
+      "daily_unit": "CAD billions",
+      "daily_ref": {
+        "release": "2026-11-20",
+        "id": "P13.S1",
+        "text": "On a seasonally adjusted basis, retail e-commerce sales decreased 0.2% to $5.7 billion in September, accounting for 7.5% of total retail trade, compared with 7.6% in August."
+      },
+      "trace": {
+        "delta_version": 0,
+        "csv_line": 80915,
+        "vector": "v1446859484",
+        "coordinate": "1.1.2.2",
+        "ref_date": "2026-09",
+        "release_status": "provisional"
+      },
+      "equals_daily": true
+    },
+    {
+      "id": "canada_ecommerce_share_2026_09",
+      "label": "E-commerce share of retail sales, September 2026",
+      "value": 0.07545323214388004,
+      "unit": "ratio",
+      "computed_at_daily_precision": 7.5,
+      "daily_value": 7.5,
+      "daily_unit": "percent",
+      "daily_ref": {
+        "release": "2026-11-20",
+        "id": "P13.S1",
+        "text": "On a seasonally adjusted basis, retail e-commerce sales decreased 0.2% to $5.7 billion in September, accounting for 7.5% of total retail trade, compared with 7.6% in August."
+      },
+      "trace": {
+        "delta_version": 0,
+        "csv_line": 80915,
+        "vector": "v1446859484",
+        "coordinate": "1.1.2.2",
+        "ref_date": "2026-09",
+        "release_status": "provisional"
+      },
+      "equals_daily": true
+    },
+    {
+      "id": "canada_ecommerce_share_2026_08",
+      "label": "E-commerce share of retail sales, August 2026 (as revised)",
+      "value": 0.07618658901103166,
+      "unit": "ratio",
+      "computed_at_daily_precision": 7.6,
+      "daily_value": 7.6,
+      "daily_unit": "percent",
+      "daily_ref": {
+        "release": "2026-11-20",
+        "id": "P13.S1",
+        "text": "On a seasonally adjusted basis, retail e-commerce sales decreased 0.2% to $5.7 billion in September, accounting for 7.5% of total retail trade, compared with 7.6% in August."
+      },
+      "trace": {
+        "delta_version": 0,
+        "csv_line": 80177,
+        "vector": "v1446859484",
+        "coordinate": "1.1.2.2",
+        "ref_date": "2026-08",
+        "release_status": "revised"
+      },
+      "equals_daily": true
+    }
+  ]
+}

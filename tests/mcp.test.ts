@@ -1,0 +1,79 @@
+// Calls the real Vercel handler over HTTP, the way an MCP client does.
+import { createServer, type Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { handleNode } from '../lib/http.js'
+
+let server: Server
+let url = ''
+beforeAll(async () => {
+  server = createServer((req, res) => void handleNode(req, res))
+  await new Promise<void>(r => server.listen(0, r))
+  url = `http://localhost:${(server.address() as AddressInfo).port}/mcp`
+})
+afterAll(() => server.close())
+
+async function rpc(method: string, params: unknown = {}) {
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  })
+  return (await r.json()) as any
+}
+const call = (name: string, args: unknown) => rpc('tools/call', { name, arguments: args })
+
+describe('MCP endpoint', () => {
+  it('initializes with instructions that require unit, status and source', async () => {
+    const r = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } })
+    expect(r.result.serverInfo.name).toBe('figure-check')
+    expect(r.result.instructions).toMatch(/unit, adjustment and release status/)
+  })
+
+  it('lists two read-only domain tools and no SQL tool', async () => {
+    const r = await rpc('tools/list')
+    const names = r.result.tools.map((t: any) => t.name).sort()
+    expect(names).toEqual(['explain_difference', 'get_retail_figure'])
+    for (const t of r.result.tools) expect(t.annotations.readOnlyHint).toBe(true)
+    expect(JSON.stringify(r.result.tools)).not.toMatch(/\bsql\b/i)
+  })
+
+  it('cannot return a number without its unit, definition and status', async () => {
+    const r = await rpc('tools/list')
+    const tool = r.result.tools.find((t: any) => t.name === 'get_retail_figure')
+    expect(tool.outputSchema.required).toEqual(expect.arrayContaining(['value', 'unit', 'definition', 'release_status', 'source']))
+  })
+
+  it('returns September Canada with status provisional and The Daily sentence', async () => {
+    const r = await call('get_retail_figure', { geo: 'Canada', sales: 'total' })
+    const s = r.result.structuredContent
+    expect(s.value).toBe(75311406)
+    expect(s.release_status).toBe('provisional')
+    expect(r.result.content[0].text).toMatch(/Retail sales increased 0\.8% to \$75\.3 billion in September/)
+  })
+
+  it('explains the workbook headline', async () => {
+    const r = await call('explain_difference', { value: 80993895, geo: 'Canada', sales: 'total' })
+    expect(r.result.structuredContent.chip).toBe('definition difference')
+    expect(r.result.structuredContent.explained_by).toBe('total plus e-commerce, seasonally adjusted')
+  })
+
+  it('answers a request the data does not cover with a tool error, not a crash', async () => {
+    const r = await call('get_retail_figure', { geo: 'Ontario', sales: 'ecommerce' })
+    expect(r.result.isError).toBe(true)
+    expect(r.result.content[0].text).toMatch(/Canada only/)
+  })
+
+  it('answers bad JSON with a JSON-RPC parse error', async () => {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: '{nope' })
+    expect(r.status).toBe(400)
+    expect(((await r.json()) as any).error.code).toBe(-32700)
+  })
+
+  it('answers a browser GET with a short readable note', async () => {
+    const r = await fetch(url)
+    expect(r.status).toBe(405)
+    expect(r.headers.get('content-type')).toMatch(/text\/plain/)
+    expect(await r.text()).toMatch(/MCP endpoint/)
+  })
+})

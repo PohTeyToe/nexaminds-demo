@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vercel/
+.env*
+pipeline/.venv/
+pipeline/cache/
+_review_screenshots/
+.playwright-cli/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+# internal build brief, not part of the public repo
+BRIEF.md
