@@ -25,6 +25,7 @@ def main() -> int:
     print(f"{summary['tests']} generated tests; trusted {summary['trusted']}; "
           f"workbook fails {len(summary['workbook_failed_tests'])} tests; "
           f"seeded faults caught {summary['mutants_caught']} of {summary['mutants_total']}")
+    print("(pytest's failures above are on the workbook and the seeded faults: they are the catches)")
     for p in problems:
         print("PROBLEM:", p)
     return 1 if problems else 0
