@@ -124,7 +124,7 @@ grouped = exact.grouped
 
 def money(thousands) -> str:
     """75311406 -> '$75.3 billion'; 147475 -> '$147.5 million'. For levels, not for differences. Mirrors money in lib/causes.ts."""
-    k = abs(exact.dec(thousands))
+    k = exact.dec(thousands).copy_abs()
     unit, word = (-6, "billion") if k >= 1_000_000 else (-3, "million")
     return f"${exact.plain(exact.round_half_up(exact.shift(k, unit), 1))} {word}"
 
@@ -132,7 +132,7 @@ def money(thousands) -> str:
 def money_diff(thousands) -> str:
     """A difference said exactly, never '$0' unless it is zero: 0.1 -> '$100'; 0.0078125 -> '$7.8125';
     0.000004 -> 'less than $0.01'; 147475 -> '$147.5 million (147,475 thousand)'. Mirrors moneyDiff in lib/causes.ts."""
-    k = abs(exact.dec(thousands))
+    k = exact.dec(thousands).copy_abs()
     dollars = exact.shift(k, 3)
     if dollars == 0:
         return "$0"
@@ -147,7 +147,7 @@ def money_precision(thousands) -> str:
     """How far either way a value is good to. The level format when it says the amount exactly
     (500 -> '$0.5 million', 50000 -> '$50.0 million'), else the dollars (0.5 -> '$500',
     50 -> '$50,000', 0.005 -> '$5'). Mirrors moneyPrecision in lib/causes.ts."""
-    k = abs(exact.dec(thousands))
+    k = exact.dec(thousands).copy_abs()
     unit = -6 if k >= 1_000_000 else -3
     if k >= 100 and exact.round_half_up(exact.shift(k, unit), 1) == exact.shift(k, unit):
         return money(k)

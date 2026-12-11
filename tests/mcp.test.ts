@@ -112,4 +112,13 @@ describe('MCP endpoint', () => {
     expect(r.headers.get('access-control-allow-methods')).toBe('POST, OPTIONS')
     expect(await r.text()).toMatch(/MCP endpoint/)
   })
+
+  it('refuses values no person types (Codex round 5: 1e308 and a 330-digit decimal)', async () => {
+    for (const value of [1e308, '75311406.' + '0'.repeat(324) + '1', '7.5e7']) {
+      const r = await call('explain_difference', { value, geo: 'Canada', sales: 'total' })
+      expect(r.result.isError).toBe(true)
+    }
+    const ok = await call('explain_difference', { value: '75311406.1', geo: 'Canada', sales: 'total' })
+    expect(ok.result.isError ?? false).toBe(false)
+  })
 })

@@ -3,6 +3,9 @@
 import { McpServer } from '@modelcontextprotocol/server'
 import * as z from 'zod/v4'
 import { grouped, sub, DECIMAL_TEXT } from './exact.js'
+
+// Inputs a person could type: plain digits up to a trillion thousand. Bounding them keeps every exact difference representable when it is returned as a JSON number.
+const MAX_VALUE = 1e12
 import { COVERAGE, FigureError, LATEST_MONTH, RELEASE_STATUSES, explainDifference, getRetailFigure, type Adjustment, type Sales } from './retail.js'
 
 export const SERVER_NAME = 'figure-check'
@@ -111,7 +114,10 @@ export function createServer() {
         'Returns a chip (match, definition difference, timing difference, unit error or unexplained), the cause, how it fits ' +
         '(exact, within precision or within tolerance) with a caveat, any ties, the official figure and one plain sentence a business user can act on.',
       inputSchema: z.object({
-        value: z.union([z.number(), z.string().regex(DECIMAL_TEXT)]).describe('The quoted value in CAD thousands, exactly as written (e.g. 80993895 for a cell that says 80,993,895). ' +
+        value: z.union([
+          z.number().finite().gte(-MAX_VALUE).lte(MAX_VALUE),
+          z.string().max(24).regex(DECIMAL_TEXT).refine((t) => !/e/i.test(t) && Math.abs(Number(t)) <= MAX_VALUE, 'Write the value as plain digits (at most 24 characters, no exponent, up to 1,000,000,000,000 thousand).'),
+        ]).describe('The quoted value in CAD thousands, exactly as written (e.g. 80993895 for a cell that says 80,993,895). ' +
           'Its precision is read from the decimals written; pass it as a string ("75311.000") to keep trailing zeros.'),
         geo: geoIn,
         sales: salesIn,

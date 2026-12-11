@@ -201,3 +201,14 @@ def test_build_stages_the_generated_tests_and_its_pytest_run_reads_them(data):
         assert run.test_env()[paths.DATA_ENV] == str(staging / "data")
     finally:
         paths.use_dirs(data / "data", data / "generated")
+
+
+def test_decide_difference_is_exact_beyond_28_digits():
+    """Codex round 5: builtin abs() on a Decimal rounds to 28 digits, which let a value just
+    past the tolerance read as inside it. The difference must stay exact."""
+    from figcheck import reconcile
+    rows = [{"expected": "75311406", "precision": "0", "reads_input_as": "thousands"}]
+    hit, _, _ = reconcile.decide("75311406.0078125000000000000000000000001", rows, tolerance="0.0078125")
+    assert hit is None
+    hit, _, _ = reconcile.decide("75311406.0078125", rows, tolerance="0.0078125")
+    assert hit is not None and hit["fit"] == "within tolerance"

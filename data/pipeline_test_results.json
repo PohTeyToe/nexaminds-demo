@@ -2,7 +2,7 @@
   "command": "python -m pytest tests",
   "exit_code": 0,
   "counts": {
-    "passed": 109,
+    "passed": 110,
     "failed": 0,
     "skipped": 0
   },
@@ -10,17 +10,17 @@
     {
       "test": "test_every_row_traces_to_its_csv_line",
       "outcome": "passed",
-      "seconds": 0.048
+      "seconds": 0.062
     },
     {
       "test": "test_subset_shape",
       "outcome": "passed",
-      "seconds": 0.002
+      "seconds": 0.004
     },
     {
       "test": "test_september_matches_the_daily",
       "outcome": "passed",
-      "seconds": 0.007
+      "seconds": 0.011
     },
     {
       "test": "test_daily_text_is_clean",
@@ -30,27 +30,27 @@
     {
       "test": "test_table1_cites_level_columns_only",
       "outcome": "passed",
-      "seconds": 0.001
+      "seconds": 0.002
     },
     {
       "test": "test_release_status_comes_from_the_source_flags",
       "outcome": "passed",
-      "seconds": 0.004
+      "seconds": 0.007
     },
     {
       "test": "test_only_the_p_column_counts_as_first_published",
       "outcome": "passed",
-      "seconds": 0.0
+      "seconds": 0.001
     },
     {
       "test": "test_extract_follows_the_zip",
       "outcome": "passed",
-      "seconds": 0.011
+      "seconds": 0.012
     },
     {
       "test": "test_delta_writes_a_new_version_only_when_the_rows_change",
       "outcome": "passed",
-      "seconds": 0.077
+      "seconds": 0.111
     },
     {
       "test": "test_delta_commit_records_the_source",
@@ -80,67 +80,67 @@
     {
       "test": "test_an_unknown_error_is_unexplained",
       "outcome": "passed",
-      "seconds": 0.09
+      "seconds": 0.117
     },
     {
       "test": "test_one_rule_names_every_cause[75311406-Canada-2026-09-Total retail sales-match-same coordinate-exact]",
       "outcome": "passed",
-      "seconds": 0.076
+      "seconds": 0.111
     },
     {
       "test": "test_one_rule_names_every_cause[75340101-Canada-2026-09-Total retail sales-definition difference-other adjustment: unadjusted-exact]",
       "outcome": "passed",
-      "seconds": 0.073
+      "seconds": 0.103
     },
     {
       "test": "test_one_rule_names_every_cause[80993895-Canada-2026-09-Total retail sales-definition difference-total plus e-commerce, seasonally adjusted-exact]",
       "outcome": "passed",
-      "seconds": 0.075
+      "seconds": 0.109
     },
     {
       "test": "test_one_rule_names_every_cause[16293287-Quebec-2026-09-Total retail sales-timing difference-earlier month: 2026-08-exact]",
       "outcome": "passed",
-      "seconds": 0.073
+      "seconds": 0.11
     },
     {
       "test": "test_one_rule_names_every_cause[16431182-Quebec-2026-08-Total retail sales-timing difference-later month: 2026-09-exact]",
       "outcome": "passed",
-      "seconds": 0.072
+      "seconds": 0.111
     },
     {
       "test": "test_one_rule_names_every_cause[75300000-Canada-2026-09-Total retail sales-match-rounded figure printed in The Daily 2026-11-20 ($75.3 billion)-exact]",
       "outcome": "passed",
-      "seconds": 0.073
+      "seconds": 0.123
     },
     {
       "test": "test_one_rule_names_every_cause[74567000-Canada-2026-08-Total retail sales-timing difference-first-published figure in The Daily 2026-10-23 (74,567 million), revised since-within precision]",
       "outcome": "passed",
-      "seconds": 0.073
+      "seconds": 0.103
     },
     {
       "test": "test_one_rule_names_every_cause[74600000-Canada-2026-08-Total retail sales-timing difference-first-published figure in The Daily 2026-10-23 ($74.6 billion), revised since-exact]",
       "outcome": "passed",
-      "seconds": 0.074
+      "seconds": 0.096
     },
     {
       "test": "test_one_rule_names_every_cause[75311406000-Canada-2026-09-Total retail sales-unit error-dollars, not thousands-exact]",
       "outcome": "passed",
-      "seconds": 0.075
+      "seconds": 0.095
     },
     {
       "test": "test_one_rule_names_every_cause[75311-Canada-2026-09-Total retail sales-unit error-millions, not thousands-within precision]",
       "outcome": "passed",
-      "seconds": 0.074
+      "seconds": 0.114
     },
     {
       "test": "test_one_rule_names_every_cause[75.3-Canada-2026-09-Total retail sales-unit error-billions, not thousands-within precision]",
       "outcome": "passed",
-      "seconds": 0.073
+      "seconds": 0.099
     },
     {
       "test": "test_one_rule_names_every_cause[28717773-Ontario-2026-09-Total retail sales-unexplained-None-None]",
       "outcome": "passed",
-      "seconds": 0.073
+      "seconds": 0.102
     },
     {
       "test": "test_rule_tiers_and_ties",
@@ -150,202 +150,202 @@
     {
       "test": "test_every_exact_table_value_matches_itself_and_nothing_fits_outside_its_precision",
       "outcome": "passed",
-      "seconds": 3.151
+      "seconds": 4.441
     },
     {
       "test": "test_money_never_shows_zero_for_a_real_difference",
       "outcome": "passed",
-      "seconds": 0.0
+      "seconds": 0.001
     },
     {
       "test": "test_round_three_repros",
       "outcome": "passed",
-      "seconds": 0.101
+      "seconds": 0.148
     },
     {
       "test": "test_r4_precision_comes_from_the_digits_written",
       "outcome": "passed",
-      "seconds": 0.102
+      "seconds": 0.163
     },
     {
       "test": "test_r4_differences_are_compared_unrounded",
       "outcome": "passed",
-      "seconds": 0.072
+      "seconds": 0.119
     },
     {
       "test": "test_r4_never_zero_dollars",
       "outcome": "passed",
-      "seconds": 0.0
+      "seconds": 0.001
     },
     {
       "test": "test_r4_precision_is_said_with_a_precision_formatter",
       "outcome": "passed",
-      "seconds": 0.101
+      "seconds": 0.165
     },
     {
       "test": "test_r4_sentences_follow_the_fit_and_the_claim",
       "outcome": "passed",
-      "seconds": 0.138
+      "seconds": 0.219
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75311406-Canada-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.069
+      "seconds": 0.107
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75340101-Canada-2026-09-Seasonally adjusted-tol50000]",
       "outcome": "passed",
-      "seconds": 0.071
+      "seconds": 0.111
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75311406-Canada-2026-09-Unadjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.067
+      "seconds": 0.101
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[80993895-Canada-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.07
+      "seconds": 0.095
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[80827694-Canada-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.071
+      "seconds": 0.089
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[16293287-Quebec-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.073
+      "seconds": 0.094
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[16431182-Quebec-2026-08-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.081
+      "seconds": 0.089
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75300000-Canada-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.074
+      "seconds": 0.091
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75300004-Canada-2026-09-Seasonally adjusted-tol10]",
       "outcome": "passed",
-      "seconds": 0.073
+      "seconds": 0.085
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[74567000-Canada-2026-08-Seasonally adjusted-tol200000]",
       "outcome": "passed",
-      "seconds": 0.073
+      "seconds": 0.091
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[74600000-Canada-2026-08-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.07
+      "seconds": 0.086
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[5600000-Canada-2026-08-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.067
+      "seconds": 0.088
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[86000-Northwest Territories-2026-08-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.07
+      "seconds": 0.087
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75000000-Canada-2026-09-Seasonally adjusted-tol1000000]",
       "outcome": "passed",
-      "seconds": 0.071
+      "seconds": 0.098
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75311406000-Canada-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.073
+      "seconds": 0.099
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75311-Canada-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.071
+      "seconds": 0.083
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75.3-Canada-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.069
+      "seconds": 0.101
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75311.406-Canada-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.071
+      "seconds": 0.089
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75.3114-Canada-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.07
+      "seconds": 0.081
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75311.00001-Canada-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.07
+      "seconds": 0.086
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75311.000-Canada-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.075
+      "seconds": 0.089
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75311406.1-Canada-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.073
+      "seconds": 0.093
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75311406.0000001-Canada-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.071
+      "seconds": 0.087
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75311406.000004-Canada-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.072
+      "seconds": 0.103
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75311406.0078125-Canada-2026-09-Seasonally adjusted-tol0.0078125]",
       "outcome": "passed",
-      "seconds": 0.07
+      "seconds": 0.086
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[75311406.0078125-Canada-2026-09-Seasonally adjusted-tol0.007812]",
       "outcome": "passed",
-      "seconds": 0.074
+      "seconds": 0.083
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[28717773-Ontario-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.086
+      "seconds": 0.082
     },
     {
       "test": "test_reconciler_and_explain_difference_say_the_same_thing[5682498-Canada-2026-09-Seasonally adjusted-tol0]",
       "outcome": "passed",
-      "seconds": 0.076
+      "seconds": 0.086
     },
     {
       "test": "test_a_revision_is_claimed_only_beyond_rounding",
       "outcome": "passed",
-      "seconds": 0.042
+      "seconds": 0.053
     },
     {
       "test": "test_trace_reaches_csv_line_and_daily_sentence",
       "outcome": "passed",
-      "seconds": 0.0
+      "seconds": 0.001
     },
     {
       "test": "test_trace_marks_citations_printed_before_a_revision",
       "outcome": "passed",
-      "seconds": 0.0
+      "seconds": 0.001
     },
     {
       "test": "test_revision_uses_first_published_august",
       "outcome": "passed",
-      "seconds": 0.0
+      "seconds": 0.001
     },
     {
       "test": "test_trusted_table_passes_every_generated_test",
@@ -370,32 +370,32 @@
     {
       "test": "test_non_numeric_text_fails_the_numeric_rules",
       "outcome": "passed",
-      "seconds": 0.009
+      "seconds": 0.008
     },
     {
       "test": "test_mapping_check_corrects_a_wrong_multiplier",
       "outcome": "passed",
-      "seconds": 0.02
+      "seconds": 0.013
     },
     {
       "test": "test_claude_is_scored_only_on_what_the_prompt_did_not_give",
       "outcome": "passed",
-      "seconds": 0.001
+      "seconds": 0.0
     },
     {
       "test": "test_extraction_check_fails_invented_or_wrong_figures",
       "outcome": "passed",
-      "seconds": 0.014
+      "seconds": 0.02
     },
     {
       "test": "test_extraction_check_validates_the_unit_with_the_number",
       "outcome": "passed",
-      "seconds": 0.015
+      "seconds": 0.019
     },
     {
       "test": "test_proposed_test_rules",
       "outcome": "passed",
-      "seconds": 2.027
+      "seconds": 2.731
     },
     {
       "test": "test_saved_claude_outputs_are_verbatim",
@@ -410,7 +410,7 @@
     {
       "test": "test_numeric_rules_reject_non_finite[required-'inf']",
       "outcome": "passed",
-      "seconds": 0.002
+      "seconds": 0.003
     },
     {
       "test": "test_numeric_rules_reject_non_finite[required-'Infinity']",
@@ -465,92 +465,97 @@
     {
       "test": "test_numeric_rules_reject_non_finite[min_value--inf]",
       "outcome": "passed",
-      "seconds": 0.002
+      "seconds": 0.003
     },
     {
       "test": "test_numeric_rules_reject_non_finite[integer-'inf']",
       "outcome": "passed",
-      "seconds": 0.002
+      "seconds": 0.003
     },
     {
       "test": "test_numeric_rules_reject_non_finite[integer-'Infinity']",
       "outcome": "passed",
-      "seconds": 0.002
+      "seconds": 0.004
     },
     {
       "test": "test_numeric_rules_reject_non_finite[integer-'-inf']",
       "outcome": "passed",
-      "seconds": 0.002
+      "seconds": 0.003
     },
     {
       "test": "test_numeric_rules_reject_non_finite[integer-'nan']",
       "outcome": "passed",
-      "seconds": 0.002
+      "seconds": 0.003
     },
     {
       "test": "test_numeric_rules_reject_non_finite[integer-inf]",
       "outcome": "passed",
-      "seconds": 0.002
+      "seconds": 0.003
     },
     {
       "test": "test_numeric_rules_reject_non_finite[integer--inf]",
       "outcome": "passed",
-      "seconds": 0.002
+      "seconds": 0.003
     },
     {
       "test": "test_numeric_rules_pass_finite_numbers",
       "outcome": "passed",
-      "seconds": 0.005
+      "seconds": 0.007
     },
     {
       "test": "test_refresh_keeps_an_unchanged_zip",
       "outcome": "passed",
-      "seconds": 0.008
+      "seconds": 0.012
     },
     {
       "test": "test_refresh_refuses_a_changed_zip_and_changes_nothing",
       "outcome": "passed",
-      "seconds": 0.005
+      "seconds": 0.007
     },
     {
       "test": "test_accept_new_release_replaces_the_zip_and_records_the_release",
       "outcome": "passed",
-      "seconds": 0.008
+      "seconds": 0.017
     },
     {
       "test": "test_accept_new_release_refuses_a_release_that_is_not_the_latest_on_file[2026-12-18]",
       "outcome": "passed",
-      "seconds": 0.005
+      "seconds": 0.006
     },
     {
       "test": "test_accept_new_release_refuses_a_release_that_is_not_the_latest_on_file[2026-10-23]",
       "outcome": "passed",
-      "seconds": 0.005
+      "seconds": 0.006
     },
     {
       "test": "test_failed_or_refused_build_leaves_data_and_generated_tests_untouched[False-1]",
       "outcome": "passed",
-      "seconds": 0.024
+      "seconds": 0.027
     },
     {
       "test": "test_failed_or_refused_build_leaves_data_and_generated_tests_untouched[result1-2]",
       "outcome": "passed",
-      "seconds": 0.023
+      "seconds": 0.035
     },
     {
       "test": "test_crashed_build_leaves_data_and_generated_tests_untouched",
       "outcome": "passed",
-      "seconds": 0.023
+      "seconds": 0.032
     },
     {
       "test": "test_passing_build_publishes_only_what_it_changed",
       "outcome": "passed",
-      "seconds": 0.025
+      "seconds": 0.029
     },
     {
       "test": "test_build_stages_the_generated_tests_and_its_pytest_run_reads_them",
       "outcome": "passed",
-      "seconds": 0.008
+      "seconds": 0.01
+    },
+    {
+      "test": "test_decide_difference_is_exact_beyond_28_digits",
+      "outcome": "passed",
+      "seconds": 0.001
     }
   ]
 }

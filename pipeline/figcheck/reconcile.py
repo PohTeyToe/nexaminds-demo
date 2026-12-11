@@ -150,7 +150,7 @@ def decide(value, rows: list[dict], tolerance=0) -> tuple[dict | None, list[dict
     v, tol = exact.dec(value), exact.dec(tolerance)
     for r in rows:
         r["expected"], r["precision"] = exact.dec(r["expected"]), exact.dec(r["precision"])
-        r["difference"] = abs(exact.sub(read(v, r["reads_input_as"]), r["expected"]))
+        r["difference"] = exact.sub(read(v, r["reads_input_as"]), r["expected"]).copy_abs()  # copy_abs: exact; builtin abs() rounds to 28 digits
         r["fit"] = fit(r["difference"], r["precision"], tol)
     fits = [r for r in rows if r["fit"]]
     if not fits:
@@ -195,7 +195,7 @@ def sentence(c: dict, value, trusted, hit: dict | None, ties: list[dict], others
         if trusted is None:
             return "No known cause fits, and the table has no figure to compare it with. Ask the sheet's owner where it came from."
         if unit == "ratio":
-            return (f"Differs from Statistics Canada's share by {exact.plain(abs(exact.sub(value, trusted)))}: "
+            return (f"Differs from Statistics Canada's share by {exact.plain(exact.sub(value, trusted).copy_abs())}: "
                     f"{exact.plain(value)} against {exact.plain(trusted)}. No known cause fits; ask the sheet's owner where it came from.")
         return (f"Differs from Statistics Canada by {money_diff(exact.sub(value, trusted))}: {grouped(value)} against "
                 f"{grouped(trusted)} thousand. No known cause fits; ask the sheet's owner where it came from.")

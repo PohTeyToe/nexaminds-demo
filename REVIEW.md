@@ -178,3 +178,12 @@ None of the 30 chips, causes, fits or ties, and no headline number. Changed: the
 ### Checks after the fixes
 
 Pipeline tests 109 passed (75 before). Site tests 117 passed (83 before). `ci_check.py`: trusted table 40 of 40, workbook fails 7 tests, seeded faults caught 16 of 17, outcomes equal the committed results. `run.py` rebuilt `data/` through staging. Fresh `npm run build`; served with `vite preview` and every repro above run by curl against `/mcp` (75311.00001; 75311406.0000001; 75311406.0078125 at tolerances 0.0078125 and 0.007812; 75311406.000004; 75311.406; 75.3114; 75311406 claimed unadjusted; "75311.000" as a string). The try-it form clicked at 390x844 in headless Chromium with each of those values plus "75,311,406": answers match the curl runs, trailing zeros typed in the form count, no horizontal overflow, no console errors.
+
+## Round 5 (2026-12-11): input bounds and an exact absolute value
+
+Codex verified round 4 and found two more inputs, both far outside anything a person types:
+
+1. A 330-digit decimal string could return a zero difference, and 1e308 failed output validation, because exact results go back out as JSON numbers. Fixed by bounding the tool's input in `lib/server.ts`: a number must be finite and within a trillion thousand; a string must be plain digits, at most 24 characters, no exponent. A test sends both inputs and checks they are refused, and fails if the string bound is removed.
+2. Python's builtin `abs()` on a Decimal rounds to 28 digits, so a value just past the tolerance read as inside it. Every exact difference now uses `Decimal.copy_abs()` (`reconcile.py`, `daily_refs.py`). A pytest reproduces the case.
+
+Pipeline tests 110, vitest 118. No chip or headline number changed.
