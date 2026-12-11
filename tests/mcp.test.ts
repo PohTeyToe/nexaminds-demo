@@ -28,6 +28,7 @@ describe('MCP endpoint', () => {
     const r = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } })
     expect(r.result.serverInfo.name).toBe('figure-check')
     expect(r.result.instructions).toMatch(/unit, adjustment and release status/)
+    expect(r.result.capabilities.tools.listChanged).toBe(false)
   })
 
   it('lists two read-only domain tools and no SQL tool', async () => {
@@ -58,6 +59,20 @@ describe('MCP endpoint', () => {
     expect(r.result.structuredContent.explained_by).toBe('total plus e-commerce, seasonally adjusted')
   })
 
+  it('treats an empty month as the documented default and says when a month is not real', async () => {
+    const r = await call('get_retail_figure', { geo: 'ON', sales: 'total', month: '' })
+    expect([r.result.structuredContent.geo, r.result.structuredContent.month]).toEqual(['Ontario', '2026-09'])
+    const bad = await call('get_retail_figure', { geo: 'Canada', sales: 'total', month: '2026-13' })
+    expect(bad.result.isError).toBe(true)
+    expect(bad.result.content[0].text).toMatch(/not a real month/)
+  })
+
+  it('gives a repeated revision note once in the text', async () => {
+    const r = await call('get_retail_figure', { geo: 'Canada', sales: 'total', month: '2026-08' })
+    const text: string = r.result.content[0].text
+    expect(text.split('$74.6 billion then').length - 1).toBe(1)
+  })
+
   it('answers a request the data does not cover with a tool error, not a crash', async () => {
     const r = await call('get_retail_figure', { geo: 'Ontario', sales: 'ecommerce' })
     expect(r.result.isError).toBe(true)
@@ -74,6 +89,7 @@ describe('MCP endpoint', () => {
     const r = await fetch(url)
     expect(r.status).toBe(405)
     expect(r.headers.get('content-type')).toMatch(/text\/plain/)
+    expect(r.headers.get('access-control-allow-methods')).toBe('POST, OPTIONS')
     expect(await r.text()).toMatch(/MCP endpoint/)
   })
 })

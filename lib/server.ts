@@ -2,7 +2,7 @@
 // No run-SQL tool: callers name a figure, the server decides how to find it.
 import { McpServer } from '@modelcontextprotocol/server'
 import * as z from 'zod/v4'
-import { COVERAGE, FigureError, RELEASE_STATUSES, explainDifference, getRetailFigure, type Adjustment, type Sales } from './retail.js'
+import { COVERAGE, FigureError, LATEST_MONTH, RELEASE_STATUSES, explainDifference, getRetailFigure, type Adjustment, type Sales } from './retail.js'
 
 export const SERVER_NAME = 'figure-check'
 
@@ -16,8 +16,10 @@ Rules when answering with it:
 
 const salesIn = z.enum(['total', 'ecommerce']).describe('total = total retail sales (already includes e-commerce); ecommerce = retail e-commerce sales, Canada only')
 const adjustmentIn = z.enum(['seasonally_adjusted', 'unadjusted']).optional().describe('Default seasonally_adjusted, the basis The Daily quotes')
-const monthIn = z.string().optional().describe('Reference month YYYY-MM, 2024-01 to 2026-09. Default 2026-09, the latest (provisional) month')
-const geoIn = z.string().min(2).max(40).describe('Canada, a province or a territory: full name or The Daily abbreviation (e.g. "Quebec" or "Que.")')
+const monthIn = z.string().optional().describe(`Reference month YYYY-MM, 2024-01 to ${LATEST_MONTH}. Default (also when empty) ${LATEST_MONTH}, the latest (provisional) month`)
+const geoIn = z.string().min(2).max(40).describe('Canada, a province or a territory: full name, The Daily abbreviation or postal code (e.g. "Quebec", "Que." or "QC")')
+/** An empty month means the default, as the description says. */
+const monthOr = (m?: string) => m?.trim() || LATEST_MONTH
 
 const SALES: Record<string, Sales> = { total: 'Total retail sales', ecommerce: 'Retail e-commerce sales' }
 const ADJ: Record<string, Adjustment> = { seasonally_adjusted: 'Seasonally adjusted', unadjusted: 'Unadjusted' }
@@ -53,7 +55,13 @@ function figureText(f: z.infer<typeof figureOut>): string {
     `Source: table ${f.source.table}, vector ${f.source.vector}, coordinate ${f.source.coordinate}, ${f.source.csv_file} line ${f.source.csv_line}.`,
   ]
   lines.push(f.first_published_note)
-  for (const d of f.daily) lines.push(`${d.label}: "${d.text}"${d.note ? ` (${d.note})` : ''}`)
+  const noted = new Set<string>()
+  for (const d of f.daily) {
+    // The sentence and the headline box can print the same figure: give its note once.
+    const note = d.note && !noted.has(d.note) ? ` (${d.note})` : ''
+    if (d.note) noted.add(d.note)
+    lines.push(`${d.label}: "${d.text}"${note}`)
+  }
   if (f.daily_note) lines.push(f.daily_note)
   lines.push(`Definition: ${f.definition}`)
   return lines.join('\n')
@@ -65,7 +73,8 @@ const fail = (e: unknown) => {
 }
 
 export function createServer() {
-  const server = new McpServer({ name: SERVER_NAME, version: '1.0.0' }, { instructions: INSTRUCTIONS })
+  // The tool set is fixed, so the list never changes.
+  const server = new McpServer({ name: SERVER_NAME, version: '1.0.0' }, { instructions: INSTRUCTIONS, capabilities: { tools: { listChanged: false } } })
 
   server.registerTool(
     'get_retail_figure',
@@ -81,7 +90,7 @@ export function createServer() {
     },
     async ({ geo, sales, adjustment, month }) => {
       try {
-        const f = getRetailFigure({ geo, sales: SALES[sales], adjustment: ADJ[adjustment ?? 'seasonally_adjusted'], month: month ?? '2026-09' })
+        const f = getRetailFigure({ geo, sales: SALES[sales], adjustment: ADJ[adjustment ?? 'seasonally_adjusted'], month: monthOr(month) })
         return { content: [{ type: 'text', text: figureText(f) }], structuredContent: f }
       } catch (e) {
         return fail(e)
@@ -106,7 +115,7 @@ export function createServer() {
         adjustment: adjustmentIn,
         month: monthIn,
         tolerance_thousands: z.number().min(0).max(1_000_000).optional()
-          .describe('How far off still counts as the same number. Default 0 (exact). A rounded headline typed as printed (74600000 for "$74.6 billion") is recognised without a tolerance.'),
+          .describe('How far off still counts as the same number. Default 0 (exact). A cause that fits exactly always wins; a fit only within the tolerance is reported as not exact. A rounded headline typed as printed (74600000 for "$74.6 billion") is recognised without a tolerance.'),
       }),
       outputSchema: z.object({
         claimed: z.object({ geo: z.string(), sales: z.string(), adjustment: z.string(), month: z.string(), value: z.number(), unit: z.literal('CAD thousands') }),
@@ -114,6 +123,7 @@ export function createServer() {
         difference_thousands: z.number(),
         chip: z.enum(['match', 'definition difference', 'timing difference', 'unit error', 'unexplained']),
         explained_by: z.string().nullable(),
+        exact: z.boolean(),
         sentence: z.string(),
         candidates: z.array(z.object({ hypothesis: z.string(), chip: z.string(), expected: z.number(), difference: z.number(), csv_lines: z.array(z.number()) })),
         tolerance_thousands: z.number(),
@@ -122,9 +132,9 @@ export function createServer() {
     },
     async ({ value, geo, sales, adjustment, month, tolerance_thousands }) => {
       try {
-        const r = explainDifference({ value, geo, sales: SALES[sales], adjustment: ADJ[adjustment ?? 'seasonally_adjusted'], month: month ?? '2026-09', tolerance_thousands })
+        const r = explainDifference({ value, geo, sales: SALES[sales], adjustment: ADJ[adjustment ?? 'seasonally_adjusted'], month: monthOr(month), tolerance_thousands })
         const text = [
-          `Chip: ${r.chip}${r.explained_by ? ` (${r.explained_by})` : ''}.`,
+          `Chip: ${r.chip}${r.explained_by ? ` (${r.explained_by}${r.exact ? '' : ', within tolerance, not exact'})` : ''}.`,
           r.sentence,
           `Quoted ${value.toLocaleString('en-US')} vs official ${r.trusted.value.toLocaleString('en-US')} CAD thousands (difference ${r.difference_thousands.toLocaleString('en-US')}).`,
           '',

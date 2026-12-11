@@ -236,7 +236,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!B5: workbook value 73,018,478 claims Canada | Total retail sales | Seasonally adjusted | 2026-04 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-04'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-04'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Canada' AND t.ref_date = '2026-04'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-04' AND ref_date >= '2026-01'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-04' AND ref_date <= '2026-07'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-04')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-04'\n)\nSELECT hypothesis, chip, expected, abs(73018478 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -452,7 +452,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!C5: workbook value 5,187,686 claims Canada | Retail e-commerce sales | Seasonally adjusted | 2026-04 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-04'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-04'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-04' AND ref_date >= '2026-01'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-04' AND ref_date <= '2026-07'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-04')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-04'\n)\nSELECT hypothesis, chip, expected, abs(5187686 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -708,7 +708,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!D5: workbook value 78,206,164 claims Canada | Total retail sales | Seasonally adjusted | 2026-04 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-04'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-04'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Canada' AND t.ref_date = '2026-04'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-04' AND ref_date >= '2026-01'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-04' AND ref_date <= '2026-07'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-04')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-04'\n)\nSELECT hypothesis, chip, expected, abs(78206164 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -986,7 +986,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!B6: workbook value 79,927,499 claims Canada | Total retail sales | Seasonally adjusted | 2026-05 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-05'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-05'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Canada' AND t.ref_date = '2026-05'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-05' AND ref_date >= '2026-02'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-05' AND ref_date <= '2026-08'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-05')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-05'\n)\nSELECT hypothesis, chip, expected, abs(79927499 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -1213,7 +1213,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!C6: workbook value 5,243,242 claims Canada | Retail e-commerce sales | Seasonally adjusted | 2026-05 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-05'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-05'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-05' AND ref_date >= '2026-02'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-05' AND ref_date <= '2026-08'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-05')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-05'\n)\nSELECT hypothesis, chip, expected, abs(5243242 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -1480,7 +1480,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!D6: workbook value 85,170,741 claims Canada | Total retail sales | Seasonally adjusted | 2026-05 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-05'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-05'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Canada' AND t.ref_date = '2026-05'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-05' AND ref_date >= '2026-02'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-05' AND ref_date <= '2026-08'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-05')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-05'\n)\nSELECT hypothesis, chip, expected, abs(85170741 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -1758,7 +1758,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!B7: workbook value 74,334,733 claims Canada | Total retail sales | Seasonally adjusted | 2026-06 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-06'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-06'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Canada' AND t.ref_date = '2026-06'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-06' AND ref_date >= '2026-03'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-06' AND ref_date <= '2026-09'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-06')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-06'\n)\nSELECT hypothesis, chip, expected, abs(74334733 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -1974,7 +1974,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!C7: workbook value 5,713,398 claims Canada | Retail e-commerce sales | Seasonally adjusted | 2026-06 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-06'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-06'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-06' AND ref_date >= '2026-03'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-06' AND ref_date <= '2026-09'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-06')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-06'\n)\nSELECT hypothesis, chip, expected, abs(5713398 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -2230,7 +2230,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!D7: workbook value 80,048,131 claims Canada | Total retail sales | Seasonally adjusted | 2026-06 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-06'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-06'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Canada' AND t.ref_date = '2026-06'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-06' AND ref_date >= '2026-03'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-06' AND ref_date <= '2026-09'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-06')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-06'\n)\nSELECT hypothesis, chip, expected, abs(80048131 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -2502,7 +2502,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!B8: workbook value 77,684,078 claims Canada | Total retail sales | Seasonally adjusted | 2026-07 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-07'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-07'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Canada' AND t.ref_date = '2026-07'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-07' AND ref_date >= '2026-04'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-07' AND ref_date <= '2026-10'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-07')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-07'\n)\nSELECT hypothesis, chip, expected, abs(77684078 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -2551,7 +2551,9 @@
             "text": "Canada, July 2026 r: 73,685 millions of dollars (seasonally adjusted)",
             "printed": 73685.0,
             "printed_unit": "CAD millions",
-            "flag": "r"
+            "flag": "r",
+            "agrees_with_today": false,
+            "note": "Printed before a revision: 73,685 million then, 73,691 million at that precision in the 2026-11-20 table."
           }
         ]
       }
@@ -2725,7 +2727,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!C8: workbook value 5,128,262 claims Canada | Retail e-commerce sales | Seasonally adjusted | 2026-07 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-07'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-07'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-07' AND ref_date >= '2026-04'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-07' AND ref_date <= '2026-10'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-07')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-07'\n)\nSELECT hypothesis, chip, expected, abs(5128262 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -2986,7 +2988,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!D8: workbook value 82,812,340 claims Canada | Total retail sales | Seasonally adjusted | 2026-07 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-07'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-07'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Canada' AND t.ref_date = '2026-07'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-07' AND ref_date >= '2026-04'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-07' AND ref_date <= '2026-10'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-07')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-07'\n)\nSELECT hypothesis, chip, expected, abs(82812340 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -3046,7 +3048,9 @@
             "text": "Canada, July 2026 r: 73,685 millions of dollars (seasonally adjusted)",
             "printed": 73685.0,
             "printed_unit": "CAD millions",
-            "flag": "r"
+            "flag": "r",
+            "agrees_with_today": false,
+            "note": "Printed before a revision: 73,685 million then, 73,691 million at that precision in the 2026-11-20 table."
           }
         ]
       }
@@ -3276,7 +3280,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!B9: workbook value 74,714,475 claims Canada | Total retail sales | Seasonally adjusted | 2026-08 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-08'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-08'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Canada' AND t.ref_date = '2026-08'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-08' AND ref_date >= '2026-05'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-08' AND ref_date <= '2026-11'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-08')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-08'\n)\nSELECT hypothesis, chip, expected, abs(74714475 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -3314,7 +3318,8 @@
             "text": "Canada, August 2026 r: 74,714 millions of dollars (seasonally adjusted)",
             "printed": 74714.0,
             "printed_unit": "CAD millions",
-            "flag": "r"
+            "flag": "r",
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-10-23",
@@ -3326,7 +3331,9 @@
             "text": "Retail sales increased 1.2% to $74.6 billion in August.",
             "printed": 74.6,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": false,
+            "note": "Printed before a revision: $74.6 billion then, $74.7 billion at that precision in the 2026-11-20 table."
           },
           {
             "release_date": "2026-10-23",
@@ -3338,7 +3345,9 @@
             "text": "Retail sales, Canada: $74.6 billion, August 2026, 1.2% (monthly change)",
             "printed": 74.6,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": false,
+            "note": "Printed before a revision: $74.6 billion then, $74.7 billion at that precision in the 2026-11-20 table."
           },
           {
             "release_date": "2026-10-23",
@@ -3350,7 +3359,9 @@
             "text": "Canada, August 2026 p: 74,567 millions of dollars (seasonally adjusted)",
             "printed": 74567.0,
             "printed_unit": "CAD millions",
-            "flag": "p"
+            "flag": "p",
+            "agrees_with_today": false,
+            "note": "Printed before a revision: 74,567 million then, 74,714 million at that precision in the 2026-11-20 table."
           }
         ]
       }
@@ -3518,7 +3529,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!C9: workbook value 5,692,241 claims Canada | Retail e-commerce sales | Seasonally adjusted | 2026-08 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-08'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-08'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-08' AND ref_date >= '2026-05'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-08' AND ref_date <= '2026-11'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-08')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-08'\n)\nSELECT hypothesis, chip, expected, abs(5692241 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -3556,7 +3567,9 @@
             "text": "On a seasonally adjusted basis, retail e-commerce sales increased 1.1% to $5.6 billion in August, accounting for 7.6% of total retail trade.",
             "printed": 5.6,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": false,
+            "note": "Printed before a revision: $5.6 billion then, $5.7 billion at that precision in the 2026-11-20 table."
           }
         ]
       }
@@ -3786,7 +3799,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!D9: workbook value 80,406,716 claims Canada | Total retail sales | Seasonally adjusted | 2026-08 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-08'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-08'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Canada' AND t.ref_date = '2026-08'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-08' AND ref_date >= '2026-05'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-08' AND ref_date <= '2026-11'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-08')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-08'\n)\nSELECT hypothesis, chip, expected, abs(80406716 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -3846,7 +3859,8 @@
             "text": "Canada, August 2026 r: 74,714 millions of dollars (seasonally adjusted)",
             "printed": 74714.0,
             "printed_unit": "CAD millions",
-            "flag": "r"
+            "flag": "r",
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-10-23",
@@ -3858,7 +3872,9 @@
             "text": "Retail sales increased 1.2% to $74.6 billion in August.",
             "printed": 74.6,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": false,
+            "note": "Printed before a revision: $74.6 billion then, $74.7 billion at that precision in the 2026-11-20 table."
           },
           {
             "release_date": "2026-10-23",
@@ -3870,7 +3886,9 @@
             "text": "Retail sales, Canada: $74.6 billion, August 2026, 1.2% (monthly change)",
             "printed": 74.6,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": false,
+            "note": "Printed before a revision: $74.6 billion then, $74.7 billion at that precision in the 2026-11-20 table."
           },
           {
             "release_date": "2026-10-23",
@@ -3882,7 +3900,9 @@
             "text": "Canada, August 2026 p: 74,567 millions of dollars (seasonally adjusted)",
             "printed": 74567.0,
             "printed_unit": "CAD millions",
-            "flag": "p"
+            "flag": "p",
+            "agrees_with_today": false,
+            "note": "Printed before a revision: 74,567 million then, 74,714 million at that precision in the 2026-11-20 table."
           }
         ]
       }
@@ -4084,7 +4104,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!B10: workbook value 75,311,406 claims Canada | Total retail sales | Seasonally adjusted | 2026-09 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Canada' AND t.ref_date = '2026-09'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-09' AND ref_date >= '2026-06'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-09' AND ref_date <= '2026-12'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n)\nSELECT hypothesis, chip, expected, abs(75311406 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -4122,7 +4142,8 @@
             "text": "Retail sales increased 0.8% to $75.3 billion in September.",
             "printed": 75.3,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-11-20",
@@ -4134,7 +4155,8 @@
             "text": "Retail sales, Canada: $75.3 billion, September 2026, 0.8% (monthly change)",
             "printed": 75.3,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-11-20",
@@ -4146,7 +4168,8 @@
             "text": "Canada, September 2026 p: 75,311 millions of dollars (seasonally adjusted)",
             "printed": 75311.0,
             "printed_unit": "CAD millions",
-            "flag": "p"
+            "flag": "p",
+            "agrees_with_today": true
           }
         ]
       }
@@ -4297,7 +4320,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!C10: workbook value 5,682,489 claims Canada | Retail e-commerce sales | Seasonally adjusted | 2026-09 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-09' AND ref_date >= '2026-06'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-09' AND ref_date <= '2026-12'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n)\nSELECT hypothesis, chip, expected, abs(5682489 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -4335,7 +4358,8 @@
             "text": "On a seasonally adjusted basis, retail e-commerce sales decreased 0.2% to $5.7 billion in September, accounting for 7.5% of total retail trade, compared with 7.6% in August.",
             "printed": 5.7,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           }
         ]
       }
@@ -4537,7 +4561,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Canada!D10: workbook value 80,993,895 claims Canada | Total retail sales | Seasonally adjusted | 2026-09 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Canada' AND t.ref_date = '2026-09'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-09' AND ref_date >= '2026-06'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-09' AND ref_date <= '2026-12'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n)\nSELECT hypothesis, chip, expected, abs(80993895 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -4597,7 +4621,8 @@
             "text": "Retail sales increased 0.8% to $75.3 billion in September.",
             "printed": 75.3,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-11-20",
@@ -4609,7 +4634,8 @@
             "text": "Retail sales, Canada: $75.3 billion, September 2026, 0.8% (monthly change)",
             "printed": 75.3,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-11-20",
@@ -4621,7 +4647,8 @@
             "text": "Canada, September 2026 p: 75,311 millions of dollars (seasonally adjusted)",
             "printed": 75311.0,
             "printed_unit": "CAD millions",
-            "flag": "p"
+            "flag": "p",
+            "agrees_with_today": true
           }
         ]
       }
@@ -4823,7 +4850,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Summary!B5: workbook value 80,993,895 claims Canada | Total retail sales | Seasonally adjusted | 2026-09 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Canada' AND t.ref_date = '2026-09'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-09' AND ref_date >= '2026-06'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-09' AND ref_date <= '2026-12'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n)\nSELECT hypothesis, chip, expected, abs(80993895 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -4883,7 +4910,8 @@
             "text": "Retail sales increased 0.8% to $75.3 billion in September.",
             "printed": 75.3,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-11-20",
@@ -4895,7 +4923,8 @@
             "text": "Retail sales, Canada: $75.3 billion, September 2026, 0.8% (monthly change)",
             "printed": 75.3,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-11-20",
@@ -4907,7 +4936,8 @@
             "text": "Canada, September 2026 p: 75,311 millions of dollars (seasonally adjusted)",
             "printed": 75311.0,
             "printed_unit": "CAD millions",
-            "flag": "p"
+            "flag": "p",
+            "agrees_with_today": true
           }
         ]
       }
@@ -4985,7 +5015,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Summary!B6: workbook value 0.070159 claims e-commerce share of Canada retail sales | Seasonally adjusted | 2026-09\nWITH t AS (SELECT * FROM statcan WHERE geo = 'Canada' AND sales = 'Total retail sales' AND ref_date = '2026-09'),\n     e AS (SELECT * FROM statcan WHERE geo = 'Canada' AND sales = 'Retail e-commerce sales' AND ref_date = '2026-09'),\ncandidates AS (\n  SELECT 'e-commerce / total' AS hypothesis, 'match' AS chip, e.value / t.value AS expected,\n         [e.csv_line, t.csv_line] AS csv_lines, [e.vector, t.vector] AS vectors, [e.coordinate, t.coordinate] AS coordinates, t.ref_date, t.adjustment\n  FROM t JOIN e USING (adjustment) WHERE t.adjustment = 'Seasonally adjusted'\n  UNION ALL  -- denominator already counts e-commerce twice\n  SELECT 'e-commerce / (total plus e-commerce)', 'definition difference', e.value / (t.value + e.value),\n         [e.csv_line, t.csv_line], [e.vector, t.vector], [e.coordinate, t.coordinate], t.ref_date, t.adjustment\n  FROM t JOIN e USING (adjustment) WHERE t.adjustment = 'Seasonally adjusted'\n)\nSELECT hypothesis, chip, expected, abs(0.07015947313066004 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -5056,7 +5086,8 @@
             "text": "On a seasonally adjusted basis, retail e-commerce sales decreased 0.2% to $5.7 billion in September, accounting for 7.5% of total retail trade, compared with 7.6% in August.",
             "printed": 5.7,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           }
         ]
       }
@@ -5218,7 +5249,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Provinces_East!B5: workbook value 1,095,827 claims Newfoundland and Labrador | Total retail sales | Seasonally adjusted | 2026-09 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Newfoundland and Labrador' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Newfoundland and Labrador' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Newfoundland and Labrador' AND t.ref_date = '2026-09'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Newfoundland and Labrador' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-09' AND ref_date >= '2026-06'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Newfoundland and Labrador' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-09' AND ref_date <= '2026-12'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Newfoundland and Labrador' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Newfoundland and Labrador' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n)\nSELECT hypothesis, chip, expected, abs(1095827 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -5256,7 +5287,8 @@
             "text": "Retail sales, N.L.: $1.1 billion, September 2026, 0.2% (monthly change)",
             "printed": 1.1,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-11-20",
@@ -5268,7 +5300,8 @@
             "text": "Newfoundland and Labrador, September 2026 p: 1,096 millions of dollars (seasonally adjusted)",
             "printed": 1096.0,
             "printed_unit": "CAD millions",
-            "flag": "p"
+            "flag": "p",
+            "agrees_with_today": true
           }
         ]
       }
@@ -5430,7 +5463,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Provinces_East!B6: workbook value 340,284 claims Prince Edward Island | Total retail sales | Seasonally adjusted | 2026-09 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Prince Edward Island' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Prince Edward Island' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Prince Edward Island' AND t.ref_date = '2026-09'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Prince Edward Island' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-09' AND ref_date >= '2026-06'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Prince Edward Island' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-09' AND ref_date <= '2026-12'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Prince Edward Island' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Prince Edward Island' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n)\nSELECT hypothesis, chip, expected, abs(340284 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -5468,7 +5501,8 @@
             "text": "Retail sales, P.E.I.: $0.3 billion, September 2026, 2.9% (monthly change)",
             "printed": 0.3,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-11-20",
@@ -5480,7 +5514,8 @@
             "text": "Prince Edward Island, September 2026 p: 340 millions of dollars (seasonally adjusted)",
             "printed": 340.0,
             "printed_unit": "CAD millions",
-            "flag": "p"
+            "flag": "p",
+            "agrees_with_today": true
           }
         ]
       }
@@ -5642,7 +5677,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Provinces_East!B7: workbook value 2,031,702 claims Nova Scotia | Total retail sales | Seasonally adjusted | 2026-09 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Nova Scotia' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Nova Scotia' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Nova Scotia' AND t.ref_date = '2026-09'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Nova Scotia' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-09' AND ref_date >= '2026-06'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Nova Scotia' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-09' AND ref_date <= '2026-12'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Nova Scotia' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Nova Scotia' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n)\nSELECT hypothesis, chip, expected, abs(2031702 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -5680,7 +5715,8 @@
             "text": "Retail sales, N.S.: $2.0 billion, September 2026, 1.3% (monthly change)",
             "printed": 2.0,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-11-20",
@@ -5692,7 +5728,8 @@
             "text": "Nova Scotia, September 2026 p: 2,032 millions of dollars (seasonally adjusted)",
             "printed": 2032.0,
             "printed_unit": "CAD millions",
-            "flag": "p"
+            "flag": "p",
+            "agrees_with_today": true
           }
         ]
       }
@@ -5854,7 +5891,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Provinces_East!B8: workbook value 1,678,905 claims New Brunswick | Total retail sales | Seasonally adjusted | 2026-09 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'New Brunswick' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'New Brunswick' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'New Brunswick' AND t.ref_date = '2026-09'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'New Brunswick' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-09' AND ref_date >= '2026-06'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'New Brunswick' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-09' AND ref_date <= '2026-12'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'New Brunswick' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'New Brunswick' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n)\nSELECT hypothesis, chip, expected, abs(1678905 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -5892,7 +5929,8 @@
             "text": "Retail sales, N.B.: $1.7 billion, September 2026, 2.3% (monthly change)",
             "printed": 1.7,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-11-20",
@@ -5904,7 +5942,8 @@
             "text": "New Brunswick, September 2026 p: 1,679 millions of dollars (seasonally adjusted)",
             "printed": 1679.0,
             "printed_unit": "CAD millions",
-            "flag": "p"
+            "flag": "p",
+            "agrees_with_today": true
           }
         ]
       }
@@ -6066,7 +6105,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Provinces_East!B9: workbook value 16,293,287 claims Quebec | Total retail sales | Seasonally adjusted | 2026-09 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Quebec' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Quebec' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Quebec' AND t.ref_date = '2026-09'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Quebec' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-09' AND ref_date >= '2026-06'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Quebec' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-09' AND ref_date <= '2026-12'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Quebec' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Quebec' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n)\nSELECT hypothesis, chip, expected, abs(16293287 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -6115,7 +6154,8 @@
             "text": "Retail sales, Que.: $16.4 billion, September 2026, 0.8% (monthly change)",
             "printed": 16.4,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-11-20",
@@ -6127,7 +6167,8 @@
             "text": "Quebec, September 2026 p: 16,431 millions of dollars (seasonally adjusted)",
             "printed": 16431.0,
             "printed_unit": "CAD millions",
-            "flag": "p"
+            "flag": "p",
+            "agrees_with_today": true
           }
         ]
       }
@@ -6289,7 +6330,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Provinces_East!B10: workbook value 28,717,737 claims Ontario | Total retail sales | Seasonally adjusted | 2026-09 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Ontario' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Ontario' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Ontario' AND t.ref_date = '2026-09'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Ontario' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-09' AND ref_date >= '2026-06'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Ontario' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-09' AND ref_date <= '2026-12'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Ontario' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Ontario' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n)\nSELECT hypothesis, chip, expected, abs(28717737 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -6327,7 +6368,8 @@
             "text": "Retail sales, Ont.: $28.7 billion, September 2026, 0.7% (monthly change)",
             "printed": 28.7,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-11-20",
@@ -6339,7 +6381,8 @@
             "text": "Ontario, September 2026 p: 28,718 millions of dollars (seasonally adjusted)",
             "printed": 28718.0,
             "printed_unit": "CAD millions",
-            "flag": "p"
+            "flag": "p",
+            "agrees_with_today": true
           }
         ]
       }
@@ -6501,7 +6544,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Provinces_West!B5: workbook value 2,483,055,000 claims Manitoba | Total retail sales | Seasonally adjusted | 2026-09 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Manitoba' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Manitoba' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Manitoba' AND t.ref_date = '2026-09'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Manitoba' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-09' AND ref_date >= '2026-06'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Manitoba' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-09' AND ref_date <= '2026-12'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Manitoba' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Manitoba' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n)\nSELECT hypothesis, chip, expected, abs(2483055000 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -6550,7 +6593,8 @@
             "text": "Retail sales, Man.: $2.5 billion, September 2026, -1.6% (monthly change)",
             "printed": 2.5,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-11-20",
@@ -6562,7 +6606,8 @@
             "text": "Manitoba, September 2026 p: 2,483 millions of dollars (seasonally adjusted)",
             "printed": 2483.0,
             "printed_unit": "CAD millions",
-            "flag": "p"
+            "flag": "p",
+            "agrees_with_today": true
           }
         ]
       }
@@ -6724,7 +6769,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Provinces_West!B6: workbook value 2,325,854,000 claims Saskatchewan | Total retail sales | Seasonally adjusted | 2026-09 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Saskatchewan' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Saskatchewan' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Saskatchewan' AND t.ref_date = '2026-09'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Saskatchewan' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-09' AND ref_date >= '2026-06'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Saskatchewan' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-09' AND ref_date <= '2026-12'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Saskatchewan' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Saskatchewan' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n)\nSELECT hypothesis, chip, expected, abs(2325854000 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -6773,7 +6818,8 @@
             "text": "Retail sales, Sask.: $2.3 billion, September 2026, 0.6% (monthly change)",
             "printed": 2.3,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-11-20",
@@ -6785,7 +6831,8 @@
             "text": "Saskatchewan, September 2026 p: 2,326 millions of dollars (seasonally adjusted)",
             "printed": 2326.0,
             "printed_unit": "CAD millions",
-            "flag": "p"
+            "flag": "p",
+            "agrees_with_today": true
           }
         ]
       }
@@ -6947,7 +6994,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Provinces_West!B7: workbook value 9,910,425,000 claims Alberta | Total retail sales | Seasonally adjusted | 2026-09 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'Alberta' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Alberta' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'Alberta' AND t.ref_date = '2026-09'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Alberta' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-09' AND ref_date >= '2026-06'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Alberta' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-09' AND ref_date <= '2026-12'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'Alberta' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'Alberta' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n)\nSELECT hypothesis, chip, expected, abs(9910425000 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -6996,7 +7043,8 @@
             "text": "Retail sales, Alta.: $9.9 billion, September 2026, 1.7% (monthly change)",
             "printed": 9.9,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-11-20",
@@ -7008,7 +7056,8 @@
             "text": "Alberta, September 2026 p: 9,910 millions of dollars (seasonally adjusted)",
             "printed": 9910.0,
             "printed_unit": "CAD millions",
-            "flag": "p"
+            "flag": "p",
+            "agrees_with_today": true
           }
         ]
       }
@@ -7170,7 +7219,7 @@
           },
           "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
           "sql": "-- Provinces_West!B8: workbook value 10,025,825,000 claims British Columbia | Total retail sales | Seasonally adjusted | 2026-09 | $ thousands\nWITH candidates AS (\n  SELECT 'same coordinate' AS hypothesis, 'match' AS chip, value AS expected,\n         [csv_line] AS csv_lines, [vector] AS vectors, [coordinate] AS coordinates, ref_date, adjustment\n  FROM statcan WHERE geo = 'British Columbia' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- the other seasonal adjustment, same month\n  SELECT 'other adjustment: ' || lower(adjustment), 'definition difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'British Columbia' AND sales = 'Total retail sales' AND adjustment <> 'Seasonally adjusted' AND ref_date = '2026-09'\n  UNION ALL  -- e-commerce added on top of a total that already contains it\n  SELECT 'total plus e-commerce, ' || lower(t.adjustment), 'definition difference', t.value + e.value,\n         [t.csv_line, e.csv_line], [t.vector, e.vector], [t.coordinate, e.coordinate], t.ref_date, t.adjustment\n  FROM statcan t JOIN statcan e USING (ref_date, geo, adjustment)\n  WHERE t.sales = 'Total retail sales' AND e.sales = 'Retail e-commerce sales'\n    AND t.geo = 'British Columbia' AND t.ref_date = '2026-09'\n  UNION ALL  -- an earlier month of the same series carried forward\n  SELECT 'earlier month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'British Columbia' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date < '2026-09' AND ref_date >= '2026-06'\n  UNION ALL  -- a later month of the same series filed under this one\n  SELECT 'later month: ' || ref_date, 'timing difference', value,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'British Columbia' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted'\n    AND ref_date > '2026-09' AND ref_date <= '2026-12'\n  UNION ALL  -- the figure as The Daily printed it: rounded, or first published before a revision\n  SELECT hypothesis, chip, printed_thousands,\n         CAST([] AS BIGINT[]), CAST([] AS VARCHAR[]), CAST([] AS VARCHAR[]), ref_date, adjustment\n  FROM (SELECT DISTINCT hypothesis, chip, printed_thousands, ref_date, adjustment FROM printed\n        WHERE geo = 'British Columbia' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09')\n  UNION ALL  -- dollars entered where thousands were declared\n  SELECT 'dollars, not thousands', 'unit error', value * 1000,\n         [csv_line], [vector], [coordinate], ref_date, adjustment\n  FROM statcan WHERE geo = 'British Columbia' AND sales = 'Total retail sales' AND adjustment = 'Seasonally adjusted' AND ref_date = '2026-09'\n)\nSELECT hypothesis, chip, expected, abs(10025825000 - expected) AS difference,\n       csv_lines, vectors, coordinates, ref_date, adjustment\nFROM candidates\nORDER BY difference, hypothesis",
-          "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)"
+          "engine": "DuckDB over the Delta table, read through deltalake and Arrow"
         },
         "delta": {
           "table": "data/delta/statcan_20100056_retail_subset",
@@ -7219,7 +7268,8 @@
             "text": "Retail sales, B.C.: $10.0 billion, September 2026, 0.3% (monthly change)",
             "printed": 10.0,
             "printed_unit": "CAD billions",
-            "flag": null
+            "flag": null,
+            "agrees_with_today": true
           },
           {
             "release_date": "2026-11-20",
@@ -7231,7 +7281,8 @@
             "text": "British Columbia, September 2026 p: 10,026 millions of dollars (seasonally adjusted)",
             "printed": 10026.0,
             "printed_unit": "CAD millions",
-            "flag": "p"
+            "flag": "p",
+            "agrees_with_today": true
           }
         ]
       }

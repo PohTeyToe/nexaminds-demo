@@ -132,10 +132,15 @@
       "display": "1",
       "source": "data/ai/profile_mapping_verdicts.json observation_checks"
     },
+    "time_convention": {
+      "value": "wrong",
+      "display": "wrong",
+      "source": "data/ai/profile_mapping_verdicts.json profile_checks time_convention; not scored, the contract in the prompt gave it"
+    },
     "profile_checks": {
       "value": "3/3",
       "display": "3 of 3",
-      "source": "data/ai/profile_mapping_verdicts.json profile_checks"
+      "source": "data/ai/profile_mapping_verdicts.json profile_checks: checkable sheets with the right unit (Summary holds only formulas)"
     }
   },
   "claude_tests": {
@@ -169,17 +174,17 @@
     "pass": {
       "value": 52,
       "display": "52 of 74",
-      "source": "equal today's table at The Daily's precision"
+      "source": "equal the 2026-11-20 table at The Daily's precision"
     },
     "revised": {
       "value": 20,
       "display": "20",
-      "source": "faithful to the October release, which its own Table 1 confirms; today's table differs"
+      "source": "faithful to the October release, which its own Table 1 confirms; the 2026-11-20 table differs"
     },
     "differs_likely_revised": {
       "value": 2,
       "display": "2",
-      "source": "faithful to the October text; no first-published table to confirm"
+      "source": "faithful to the October text; they differ from the 2026-11-20 table, likely revised, with no first-release table to confirm"
     },
     "fail": {
       "value": 0,
@@ -189,7 +194,7 @@
     "faithful_to_text": {
       "value": 85,
       "display": "85 of 85",
-      "source": "sentence found verbatim and the number is in it"
+      "source": "sentence found verbatim, the unit fits the measure, and the number is in it in that unit"
     }
   },
   "revision": {
@@ -200,13 +205,13 @@
     },
     "august_today_thousands": {
       "value": 74714475,
-      "display": "$74,714 million",
+      "display": "$74,714 million (exact: 74,714,475 thousand)",
       "source": "Delta v0, csv line 80175"
     },
     "revision_millions": {
       "value": 147.475,
-      "display": "+$147 million",
-      "source": "today minus first published",
+      "display": "+$147.5 million",
+      "source": "the 2026-11-20 table minus first published (74,714,475 minus 74,567,000 thousand)",
       "precision": "about half a million (first published known to the million)"
     },
     "revision_pct": {
@@ -217,7 +222,7 @@
     "headline_text_change": {
       "value": null,
       "display": "$74.6B to $74.7B",
-      "source": "October Daily headline vs today's table at one decimal"
+      "source": "October Daily headline vs the 2026-11-20 table at one decimal"
     },
     "latest_month": {
       "value": "2026-09",
@@ -268,16 +273,16 @@
     },
     "claude_test_kept_catches": {
       "value": null,
-      "display": "value_differs_from_trusted: adds coverage no contract test has: catches seeded faults typo_ecommerce_large; it still misses workbook cells Canada!C6, Provinces_East!B9",
+      "display": "value_differs_from_trusted. Kept: no contract rule catches this seeded fault, and it does: Canada e-commerce September 2026 with two digits swapped (5,682,489 to 5,862,489). It still misses two wrong workbook cells, Canada!C6 and Provinces_East!B9.",
       "source": "data/ai/proposed_tests_verdicts.json"
     },
     "pipeline_tests": {
       "value": {
-        "passed": 29,
+        "passed": 31,
         "failed": 0,
         "skipped": 0
       },
-      "display": "29 passed, 0 failed",
+      "display": "31 passed, 0 failed",
       "source": "data/pipeline_test_results.json (python -m pytest tests)"
     }
   }

@@ -209,6 +209,18 @@ def _check_profile(p: dict, figs_by_col: dict, ref: dict) -> list[dict]:
         out.append({"item": f"unit_by_sheet.{sheet}", "claude": claude, "expected": expected,
                     "pass": bool(claude) and expected in str(claude).lower() and not (expected == "thousands" and "dollars" in str(claude).lower() and "thousand" not in str(claude).lower()),
                     "rule": "unit that makes the sheet's values reconcile with the trusted table"})
+    tc = p.get("time_convention")
+    if tc is not None:
+        # The source flags the latest month p and the month before r; every other month is
+        # subject to revision. Calling any month final is wrong. Not scored: the contract in
+        # the prompt itself said "final for older months" (our error, fixed after the run).
+        says_final = bool(re.search(r"(?<!not )\bfinal\b", tc, re.I))
+        out.append({"item": "time_convention", "claude": tc,
+                    "expected": "latest month provisional (p), the month before revised (r), earlier months subject to revision; no month final",
+                    "pass": None, "graded": "wrong" if says_final else "right",
+                    "rule": ("wrong: earlier months are subject to revision, not final. Not scored: the contract in the prompt "
+                             "called them final (our error, fixed since), and Claude repeated it" if says_final else
+                             "right: matches the release's own flags. Not scored: the contract in the prompt described the flags")})
     summary_unit = (p.get("unit_by_sheet") or {}).get("Summary")
     if summary_unit is not None:
         out.append({"item": "unit_by_sheet.Summary", "claude": summary_unit, "expected": "derived (formulas)",
@@ -307,14 +319,14 @@ def check_proposed_tests(saved: dict, sets: dict, base_results: dict, recon: dic
             cover = _cover(kills, contract_kills)
             same = [t for t, k in contract_kills.items() if k == kills]
             verdict = "dropped"
-            reason = (f"duplicate of {same[0]}: catches exactly the same things" if same else
-                      f"adds nothing: everything it catches ({_describe(kills)}) is already caught by {', '.join(cover)}")
+            reason = (f"duplicate of {same[0]}: it catches exactly what that test catches" if same else
+                      f"adds nothing: everything it catches ({_describe(kills)}) is already caught by {_and(cover)}")
         else:
             verdict = "kept"
-            reason = f"adds coverage no contract test has: catches {_describe(frozenset(new))}"
+            reason = _kept_reason(new)
             blind = sorted(wrong_level_cells - set(res["workbook_as_declared"].get("failing", [])))
             if blind:
-                reason += f"; it still misses workbook cells {', '.join(blind)}"
+                reason += f" It still misses {_count(len(blind), 'wrong workbook cell')}, {_and(blind)}."
         out.append({"name": re.sub(r"[^a-z0-9_]", "_", p["name"].lower()), "description": p["description"],
                     "catches_claimed": p.get("catches"), "sql": p["sql"], "verdict": verdict, "reason": reason,
                     "results": res, "new_coverage": new,
@@ -340,15 +352,35 @@ def _cover(kills: frozenset, contract_kills: dict) -> list[str]:
     return chosen
 
 
+_NUM = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine"}
+
+
+def _count(n: int, noun: str) -> str:
+    return f"{_NUM.get(n, n)} {noun}{'' if n == 1 else 's'}"
+
+
+def _and(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
+
+
 def _describe(kills: frozenset) -> str:
     wb = sorted(k.split(":", 1)[1] for k in kills if k.startswith("workbook:"))
     mut = sorted(k.replace("mutant_", "") for k in kills if not k.startswith("workbook:"))
     parts = []
     if wb:
-        parts.append(f"workbook cells {', '.join(wb)}")
+        parts.append(f"{_count(len(wb), 'workbook cell')}: {', '.join(wb)}")
     if mut:
-        parts.append(f"seeded faults {', '.join(mut)}")
-    return " and ".join(parts) or "nothing"
+        parts.append(f"{_count(len(mut), 'seeded fault')}: {', '.join(mut)}")
+    return "; ".join(parts) or "nothing"
+
+
+def _kept_reason(new: list[str]) -> str:
+    """A plain sentence for what only this test catches, seeded faults by their description."""
+    desc = datasets.mutant_descriptions()
+    items = [f"workbook cell {k.split(':', 1)[1]}" if k.startswith("workbook:") else desc.get(k, k) for k in new]
+    if len(items) == 1:
+        return f"Kept: no contract rule catches this seeded fault, and it does: {items[0]}."
+    return f"Kept: it catches {_count(len(items), 'thing')} no contract rule catches: {'; '.join(items)}."
 
 
 # ---------------- (c) extraction from The Daily ----------------
@@ -360,10 +392,20 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", " ", s.replace("\u2014", "-")).strip()
 
 
-def _num_in(value: float, text: str) -> bool:
+# The unit each measure is printed in, and how The Daily writes a number in that unit.
+UNIT_OF_MEASURE = {"level": "CAD billions", "monthly_pct_change": "percent",
+                   "quarterly_pct_change": "percent", "share_of_total_pct": "percent"}
+_UNIT_PATTERN = {"CAD billions": (r"\$", r"\s?billion"), "percent": ("", r"\s?%")}
+
+
+def _num_in(value: float, unit: str | None, text: str) -> bool:
+    """The number is in the sentence, written in its unit: '$75.3 billion' or '0.8%'."""
+    if unit not in _UNIT_PATTERN:
+        return False
+    before, after = _UNIT_PATTERN[unit]
     a = abs(value)
     forms = {f"{a:g}", f"{a:.1f}", f"{a:.0f}" if a == int(a) else f"{a:g}"}
-    return any(re.search(r"(?<![\d.])" + re.escape(f) + r"(?![\d])", text) for f in forms)
+    return any(re.search(r"(?<![\d.])" + before + re.escape(f) + r"(?![\d])" + after, text) for f in forms)
 
 
 def _table1_pct(rel: dict, geo: str, ref_month: str) -> float | None:
@@ -391,6 +433,7 @@ def _prev(m: str) -> str:
 
 def check_extraction(saved: dict, t: pd.DataFrame, releases: dict) -> dict:
     ref = _lookup(t)
+    PINNED = daily_refs.pinned_release(releases)
     out = []
     for f in saved["parsed"]["figures"]:
         rel = releases.get(f.get("release_date"))
@@ -404,8 +447,10 @@ def check_extraction(saved: dict, t: pd.DataFrame, releases: dict) -> dict:
         else:
             text = _norm(open_text(rel))
             row["checks"]["sentence_in_release"] = bool(sentence) and sentence in text
-        row["checks"]["number_in_sentence"] = value is not None and _num_in(float(value), sentence)
-        faithful = row["checks"]["sentence_in_release"] and row["checks"]["number_in_sentence"]
+        unit = f.get("unit")
+        row["checks"]["unit_fits_measure"] = unit is not None and UNIT_OF_MEASURE.get(measure) == unit
+        row["checks"]["number_in_sentence"] = value is not None and _num_in(float(value), unit, sentence)
+        faithful = all(row["checks"].values())
 
         # 2. Against the table, at The Daily's precision.
         sales = {"total_retail_sales": TOTAL, "retail_ecommerce_sales": ECOM}.get(series)
@@ -434,16 +479,20 @@ def check_extraction(saved: dict, t: pd.DataFrame, releases: dict) -> dict:
                     vintage = _table1_pct(rel, geo, m)
         row["table_value_today"] = computed
         row["table_value_at_release"] = vintage
-        if not faithful:
-            status, why = "fail", "the value or sentence is not in the release text"
+        if not row["checks"]["sentence_in_release"]:
+            status, why = "fail", "the sentence is not in the release text"
+        elif not row["checks"]["unit_fits_measure"]:
+            status, why = "fail", f"unit {unit!r} does not fit a {measure} (expected {UNIT_OF_MEASURE.get(measure)!r})"
+        elif not row["checks"]["number_in_sentence"]:
+            status, why = "fail", f"the sentence does not print {value} in {unit}"
         elif computed is None:
             status, why = "not in table", "this series or measure is outside table 20-10-0056-01's subset"
         elif abs(float(value) - computed) < 1e-9:
-            status, why = "pass", f"matches today's table ({computed:g})"
+            status, why = "pass", f"matches the {PINNED} table ({computed:g})"
         elif vintage is not None and abs(float(value) - vintage) < 1e-9:
-            status, why = "revised", f"matches the release's own Table 1 ({vintage:g}); today's table says {computed:g}"
-        elif vintage is None and rel and rel["release_date"] != "2026-11-20":
-            status, why = "differs, likely revised", f"today's table says {computed:g}; the release has no table to confirm the first-published value"
+            status, why = "revised", f"matches the release's own Table 1 ({vintage:g}); the {PINNED} table says {computed:g}"
+        elif vintage is None and rel and rel["release_date"] != PINNED:
+            status, why = "differs, likely revised", f"the {PINNED} table says {computed:g}; the release has no table to confirm the first-published value"
         else:
             status, why = "fail", f"table says {computed:g}" + (f" (at release: {vintage:g})" if vintage is not None else "")
         row["status"], row["why"] = status, why
@@ -451,13 +500,13 @@ def check_extraction(saved: dict, t: pd.DataFrame, releases: dict) -> dict:
     cnt = lambda s: sum(r["status"] == s for r in out)
     checked = [r for r in out if r["status"] != "not in table"]
     return {
-        "note": "Each extracted figure is checked by plain code: is the sentence in the release and the number in the sentence, then does it equal the table at The Daily's precision (billions to one decimal, percents to one decimal).",
+        "note": "Each extracted figure is checked by plain code: is the sentence in the release, does its unit fit the measure, is the number in the sentence written in that unit, then does it equal the table at The Daily's precision (billions to one decimal, percents to one decimal).",
         "model": saved["models_reported_by_cli"], "run_utc": saved["run_utc"],
         "figures": out,
         "summary": {"extracted": len(out), "checked_against_table": len(checked),
                     "pass": cnt("pass"), "revised": cnt("revised"), "differs_likely_revised": cnt("differs, likely revised"),
                     "fail": cnt("fail"), "not_in_table": cnt("not in table"),
-                    "faithful_to_text": sum(r["checks"]["sentence_in_release"] and r["checks"]["number_in_sentence"] for r in out)},
+                    "faithful_to_text": sum(all(r["checks"].values()) for r in out)},
     }
 
 

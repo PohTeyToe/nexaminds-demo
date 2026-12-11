@@ -21,7 +21,7 @@ Each step of the page answers one of those lines: profile and mapping, reconcile
 
 - **Real:** Statistics Canada table 20-10-0056-01 (monthly retail trade sales by province and territory), kept as a 990-row subset from 2024-01 to 2026-09, and two releases of The Daily (2026-11-20 for September, 2026-10-23 for August). Retrieved 2026-12-11; URLs, times and sha256 hashes are in `data/sources/retrieval.json`.
 - **Mock:** the business user's workbook (`data/mock_workbook.*`). It is built from the real table and then broken on purpose with four kinds of error: e-commerce added to the total, seasonally adjusted and unadjusted months mixed, one sheet in dollars instead of thousands, and one province with a stale month. Every record has `mock: true` and the page labels it mock. `data/SOURCES.md` lists every planted error.
-- **Claude's output:** `claude-sonnet-5-5` through the Claude Code CLI, run beforehand on 2026-12-11. Saved verbatim with its prompts in `data/ai/`. The page shows it with the checks plain code ran on it. It is scored only on what its prompt did not give away: the contract in the prompt says e-commerce is inside the total and must never be added to it, so its catch of the double count (8 cells) is shown as guided and not scored. Of the other 9 wrong cells it found 5 (the dollars sheet and May's total) and missed 4 (July's total, both unadjusted e-commerce cells and Quebec's stale value), with no false alarms and one wrong conclusion. The site never calls a model.
+- **Claude's output:** `claude-sonnet-5-5` through the Claude Code CLI, run beforehand on 2026-12-11. Saved verbatim with its prompts in `data/ai/`. The page shows it with the checks plain code ran on it. It is scored only on what its prompt did not give away: the contract in the prompt says e-commerce is inside the total and must never be added to it, so its catch of the double count (8 cells) is shown as guided and not scored. Of the other 9 wrong cells it found 5 (the dollars sheet and May's total) and missed 4 (July's total, both unadjusted e-commerce cells and Quebec's stale value), with no false alarms and one wrong conclusion. It read the unit of all 3 checkable sheets right (the Summary sheet holds only formulas). Its time convention calls months before August final, which is wrong (they are subject to revision); the contract in its prompt said the same at the time, our error since fixed, so that item is shown as wrong but not scored. The site never calls a model.
 - **Recorded MCP session:** `data/ai/mcp-session.json` is a real Claude Code CLI session (same model, 2026-12-11) answering four business-user questions through this repo's MCP tools, including a pasted first-published August figure.
 
 ## What it runs on
@@ -68,8 +68,10 @@ curl -s -X POST http://localhost:5001/mcp \
 
 Two tools, both read-only, no SQL from callers:
 
+`geo` takes a full name, The Daily's abbreviation ("Que.") or a postal code ("QC"). An empty `month` means the default, 2026-09.
+
 - `get_retail_figure(geo, sales, adjustment?, month?)` returns the value in CAD thousands with its unit, definition, seasonal adjustment, release status, quality code, vector, coordinate, CSV line, Delta version, the first-published value when it was revised (or a note on why it is not on file), and only the sentences or Table 1 cells in The Daily that print that number (or a note saying none does). The output schema makes those fields required.
-- `explain_difference(value, geo, sales, adjustment?, month?, tolerance_thousands?)` tries the same known causes as the reconciliation (other adjustment, e-commerce added to the total, an earlier or later month, the figure as The Daily printed it: a rounded headline such as 74,600,000 for "$74.6 billion", or a first-published value revised since; dollars entered as thousands) and returns a chip and one plain sentence. `explain_difference(74567000, Canada, total, month 2026-08)` says August was first published at 74,567 million on 2026-10-23 and revised since by +$147.5 million.
+- `explain_difference(value, geo, sales, adjustment?, month?, tolerance_thousands?)` tries the same known causes as the reconciliation (other adjustment, e-commerce added to the total, an earlier or later month, the figure as The Daily printed it: a rounded headline such as 74,600,000 for "$74.6 billion", or a first-published value revised since; dollars entered as thousands) and returns a chip and one plain sentence. A cause that fits exactly always wins. With a tolerance, a cause that fits only within it is reported as "not an exact match", and a figure The Daily printed counts only within half its last digit. `explain_difference(74567000, Canada, total, month 2026-08)` says August was first published at 74,567 million on 2026-10-23 and revised since by +$147.5 million (74,714,475 minus 74,567,000 thousand).
 
 Release status comes from the flags the release prints on its Table 1 columns: the latest month is provisional (p), the month before is revised (r), and earlier months carry no flag and are "subject to revision". No month is called final: The Daily says seasonally adjusted data remain subject to revision.
 
@@ -108,9 +110,9 @@ On Linux or macOS use `.venv/bin/python`. `run.py` rebuilds everything under `da
 
 ## Tests
 
-- `npm test` (vitest, 54 tests): the tool logic and data loading, including a check that `explain_difference` reaches the same chip and cause as the DuckDB reconciliation for all 29 level figures in the workbook, and the MCP endpoint over HTTP.
+- `npm test` (vitest, 63 tests): the tool logic and data loading, including a check that `explain_difference` reaches the same chip and cause as the DuckDB reconciliation for all 29 level figures in the workbook, and the MCP endpoint over HTTP.
 - `python ci_check.py` in `pipeline/`: re-runs the 40 generated data tests on the committed Delta table, the workbook and the 17 seeded faults, and requires the outcomes to equal `data/test_results.json`. The trusted table must pass all 40.
-- `python -m pytest tests` in `pipeline/`: the pipeline's own 29 tests.
+- `python -m pytest tests` in `pipeline/`: the pipeline's own 31 tests.
 
 GitHub Actions (`.github/workflows/ci.yml`) runs all three and the build on every push. It needs no network data: the source zip is pinned in `data/sources/20100056-eng.zip`, the same file a local build reads, and checked against its sha256 before use.
 
@@ -137,4 +139,4 @@ data/                    everything the page and the tools read
 
 Adapted from Statistics Canada, Table 20-10-0056-01 Monthly retail trade sales by province and territory, data for 2024-01 to 2026-09 as released 2026-11-20. This does not constitute an endorsement by Statistics Canada of this product.
 
-Used under the Statistics Canada Open Licence: https://www.statcan.gc.ca/en/reference/licence . September 2026 is provisional and will be revised in the release of 2026-12-18; this repo is pinned to the 2026-11-20 release.
+Used under the Statistics Canada Open Licence: https://www.statcan.gc.ca/en/reference/licence . Release status is as of the 2026-11-20 release, which this repo is pinned to; next release scheduled 2026-12-18.

@@ -202,6 +202,16 @@ def test_trace_reaches_csv_line_and_daily_sentence(out):
     assert f["trace"]["delta"]["version"] == out["delta_commit.json"]["version"]
 
 
+def test_trace_marks_citations_printed_before_a_revision(out):
+    """Canada!B9 (August) is cited by the October release too: those citations carry the revision note."""
+    f = next(x for x in out["reconciliation.json"]["figures"] if x["figure_id"] == "Canada!B9")
+    notes = {d["id"]: d.get("note") for d in f["trace"]["daily"]}
+    assert notes["Table 1, Canada, August 2026 r"] is None
+    assert notes["Table 1, Canada, August 2026 p"] == (
+        "Printed before a revision: 74,567 million then, 74,714 million at that precision in the 2026-11-20 table.")
+    assert notes["P1.S1"] == "Printed before a revision: $74.6 billion then, $74.7 billion at that precision in the 2026-11-20 table."
+
+
 # ---------- revision ----------
 
 def test_revision_uses_first_published_august(out):
@@ -288,21 +298,36 @@ def test_claude_is_scored_only_on_what_the_prompt_did_not_give(out):
     assert given["grain_columns"]["pass"] is None and given["keys"]["pass"] is None
     assert (s["profile_checks_passed"], s["profile_checks_total"]) == (3, 3)
     assert "less 2 of rounding" in v["observation_checks"][0]["reason"]
+    # It called earlier months final: wrong, but the contract in its prompt said so, so not scored.
+    tc = given["time_convention"]
+    assert (tc["graded"], tc["pass"]) == ("wrong", None) and "subject to revision, not final" in tc["rule"]
+
+
+def _extracted(**over):
+    f = {"release_date": "2026-11-20", "ref_month": "2026-09", "geo": "Canada", "series": "total_retail_sales",
+         "measure": "level", "adjustment": "Seasonally adjusted", "value": 75.3, "unit": "CAD billions",
+         "source_sentence": "Retail sales increased 0.8% to $75.3 billion in September."}
+    return {**f, **over}
+
+
+def _check_extracted(table, figures):
+    saved = {"models_reported_by_cli": ["x"], "run_utc": "t", "parsed": {"figures": figures}}
+    return ai_checks.check_extraction(saved, table, daily_refs.load_releases())["figures"]
 
 
 def test_extraction_check_fails_invented_or_wrong_figures(table):
-    rel = daily_refs.load_releases()
-    good = "Retail sales increased 0.8% to $75.3 billion in September."
-    saved = {"models_reported_by_cli": ["x"], "run_utc": "t", "parsed": {"figures": [
-        {"release_date": "2026-11-20", "ref_month": "2026-09", "geo": "Canada", "series": "total_retail_sales",
-         "measure": "level", "adjustment": "Seasonally adjusted", "value": 75.3, "source_sentence": good},
-        {"release_date": "2026-11-20", "ref_month": "2026-09", "geo": "Canada", "series": "total_retail_sales",
-         "measure": "level", "adjustment": "Seasonally adjusted", "value": 75.4, "source_sentence": good},
-        {"release_date": "2026-11-20", "ref_month": "2026-09", "geo": "Canada", "series": "total_retail_sales",
-         "measure": "level", "adjustment": "Seasonally adjusted", "value": 75.3,
-         "source_sentence": "Retail sales soared to $75.3 billion."}]}}
-    v = ai_checks.check_extraction(saved, table, rel)
-    assert [f["status"] for f in v["figures"]] == ["pass", "fail", "fail"]
+    v = _check_extracted(table, [_extracted(), _extracted(value=75.4),
+                                 _extracted(source_sentence="Retail sales soared to $75.3 billion.")])
+    assert [f["status"] for f in v] == ["pass", "fail", "fail"]
+
+
+def test_extraction_check_validates_the_unit_with_the_number(table):
+    """75.3 is in the sentence, but as billions: called a percent, it must fail."""
+    v = _check_extracted(table, [_extracted(unit="percent"), _extracted(unit=None),
+                                 _extracted(measure="monthly_pct_change", value=0.8, unit="percent"),
+                                 _extracted(measure="monthly_pct_change", value=0.8, unit="CAD billions")])
+    assert [f["status"] for f in v] == ["fail", "fail", "pass", "fail"]
+    assert "does not fit" in v[0]["why"] and v[0]["checks"]["number_in_sentence"] is False
 
 
 def test_proposed_test_rules(out):

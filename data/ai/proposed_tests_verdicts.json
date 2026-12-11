@@ -11,7 +11,7 @@
       "catches_claimed": "duplicates",
       "sql": "SELECT ref_date, geo, sales, adjustment, count(*) AS n_rows, min(value) AS min_value, max(value) AS max_value FROM dataset GROUP BY ref_date, geo, sales, adjustment HAVING count(*) > 1",
       "verdict": "dropped",
-      "reason": "duplicate of test_one_row_per_grain: catches exactly the same things",
+      "reason": "duplicate of test_one_row_per_grain: it catches exactly what that test catches",
       "results": {
         "trusted": {
           "outcome": "passed",
@@ -142,7 +142,7 @@
       "catches_claimed": "wrong definition or wrong number",
       "sql": "SELECT d.ref_date, d.geo, d.sales, d.adjustment, d.value, t.value AS trusted_value, d.value - t.value AS diff FROM dataset d JOIN trusted t ON d.ref_date = t.ref_date AND d.geo = t.geo AND d.sales = t.sales AND d.adjustment = t.adjustment WHERE abs(d.value - t.value) > 0.01 * t.value",
       "verdict": "kept",
-      "reason": "adds coverage no contract test has: catches seeded faults typo_ecommerce_large; it still misses workbook cells Canada!C6, Provinces_East!B9",
+      "reason": "Kept: no contract rule catches this seeded fault, and it does: Canada e-commerce September 2026 with two digits swapped (5,682,489 to 5,862,489). It still misses two wrong workbook cells, Canada!C6 and Provinces_East!B9.",
       "results": {
         "trusted": {
           "outcome": "passed",
@@ -285,7 +285,7 @@
       "catches_claimed": "wrong units",
       "sql": "SELECT ref_date, geo, sales, adjustment, value FROM dataset WHERE (geo = 'Canada' AND sales = 'Total retail sales' AND (value < 20000000 OR value > 200000000)) OR (geo <> 'Canada' AND value > 60000000)",
       "verdict": "dropped",
-      "reason": "duplicate of test_unit_is_thousands: catches exactly the same things",
+      "reason": "duplicate of test_unit_is_thousands: it catches exactly what that test catches",
       "results": {
         "trusted": {
           "outcome": "passed",
@@ -414,7 +414,7 @@
       "catches_claimed": "bad labels or units",
       "sql": "SELECT ref_date, geo, naics, uom, scalar_factor, value FROM dataset WHERE coalesce(uom, '') <> 'Dollars' OR coalesce(scalar_factor, '') <> 'thousands' OR coalesce(naics, '') <> 'Retail trade [44-45]'",
       "verdict": "dropped",
-      "reason": "duplicate of test_scalar_factor_allowed_values: catches exactly the same things",
+      "reason": "duplicate of test_scalar_factor_allowed_values: it catches exactly what that test catches",
       "results": {
         "trusted": {
           "outcome": "passed",
@@ -540,7 +540,7 @@
       "catches_claimed": "bad labels",
       "sql": "SELECT ref_date, geo, sales, adjustment, value FROM dataset WHERE geo IS NULL OR geo NOT IN ('Canada','Newfoundland and Labrador','Prince Edward Island','Nova Scotia','New Brunswick','Quebec','Ontario','Manitoba','Saskatchewan','Alberta','British Columbia','Yukon','Northwest Territories','Nunavut') OR sales IS NULL OR sales NOT IN ('Total retail sales','Retail e-commerce sales') OR adjustment IS NULL OR adjustment NOT IN ('Seasonally adjusted','Unadjusted') OR ref_date IS NULL OR NOT regexp_matches(ref_date, '^\\d{4}-(0[1-9]|1[0-2])$')",
       "verdict": "dropped",
-      "reason": "adds nothing: everything it catches (seeded faults bad_geo_label, bad_month_format) is already caught by test_geo_allowed_values, test_ref_date_pattern",
+      "reason": "adds nothing: everything it catches (two seeded faults: bad_geo_label, bad_month_format) is already caught by test_geo_allowed_values and test_ref_date_pattern",
       "results": {
         "trusted": {
           "outcome": "passed",
@@ -668,7 +668,7 @@
       "catches_claimed": "missing or invalid values",
       "sql": "SELECT ref_date, geo, sales, adjustment, value FROM dataset WHERE value IS NULL OR value < 0",
       "verdict": "dropped",
-      "reason": "adds nothing: everything it catches (seeded faults negative_value, null_value) is already caught by test_value_min, test_value_required",
+      "reason": "adds nothing: everything it catches (two seeded faults: negative_value, null_value) is already caught by test_value_min and test_value_required",
       "results": {
         "trusted": {
           "outcome": "passed",
@@ -794,7 +794,7 @@
       "catches_claimed": "wrong definition",
       "sql": "SELECT e.ref_date, e.geo, e.adjustment, e.value AS ecommerce_value, t.value AS total_value FROM dataset e LEFT JOIN dataset t ON t.ref_date = e.ref_date AND t.geo = e.geo AND t.adjustment = e.adjustment AND t.sales = 'Total retail sales' WHERE e.sales = 'Retail e-commerce sales' AND (e.geo <> 'Canada' OR e.value >= t.value)",
       "verdict": "dropped",
-      "reason": "duplicate of test_ecommerce_within_total: catches exactly the same things",
+      "reason": "duplicate of test_ecommerce_within_total: it catches exactly what that test catches",
       "results": {
         "trusted": {
           "outcome": "passed",
@@ -921,7 +921,7 @@
       "catches_claimed": "inconsistent totals, wrong units, mixed adjustment",
       "sql": "WITH p AS (SELECT ref_date, adjustment, sum(value) AS prov_sum, count(DISTINCT geo) AS n_geo FROM dataset WHERE sales = 'Total retail sales' AND geo <> 'Canada' GROUP BY ref_date, adjustment), c AS (SELECT ref_date, adjustment, max(value) AS canada_value FROM dataset WHERE sales = 'Total retail sales' AND geo = 'Canada' GROUP BY ref_date, adjustment) SELECT p.ref_date, p.adjustment, p.prov_sum, c.canada_value FROM p JOIN c ON p.ref_date = c.ref_date AND p.adjustment = c.adjustment WHERE p.n_geo = 13 AND abs(p.prov_sum - c.canada_value) > 0.01 * c.canada_value",
       "verdict": "dropped",
-      "reason": "adds nothing: everything it catches (seeded faults adjustment_swap, canada_in_dollars, duplicate_key, ecommerce_added_to_total, null_value, province_in_dollars, typo_province) is already caught by test_adjustment_matches_label, test_canada_total_in_thousands, test_parts_sum_to_canada, test_ecommerce_not_added_to_total, test_value_required, test_province_below_canada",
+      "reason": "adds nothing: everything it catches (seven seeded faults: adjustment_swap, canada_in_dollars, duplicate_key, ecommerce_added_to_total, null_value, province_in_dollars, typo_province) is already caught by test_adjustment_matches_label, test_canada_total_in_thousands, test_parts_sum_to_canada, test_ecommerce_not_added_to_total, test_value_required and test_province_below_canada",
       "results": {
         "trusted": {
           "outcome": "passed",
@@ -1157,7 +1157,7 @@
       "catches_claimed": "mixed seasonal adjustment",
       "sql": "SELECT d.ref_date, d.geo, d.sales, d.adjustment, d.value, t.value AS trusted_same_adjustment, o.value AS trusted_other_adjustment FROM dataset d JOIN trusted t ON d.ref_date = t.ref_date AND d.geo = t.geo AND d.sales = t.sales AND d.adjustment = t.adjustment JOIN trusted o ON o.ref_date = d.ref_date AND o.geo = d.geo AND o.sales = d.sales AND o.adjustment <> d.adjustment WHERE abs(d.value - o.value) <= 0.001 * o.value AND abs(d.value - t.value) > 0.01 * t.value",
       "verdict": "dropped",
-      "reason": "adds nothing: everything it catches (workbook cells Canada!B6, Canada!B8, Canada!C8 and seeded faults adjustment_swap) is already caught by test_adjustment_matches_label",
+      "reason": "adds nothing: everything it catches (three workbook cells: Canada!B6, Canada!B8, Canada!C8; one seeded fault: adjustment_swap) is already caught by test_adjustment_matches_label",
       "results": {
         "trusted": {
           "outcome": "passed",
@@ -1284,7 +1284,7 @@
       "catches_claimed": "stale or missing months",
       "sql": "WITH s AS (SELECT geo, sales, adjustment, min(ref_date) AS lo, max(ref_date) AS hi FROM dataset GROUP BY geo, sales, adjustment) SELECT 'missing_month' AS problem, s.geo, s.sales, s.adjustment, m.ref_date AS month FROM s JOIN (SELECT DISTINCT ref_date FROM trusted) m ON m.ref_date BETWEEN s.lo AND s.hi WHERE NOT EXISTS (SELECT 1 FROM dataset d WHERE d.geo = s.geo AND d.sales = s.sales AND d.adjustment = s.adjustment AND d.ref_date = m.ref_date) UNION ALL SELECT 'stale_latest_month', NULL, NULL, NULL, d.mx FROM (SELECT max(ref_date) AS mx FROM dataset) d, (SELECT max(ref_date) AS mx FROM trusted) t WHERE d.mx < t.mx",
       "verdict": "dropped",
-      "reason": "adds nothing: everything it catches (seeded faults bad_month_format, missing_month) is already caught by test_ref_date_pattern, test_no_missing_months",
+      "reason": "adds nothing: everything it catches (two seeded faults: bad_month_format, missing_month) is already caught by test_ref_date_pattern and test_no_missing_months",
       "results": {
         "trusted": {
           "outcome": "passed",

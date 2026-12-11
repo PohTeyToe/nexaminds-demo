@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Agents } from './Agents'
 import { Extraction, Profile } from './Claude'
 import { REPO, headline } from './data'
@@ -30,7 +30,7 @@ function Gap({ onStart }: { onStart: () => void }) {
             </button>
             <div className="ledger-row">
               <span className="who">Statistics Canada<span className="tag">provisional</span>
-                <small>The Daily, 2026-11-20</small></span>
+                <small>As of the <span className="nowrap">2026-11-20</span> release; next release scheduled <span className="nowrap">2026-12-18</span></small></span>
               <span className="amt"><big>{billions(g.trusted_total.value)}</big><small>{n(g.trusted_total.value)} thousand</small></span>
             </div>
             <div className="ledger-row total">
@@ -47,15 +47,18 @@ function Gap({ onStart }: { onStart: () => void }) {
             check for one real table: Claude profiles the sheet and proposes the mapping, plain code decides what matches, and every number traces back
             to the row and the release it came from. Click the red row first.
           </p>
-          <p>Pasted the pre-revision number? <a href="#revision">The tool says it was revised and by how much.</a></p>
+          <p>
+            For a retailer's own books I'd add two causes this table doesn't need: a fiscal 4-4-5 period read as a calendar month, and sales gross
+            of returns set against a net total.
+          </p>
           <p>
             The workbook is a mock with errors I planted; the Statistics Canada data and releases are real. Claude ran beforehand and the page shows
             its saved output, including where it was wrong. It runs on Python, DuckDB and the open-source deltalake package on my PC, not Databricks
-            or Azure. Nexaminds didn't ask for this.
+            or Azure.
           </p>
           <p className="muted">
-            On a Databricks and Azure stack I would map it like this: the Delta table becomes a catalog table, the contract's column descriptions
-            become column comments, and the MCP tools sit behind catalog permissions.
+            On Databricks and Azure I would map it like this: the Delta table becomes a catalog table, the contract's descriptions become column
+            comments, the MCP tools would read through a SQL warehouse with read-only grants, and sharing to another tenant would go through Delta Sharing.
           </p>
         </div>
       </div>
@@ -63,6 +66,62 @@ function Gap({ onStart }: { onStart: () => void }) {
     </section>
   )
 }
+
+/** The section in view, for the nav. A section counts once its top passes a third of the way down the screen. */
+function useCurrentSection(ids: readonly string[]) {
+  const [current, setCurrent] = useState(ids[0])
+  useEffect(() => {
+    const update = () => {
+      const line = window.innerHeight / 3
+      let at = ids[0]
+      for (const id of ids) {
+        const el = document.getElementById(id)
+        if (el && el.getBoundingClientRect().top <= line) at = id
+      }
+      setCurrent(at)
+    }
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update) }
+  }, [ids])
+  return current
+}
+
+/** The nav scrolls sideways on a phone: fade the right edge while there is more, and keep the current step in view. */
+function StepsNav({ current }: { current: string }) {
+  const ref = useRef<HTMLElement>(null)
+  const [edges, setEdges] = useState('')
+  const measure = () => {
+    const el = ref.current
+    if (!el) return
+    const left = el.scrollLeft > 2
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 2
+    setEdges(left && right ? ' more-both' : left ? ' more-left' : right ? ' more' : '')
+  }
+  useEffect(() => {
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [])
+  useEffect(() => {
+    const nav = ref.current
+    const link = nav?.querySelector<HTMLElement>('[aria-current]')
+    if (!nav || !link) return
+    const left = link.offsetLeft - nav.offsetLeft
+    if (left < nav.scrollLeft || left + link.offsetWidth > nav.scrollLeft + nav.clientWidth)
+      nav.scrollTo({ left: Math.max(0, left - 16), behavior: 'smooth' })
+  }, [current])
+  return (
+    <nav className={`steps-nav${edges}`} aria-label="Steps" ref={ref} onScroll={measure}>
+      {NAV.map(([id, label], i) => (
+        <a key={id} href={`#${id}`} aria-current={current === id ? 'location' : undefined}><b>{i + 1}</b>{label}</a>
+      ))}
+    </nav>
+  )
+}
+
+const NAV_IDS = NAV.map(([id]) => id)
 
 /** The page renders after the browser's own jump to #hash, so jump again once it exists. */
 function useHashOnLoad() {
@@ -75,6 +134,7 @@ function useHashOnLoad() {
 
 export default function App() {
   const [selected, setSelected] = useState(RED)
+  const current = useCurrentSection(NAV_IDS)
   useHashOnLoad()
   const start = () => {
     setSelected(RED)
@@ -90,9 +150,7 @@ export default function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <a className="brand" href="#gap">Figure Check <span>/ retail</span></a>
-          <nav className="steps-nav" aria-label="Steps">
-            {NAV.map(([id, label], i) => <a key={id} href={`#${id}`}><b>{i + 1}</b>{label}</a>)}
-          </nav>
+          <StepsNav current={current} />
         </div>
       </header>
       <main id="main">
@@ -110,7 +168,7 @@ export default function App() {
           <Extraction />
         </Step>
         <Step id="revision" no={5} title="The difference nobody planted"
-          lede="August 2026 as first published in October against August in today's table.">
+          lede="August 2026 as first published in October against August in the 2026-11-20 table.">
           <Revision />
         </Step>
         <Step id="tests" no={6} title="Tests and contract"
@@ -130,7 +188,7 @@ export default function App() {
             <a href="https://www150.statcan.gc.ca/n1/daily-quotidien/261120/dq261120a-eng.htm" target="_blank" rel="noreferrer">The Daily, 2026-11-20</a>,{' '}
             <a href="https://www150.statcan.gc.ca/n1/daily-quotidien/261023/dq261023a-eng.htm" target="_blank" rel="noreferrer">The Daily, 2026-10-23</a>.
           </p>
-          <p>Built by Abdallah Safi for an application to Nexaminds. Not affiliated with Nexaminds or Statistics Canada. <a href={REPO} target="_blank" rel="noreferrer">Source on GitHub</a>.</p>
+          <p>Built by Abdallah Safi for an application to Nexaminds. Nexaminds did not ask for it and is not involved. <a href={REPO} target="_blank" rel="noreferrer">Source on GitHub</a>.</p>
         </footer>
       </main>
     </>

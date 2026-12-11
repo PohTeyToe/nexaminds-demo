@@ -46,3 +46,43 @@ Three reads of the first build: a code read of the pipeline and tools, a read as
 ### Checks after the fixes
 
 Pipeline tests 29 passed. Site tests 54 passed. `ci_check.py`: trusted table 40 of 40, workbook fails 7 tests, seeded faults caught 16 of 17, outcomes equal the committed results. Build clean. Clicked through at 1440x900 and 390x844 in a real browser: first screen, red row to trace, Canada!D10, profile, revision, tests, the try-it form (empty, text and 74567000 for 2026-08), and fresh loads of `/#revision`, `/#tests` and `/#reconcile`. No console errors.
+
+## Round 2 (2026-12-11)
+
+Findings judged by the lead from a Codex read, a hiring-manager read and a browser pass. All fixed; one item kept out of Claude's score, with the reason below.
+
+### Tool logic
+
+- **D1. explain_difference with a tolerance gave false answers.** Hits were ranked by chip before difference, so a near "match" beat an exact cause, and the rounded-figure sentence never checked the printed precision. Now a cause that fits exactly always wins. Only when none does is the tolerance used, and the answer starts "Not an exact match", names how far off it is and counts the other causes inside the same tolerance. A figure The Daily printed counts within a tolerance only inside half its last digit. The output has a new `exact` field. The three repros, run against the served endpoint:
+  - 75,340,101, Canada, tolerance 50,000: was "match"; now definition difference, "This is the unadjusted figure".
+  - 74,567,000, 2026-08, tolerance 200,000: was "The Daily's rounded figure"; now timing difference, first published 2026-10-23, revised since by +$147.5 million.
+  - 75,000,000, tolerance 1,000,000: was "agrees at $75.3 billion precision"; now "Not an exact match: it is $311.4 million from Statistics Canada's figure ... 3 other causes are also inside that tolerance".
+  Tests: one vitest case per repro, plus a rounded print within its half unit.
+- **D2. Extraction ignored units.** 75.3 with its unit changed to percent passed. The check now requires the unit to fit the measure and the number to appear in the sentence written in that unit ("$75.3 billion", "0.8%"). All 85 saved extractions still pass the text checks. Test: `test_extraction_check_validates_the_unit_with_the_number`.
+- **D3. MCP details.** CORS now advertises `POST, OPTIONS`, matching the 405 on GET. `initialize` says `tools.listChanged: false`. An empty month means the documented default, 2026-09. Postal codes work everywhere a geography does ("ON", "QC", "BC"). "2026-13" says it is not a real month. Tests in both vitest files.
+
+### Page
+
+- **D4.** On a phone, every tap on a cell brings the trace up, including the first tap on the already selected `Summary!B5`.
+- **D5.** Trace citations printed before a revision carry the same note the tool gives ("Printed before a revision: $74.6 billion then, $74.7 billion at that precision in the 2026-11-20 table."). The pipeline writes the note once into `printed_figures.json` and the traces; the tool reads it from there, and a vitest case checks every trace note equals the tool's. A note shared by the sentence and the headline box shows once. The trace leads with a citation that still agrees, when there is one.
+- **D6.** The August revision is +$147.5 million everywhere (74,714,475 minus 74,567,000 thousand): ledger, headline.json, tool text, README, SOURCES. Claude's recorded answer ("about $147 million") stays verbatim.
+- **D7.** Extraction tally: 20 revised since, plus 2 "differ, likely revised (no first-release table to confirm)", instead of 22 revised.
+- **D8.** The try-it form strips separators before checking, so "," and ", ," are refused instead of sent as zero.
+- **D9.** Claude's time convention ("earlier months as final") is graded wrong: earlier months are subject to revision. **Not added to the score**, because the contract in its prompt said "final for older months" (our error, fixed in round 1), so this item was given to it like grain and keys, which are also unscored. Score unchanged: 5 of 9 wrong cells found, 4 missed, 0 false alarms, 3 of 3 checkable sheets. Test extended.
+- **D10.** The guided double-count count left the score row (it stays in the cell list as "Guided ... flagged"). "Sheet units right" reads "checkable sheets, unit right".
+- **D11.** Dates no longer go stale after 2026-12-18: "as of the 2026-11-20 release; next release scheduled 2026-12-18" and "the 2026-11-20 table" replace "today's table" and "will be revised on 2026-12-18" in the page, the tool text, the server instructions, the extraction reasons, headline.json, README and SOURCES. The recorded session keeps its original wording.
+- **D12.** The first screen's pre-revision line became the retail translation, as something to add: fiscal 4-4-5 periods and sales gross of returns. Section 3 says the same and that this build does not have them yet. "Nexaminds didn't ask for this" left the first screen; the footer says "Nexaminds did not ask for it and is not involved."
+- **D13.** The Databricks and Azure line adds, as a plan, a SQL warehouse with read-only grants for the MCP tools and Delta Sharing for another tenant. Still one line.
+- **D14.** Plain sentences: the kept Claude test reason ("Kept: no contract rule catches this seeded fault, and it does: Canada e-commerce September 2026 with two digits swapped ..."), the trace's cause ("It equals total plus e-commerce, both seasonally adjusted, to the thousand."), the candidates table ("Cause tried"), the engine ("DuckDB over the Delta table, read through deltalake and Arrow"), and the revision ledger ("74,714 million (exact: 74,714,475 thousand)").
+- **D15.** Collapsible headers are at least 24px tall. The step nav fades the edge that has more steps and marks the current section.
+
+### Numbers that changed
+
+- Revision display: +$147 million to +$147.5 million.
+- Extraction tally: "22 revised since" to 20 revised since plus 2 differ, likely revised.
+- Claude's score row: drops "8 of 8 double-count cells (guided)"; the rest is unchanged.
+- Pipeline tests 29 to 31; site tests 54 to 63.
+
+### Checks after the fixes
+
+Pipeline tests 31 passed. Site tests 63 passed. `ci_check.py`: trusted table 40 of 40, workbook fails 7 tests, seeded faults caught 16 of 17, outcomes equal the committed results. Build clean. Served with `vite preview` and clicked at 1440x900 and 390x844: first tap on `Summary!B5` on a phone (trace scrolled to the top), `Canada!B9` citations and notes, profile time row, extraction tally, revision ledger, kept test, the nav at section 6, and the form with ",", ", ,", 74,567,000 for 2026-08 and an empty month. The three tolerance repros by curl. No console errors. Screenshots: `_review_screenshots/fix-r2-*.png`.

@@ -682,6 +682,14 @@
       "rule": "unit that makes the sheet's values reconcile with the trusted table"
     },
     {
+      "item": "time_convention",
+      "claude": "Month is the reference month (YYYY-MM), the month the sales happened. 2026-09 is the latest month and should be loaded as provisional, 2026-08 as revised, earlier months as final. The workbook does not say which release it came from, so I assume the 2026-11-20 release named in the contract. Unsure.",
+      "expected": "latest month provisional (p), the month before revised (r), earlier months subject to revision; no month final",
+      "pass": null,
+      "graded": "wrong",
+      "rule": "wrong: earlier months are subject to revision, not final. Not scored: the contract in the prompt called them final (our error, fixed since), and Claude repeated it"
+    },
+    {
       "item": "unit_by_sheet.Summary",
       "claude": "unknown",
       "expected": "derived (formulas)",

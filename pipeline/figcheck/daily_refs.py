@@ -111,12 +111,29 @@ def shown(ref: dict) -> str:
     return f"${ref['printed']:.1f} billion" if ref["printed_unit"] == "CAD billions" else f"{ref['printed']:,.0f} million"
 
 
-def with_today(ref: dict, today_thousands: int, pinned: str) -> dict:
-    """Add what the printed figure means against today's table: the value it
-    stands for, its half-unit precision, whether it agrees at that precision,
-    and the chip and cause explain_difference uses when someone quotes it."""
+def rounded_like(printed_unit: str, thousands: float) -> str:
+    """A table value at the precision a printed figure uses."""
+    return f"${thousands / 1e6:.1f} billion" if printed_unit == "CAD billions" else f"{round(thousands / 1e3):,} million"
+
+
+def revision_note(ref: dict, today_thousands: int, pinned: str) -> str | None:
+    """The note a citation carries when the pinned table no longer agrees with it.
+    lib/retail.ts reads it from printed_figures.json, so the page and the tools say the same thing."""
     scale, dec = _scale(ref["printed_unit"])
-    agrees = round(today_thousands / scale, dec) == ref["printed"]
+    if round(today_thousands / scale, dec) == ref["printed"]:
+        return None
+    return (f"Printed before a revision: {shown(ref)} then, {rounded_like(ref['printed_unit'], today_thousands)} "
+            f"at that precision in the {pinned} table.")
+
+
+def with_today(ref: dict, today_thousands: int, pinned: str) -> dict:
+    """Add what the printed figure means against the pinned table: the value it
+    stands for, its half-unit precision, whether it agrees at that precision,
+    the note a citation carries when it does not, and the chip and cause
+    explain_difference uses when someone quotes it."""
+    scale, dec = _scale(ref["printed_unit"])
+    note = revision_note(ref, today_thousands, pinned)
+    agrees = note is None
     first = ref["first_published"] and ref["release_date"] != pinned
     if agrees:
         hyp, chip = f"rounded figure printed in The Daily {ref['release_date']} ({shown(ref)})", "match"
@@ -126,7 +143,7 @@ def with_today(ref: dict, today_thousands: int, pinned: str) -> dict:
         hyp, chip = f"figure printed in The Daily {ref['release_date']} ({shown(ref)}), revised since", "timing difference"
     return {**ref, "shown": shown(ref), "printed_thousands": round(ref["printed"] * scale),
             "half_unit_thousands": round(scale / 10 ** dec / 2), "agrees_with_today": agrees,
-            "hypothesis": hyp, "chip": chip}
+            "note": note, "hypothesis": hyp, "chip": chip}
 
 
 def printed_figures(t, releases: dict) -> list[dict]:

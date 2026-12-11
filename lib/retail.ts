@@ -4,6 +4,9 @@
 import subsetJson from '../data/statcan_subset.json' with { type: 'json' }
 import contractJson from '../data/contract_docs.json' with { type: 'json' }
 import printedJson from '../data/printed_figures.json' with { type: 'json' }
+import { causePhrase, monthName } from './causes.js'
+
+export { monthName }
 
 export type Sales = 'Total retail sales' | 'Retail e-commerce sales'
 export type Adjustment = 'Seasonally adjusted' | 'Unadjusted'
@@ -28,7 +31,8 @@ interface Printed {
   geo: string; sales: string; adjustment: string; ref_date: string; today_thousands: number
   release_date: string; url: string; kind: 'sentence' | 'indicator_box' | 'table1_cell'; id: string; label: string; text: string
   printed: number; printed_unit: string; shown: string; printed_thousands: number; half_unit_thousands: number
-  flag: 'p' | 'r' | null; first_published: boolean; agrees_with_today: boolean; hypothesis: string; chip: 'match' | 'timing difference'
+  flag: 'p' | 'r' | null; first_published: boolean; agrees_with_today: boolean; note: string | null
+  hypothesis: string; chip: 'match' | 'timing difference'
 }
 
 export interface DailyRef {
@@ -51,7 +55,8 @@ export const GEOS: string[] = subsetJson.filter.geo
 export const FIRST_MONTH = subsetJson.filter.ref_date[0]
 export const LATEST_MONTH = subsetJson.filter.ref_date[1]
 const PRINTED = printedJson.figures as Printed[]
-const PINNED_RELEASE: string = printedJson.pinned_release
+export const PINNED_RELEASE: string = printedJson.pinned_release
+export const NEXT_RELEASE = '2026-12-18'
 
 const describe = (name: string) => contractJson.columns.find(c => c.name === name)!.description
 export const DEFINITIONS = {
@@ -62,17 +67,14 @@ export const DEFINITIONS = {
   quality: describe('status'),
 }
 
-// The Daily's abbreviations, so "Que." or "B.C." work as well as the full name.
-const ABBREV: Record<string, string> = {
-  Canada: 'Canada', 'Newfoundland and Labrador': 'N.L.', 'Prince Edward Island': 'P.E.I.',
-  'Nova Scotia': 'N.S.', 'New Brunswick': 'N.B.', Quebec: 'Que.', Ontario: 'Ont.',
-  Manitoba: 'Man.', Saskatchewan: 'Sask.', Alberta: 'Alta.', 'British Columbia': 'B.C.',
-  Yukon: 'Y.T.', 'Northwest Territories': 'N.W.T.', Nunavut: 'Nvt.',
+// Other names a geography goes by: The Daily's abbreviation ("Que.", "B.C.") and the
+// two-letter postal code ("QC", "BC"), so either works as well as the full name.
+const ALIASES: Record<string, string[]> = {
+  Canada: ['CA', 'CAN'], 'Newfoundland and Labrador': ['N.L.', 'NL'], 'Prince Edward Island': ['P.E.I.', 'PE'],
+  'Nova Scotia': ['N.S.', 'NS'], 'New Brunswick': ['N.B.', 'NB'], Quebec: ['Que.', 'QC'], Ontario: ['Ont.', 'ON'],
+  Manitoba: ['Man.', 'MB'], Saskatchewan: ['Sask.', 'SK'], Alberta: ['Alta.', 'AB'], 'British Columbia': ['B.C.', 'BC'],
+  Yukon: ['Y.T.', 'YT'], 'Northwest Territories': ['N.W.T.', 'NT'], Nunavut: ['Nvt.', 'NU'],
 }
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
-  'September', 'October', 'November', 'December']
-
-export const monthName = (ym: string) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`
 
 export function shiftMonth(ym: string, back: number): string {
   const k = Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1 - back
@@ -90,7 +92,7 @@ const moneyLong = (thousands: number) => `${money(thousands)} (${grouped(thousan
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
 export function resolveGeo(input: string): string | undefined {
   const n = norm(input)
-  return GEOS.find(g => norm(g) === n || norm(ABBREV[g] ?? '') === n)
+  return GEOS.find(g => norm(g) === n || (ALIASES[g] ?? []).some(a => norm(a) === n))
 }
 
 const key = (r: { ref_date: string; geo: string; sales: string; adjustment: string }) =>
@@ -109,11 +111,11 @@ const printedFor = (geo: string, sales: Sales, adjustment: Adjustment, ref_date:
 export function dailyRefs(geo: string, sales: Sales, adjustment: Adjustment, ref_date: string): DailyRef[] {
   return printedFor(geo, sales, adjustment, ref_date).map(p => ({
     release_date: p.release_date, kind: p.kind, id: p.id, label: p.label, text: p.text, url: p.url, printed: p.shown,
-    ...(p.agrees_with_today ? {} : { note: `Printed before a revision: ${p.shown} then, ${roundedLike(p, p.today_thousands)} at that precision today.` }),
+    ...(p.note ? { note: p.note } : {}),
   }))
 }
 
-/** Today's value at the precision a printed figure uses. */
+/** A table value at the precision a printed figure uses. */
 function roundedLike(p: Printed, thousands: number): string {
   return p.printed_unit === 'CAD billions' ? `$${(thousands / 1e6).toFixed(1)} billion` : `${Math.round(thousands / 1e3).toLocaleString('en-US')} million`
 }
@@ -141,8 +143,8 @@ function firstPublished(r: Row) {
   const earlier = all.find(p => p.first_published && p.release_date !== PINNED_RELEASE)
   const revisedCol = all.find(p => p.kind === 'table1_cell' && p.flag === 'r' && p.release_date !== PINNED_RELEASE)
   if (r.adjustment !== 'Seasonally adjusted') note = 'The Daily prints seasonally adjusted figures only, so no first-published unadjusted value is on file.'
-  else if (r.ref_date === LATEST_MONTH) note = `This is the first-published value: ${monthName(r.ref_date)} is the latest month, first published ${PINNED_RELEASE} and flagged p (preliminary). It will be revised on 2026-12-18.`
-  else if (earlier) note = `First published ${earlier.release_date} only as "${earlier.shown}" (The Daily prints this series in billions), so the exact first value is unknown. Today it is ${roundedLike(earlier, r.value)} at that precision.`
+  else if (r.ref_date === LATEST_MONTH) note = `This is the first-published value: ${monthName(r.ref_date)} is the latest month, first published ${PINNED_RELEASE} and flagged p (preliminary). Status as of the ${PINNED_RELEASE} release; next release scheduled ${NEXT_RELEASE}.`
+  else if (earlier) note = `First published ${earlier.release_date} only as "${earlier.shown}" (The Daily prints this series in billions), so the exact first value is unknown. The ${PINNED_RELEASE} table has it as ${roundedLike(earlier, r.value)} at that precision.`
   else if (revisedCol) note = `The ${revisedCol.release_date} release already flags ${monthName(r.ref_date)} r (revised), so its value there is not the first-published one, and the release that first published it is not on file.`
   else note = 'No first-published value on file: this demo keeps only the 2026-10-23 and 2026-11-20 releases.'
   return { first_published: null, first_published_note: note }
@@ -159,10 +161,11 @@ function lookup(q: FigureQuery): Row {
   if (!geo) throw new FigureError(`Unknown geography "${q.geo}". Use one of: ${GEOS.join(', ')}.`)
   if (q.sales === 'Retail e-commerce sales' && geo !== 'Canada')
     throw new FigureError(`Statistics Canada publishes retail e-commerce sales for Canada only, not ${geo}.`)
-  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(q.month)) throw new FigureError(`Month must be YYYY-MM, got "${q.month}".`)
+  if (!/^\d{4}-\d{2}$/.test(q.month)) throw new FigureError(`Month must be YYYY-MM, got "${q.month}".`)
+  if (!/-(0[1-9]|1[0-2])$/.test(q.month)) throw new FigureError(`${q.month} is not a real month: the month part runs from 01 to 12.`)
   if (q.month < FIRST_MONTH || q.month > LATEST_MONTH)
     throw new FigureError(`This subset covers ${FIRST_MONTH} to ${LATEST_MONTH}. ${q.month} is outside it` +
-      (q.month > LATEST_MONTH ? '; it has not been published in the release this demo is pinned to (2026-11-20).' : '.'))
+      (q.month > LATEST_MONTH ? `; it has not been published in the release this demo is pinned to (${PINNED_RELEASE}).` : '.'))
   const row = findRow(geo, q.sales, q.adjustment, q.month)
   if (!row) throw new FigureError(`No row for ${geo}, ${q.sales}, ${q.adjustment}, ${q.month}.`)
   return row
@@ -240,16 +243,24 @@ const PRIORITY: Record<string, number> = { match: 0, 'definition difference': 1,
 
 export interface DifferenceQuery extends FigureQuery { value: number; tolerance_thousands?: number }
 
+type Scored = Candidate & { difference: number }
+
 /** Why does a number someone quotes differ from the trusted figure? Plain code tries each
- * known cause in a fixed order; if none fits exactly (or within the stated tolerance), it says so. */
+ * known cause in a fixed order. A cause that fits exactly always wins. Only when none does
+ * is the stated tolerance used, and then the answer says it is not exact. A figure The Daily
+ * printed stands for anything within half its last digit, so within a tolerance it only
+ * counts when the value is inside that half unit. */
 export function explainDifference(q: DifferenceQuery) {
   const trusted = lookup(q)
   const tol = q.tolerance_thousands ?? 0
-  const cands = candidates(trusted.geo, trusted.sales, trusted.adjustment, trusted.ref_date)
+  const cands: Scored[] = candidates(trusted.geo, trusted.sales, trusted.adjustment, trusted.ref_date)
     .map(c => ({ ...c, difference: Math.abs(q.value - c.expected) }))
-  const hits = cands.filter(c => c.difference <= tol)
-    .sort((a, b) => PRIORITY[a.chip] - PRIORITY[b.chip] || a.difference - b.difference)
-  const hit = hits[0]
+  const rank = (a: Scored, b: Scored) => PRIORITY[a.chip] - PRIORITY[b.chip] || a.difference - b.difference
+  const exact = cands.filter(c => c.difference === 0).sort(rank)
+  const near = exact.length ? [] : cands
+    .filter(c => c.difference <= tol && (!c.printed || c.difference <= c.printed.half_unit_thousands))
+    .sort(rank)
+  const hit: Scored | undefined = exact[0] ?? near[0]
   const chip: Chip = hit ? hit.chip : 'unexplained'
   return {
     claimed: { geo: trusted.geo, sales: trusted.sales, adjustment: trusted.adjustment, month: trusted.ref_date, value: q.value, unit: 'CAD thousands' as const },
@@ -257,24 +268,33 @@ export function explainDifference(q: DifferenceQuery) {
     difference_thousands: q.value - trusted.value,
     chip,
     explained_by: hit?.hypothesis ?? null,
-    sentence: plainSentence(trusted, q.value, hit),
+    exact: exact.length > 0,
+    sentence: exact.length || !hit ? plainSentence(trusted, q.value, hit) : toleranceSentence(trusted, hit, tol, near.length - 1),
     candidates: cands.sort((a, b) => a.difference - b.difference).map(({ printed: _, ...c }) => c),
     tolerance_thousands: tol,
   }
+}
+
+function toleranceSentence(t: Row, hit: Scored, tol: number, others: number): string {
+  const same = hit.hypothesis === 'same coordinate'
+  return `Not an exact match: it is ${moneyShort(hit.difference)} from ${causePhrase(hit.hypothesis)}` +
+    `${same ? `, ${moneyLong(t.value)}` : ` (${grouped(hit.expected)} thousand)`}, inside your tolerance of ${moneyShort(tol)}.` +
+    (others > 0 ? ` ${others} other cause${others > 1 ? 's are' : ' is'} also inside that tolerance, so it does not settle the cause.` : '') +
+    (same ? '' : ` Statistics Canada's figure is ${moneyLong(t.value)}.`)
 }
 
 function plainSentence(t: Row, value: number, hit: Candidate | undefined): string {
   if (!hit) return `Differs from Statistics Canada by ${moneyLong(Math.abs(value - t.value))} and no known cause fits. Ask the sheet's owner where it came from.`
   const h = hit.hypothesis
   const p = hit.printed
-  if (p && p.agrees_with_today)
+  if (p && p.agrees_with_today && Math.abs(value - p.printed_thousands) <= p.half_unit_thousands)
     return `This is the rounded figure The Daily printed on ${p.release_date} (${p.shown}), good to ${moneyHalf(p)} either way. It agrees at that precision; the exact value is ${moneyLong(t.value)}.`
   if (p) {
     const rev = t.value - p.printed_thousands
     return `This is ${monthName(t.ref_date)} as ${p.first_published ? 'first published' : 'printed'} on ${p.release_date} (${p.shown}). ` +
       `It was revised since by ${rev >= 0 ? '+' : '-'}${moneyShort(Math.abs(rev))} (give or take ${moneyHalf(p)}): use ${moneyLong(t.value)}.`
   }
-  if (hit.chip === 'match') return 'Matches Statistics Canada.'
+  if (hit.chip === 'match') return 'Matches Statistics Canada exactly.'
   if (h.startsWith('other adjustment'))
     return t.adjustment === 'Seasonally adjusted'
       ? `This is the unadjusted figure, but it claims to be seasonally adjusted. Use the seasonally adjusted value, ${moneyLong(t.value)}.`
@@ -288,13 +308,13 @@ function plainSentence(t: Row, value: number, hit: Candidate | undefined): strin
   return `This number is in dollars, not thousands. Divide by 1,000 to get ${moneyLong(t.value)}.`
 }
 
-/** 147475 -> "$147.5 million"; 1234567 -> "$1.2 billion". */
-const moneyShort = (thousands: number) => money(thousands)
-const moneyHalf = (p: Printed) => moneyShort(p.half_unit_thousands)
+/** 4 -> "$4 thousand"; 147475 -> "$147.5 million"; 1234567 -> "$1.2 billion". */
+const moneyShort = (thousands: number) => (Math.abs(thousands) < 1000 ? `$${grouped(thousands)} thousand` : money(thousands))
+const moneyHalf = (p: Printed) => money(p.half_unit_thousands)
 
 /** What the data covers, for the server instructions and error messages. */
 export const COVERAGE = `Statistics Canada table ${TABLE} (monthly retail trade sales), retail trade [44-45], ` +
-  `${FIRST_MONTH} to ${LATEST_MONTH}, as released 2026-11-20 and retrieved ${SOURCE.retrieved_utc.slice(0, 10)}. ` +
+  `${FIRST_MONTH} to ${LATEST_MONTH}, as released ${PINNED_RELEASE} and retrieved ${SOURCE.retrieved_utc.slice(0, 10)}. ` +
   `Geographies: ${GEOS.join(', ')}. Sales: total retail sales (every geography) and retail e-commerce sales (Canada only). ` +
-  `Both seasonally adjusted and unadjusted. ${LATEST_MONTH} is provisional (flagged p) and will be revised on 2026-12-18; ` +
-  `no month is final.`
+  `Both seasonally adjusted and unadjusted. ${LATEST_MONTH} is provisional (flagged p) as of the ${PINNED_RELEASE} release; ` +
+  `next release scheduled ${NEXT_RELEASE}. No month is final.`

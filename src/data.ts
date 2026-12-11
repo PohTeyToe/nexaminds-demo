@@ -21,7 +21,7 @@ export interface Trace {
   transform: { claimed_coordinate: Record<string, string>; how_claimed: string; sql: string; engine: string }
   delta: { table: string; version: number; rows: { role: string; csv_line: number }[] }
   statcan: { table: string; file: string; zip: string; rows: { role: string; vector: string; coordinate: string; csv_line: number; text: string }[] }
-  daily: { release_date: string; url: string; kind: string; id: string; label: string; text: string }[]
+  daily: { release_date: string; url: string; kind: string; id: string; label: string; text: string; agrees_with_today: boolean; note?: string }[]
 }
 
 export interface Figure {

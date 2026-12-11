@@ -71,6 +71,13 @@ button { font: inherit; color: inherit; }
   font-size: var(--step--1); padding: 0.35rem 0.55rem; border-radius: var(--radius);
 }
 .steps-nav a:hover { background: var(--paper-3); color: var(--ink); }
+.steps-nav a[aria-current] { background: var(--paper-3); color: var(--ink); }
+.steps-nav a[aria-current] b { color: var(--ink); }
+/* More steps off to the right (phone): fade the edge so the row reads as scrollable. */
+.steps-nav.more { --fade: linear-gradient(to right, #000 calc(100% - 3rem), transparent); }
+.steps-nav.more-left { --fade: linear-gradient(to left, #000 calc(100% - 2rem), transparent); }
+.steps-nav.more-both { --fade: linear-gradient(to right, transparent, #000 2rem, #000 calc(100% - 3rem), transparent); }
+.steps-nav.more, .steps-nav.more-left, .steps-nav.more-both { -webkit-mask-image: var(--fade); mask-image: var(--fade); }
 .steps-nav a b { font-family: var(--mono); font-weight: 400; color: var(--ink-3); margin-right: 0.3em; }
 
 main { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem 4rem; }
@@ -245,9 +252,12 @@ a.cite {
   font-size: var(--step--1); color: var(--ink-2); text-decoration-color: var(--ink-3);
 }
 a.cite:hover { color: var(--ink); }
+blockquote.daily.older { color: var(--ink-2); }
+.note-line { margin: 0.3rem 0 0; }
+.nowrap { white-space: nowrap; }
 blockquote.daily.payoff { margin-top: 0.9rem; background: var(--paper); border: 1px solid var(--rule); font-size: var(--step-0); }
 details { margin-top: 0.5rem; }
-details > summary { cursor: pointer; font-size: var(--step--1); color: var(--ink-2); user-select: none; width: fit-content; }
+details > summary { cursor: pointer; font-size: var(--step--1); color: var(--ink-2); user-select: none; width: fit-content; min-height: 24px; padding: 0.2rem 0; }
 details > summary:hover { color: var(--ink); }
 details[open] > summary { margin-bottom: 0.3rem; }
 

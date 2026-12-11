@@ -27,8 +27,10 @@ function TryIt() {
     setErr('')
     const args: Record<string, unknown> = { geo, sales, adjustment, month }
     if (tool === 'explain_difference') {
-      const v = Number(value.replace(/[,\s]/g, ''))
-      if (!value.trim() || !Number.isFinite(v)) {
+      // Strip separators first, then check: "," or ", ," must not pass as zero.
+      const digits = value.replace(/[,\s]/g, '')
+      const v = Number(digits)
+      if (!/^-?\d+(\.\d+)?$/.test(digits) || !Number.isFinite(v)) {
         setOut(null)
         setErr('Enter the value as a number in CAD thousands, for example 80993895.')
         return

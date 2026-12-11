@@ -175,9 +175,9 @@ def run(con: duckdb.DuckDBPyConnection, figures: list[dict], delta_info: dict, c
                     trace_rows.append((role, n, vec, coord))
         lines = subset.raw_lines(csv_path, [t[1] for t in trace_rows])
         c = fig["claimed"]
-        refs = (daily_refs.refs_for(releases, "Canada", "Retail e-commerce sales", c["adjustment"], c["ref_date"])
-                + daily_refs.refs_for(releases, "Canada", "Total retail sales", c["adjustment"], c["ref_date"])
-                if is_ratio else daily_refs.refs_for(releases, c["geo"], c["sales"], c["adjustment"], c["ref_date"]))
+        series = ([("Canada", "Retail e-commerce sales"), ("Canada", "Total retail sales")] if is_ratio
+                  else [(c["geo"], c["sales"])])
+        refs = [r for geo, sales in series for r in _cited(con, releases, geo, sales, c["adjustment"], c["ref_date"])]
         if is_ratio:
             refs = [r for r in refs if r["kind"] == "sentence" and "e-commerce" in r["text"]]
         results.append({
@@ -199,7 +199,7 @@ def run(con: duckdb.DuckDBPyConnection, figures: list[dict], delta_info: dict, c
                     "claimed_coordinate": c,
                     "how_claimed": "Read from the sheet's unit note, the column header and the row label, taken at their word.",
                     "sql": sql,
-                    "engine": "DuckDB over the Delta table (deltalake to Arrow to DuckDB)",
+                    "engine": "DuckDB over the Delta table, read through deltalake and Arrow",
                 },
                 "delta": {"table": delta_info["table_uri"], "version": delta_info["version"], "row_key": "csv_line",
                           "rows": [{"role": role, "csv_line": n} for role, n, _, _ in trace_rows]},
@@ -212,6 +212,22 @@ def run(con: duckdb.DuckDBPyConnection, figures: list[dict], delta_info: dict, c
     counts = {k: sum(r["chip"] == k for r in results) for k in CHIPS}
     return {"mock_workbook": True, "delta_version": delta_info["version"], "chip_counts": counts,
             "figure_count": len(results), "figures": results}
+
+
+def _cited(con: duckdb.DuckDBPyConnection, releases: dict, geo: str, sales: str, adjustment: str, ref_date: str) -> list[dict]:
+    """The places The Daily prints this figure, each marked with whether the pinned
+    table still agrees with it and, when it does not, the same revision note the tools give."""
+    refs = daily_refs.refs_for(releases, geo, sales, adjustment, ref_date)
+    if not refs:
+        return []
+    today = con.execute("SELECT value FROM statcan WHERE geo = ? AND sales = ? AND adjustment = ? AND ref_date = ?",
+                        [geo, sales, adjustment, ref_date]).fetchone()[0]
+    pinned = daily_refs.pinned_release(releases)
+    out = []
+    for r in refs:
+        note = daily_refs.revision_note(r, int(today), pinned)
+        out.append({**r, "agrees_with_today": note is None, **({"note": note} if note else {})})
+    return out
 
 
 PRINTED_COLUMNS = ["geo", "sales", "adjustment", "ref_date", "hypothesis", "chip", "printed_thousands"]

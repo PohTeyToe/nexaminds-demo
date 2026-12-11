@@ -34,7 +34,6 @@ function cellRanges(ids: string[]): string {
 const ISSUE: Record<string, string> = { unit: 'dollars, not thousands', adjustment: 'unadjusted under an adjusted label', timing: 'stale month', definition: 'e-commerce counted twice' }
 
 export function Profile() {
-  const p = mapping.parsed.profile
   const s = mappingVerdicts.summary
   const cells: Cell[] = mappingVerdicts.lines.flatMap(l => l.cells)
   const group = (pick: (c: Cell) => boolean) => {
@@ -51,16 +50,15 @@ export function Profile() {
     <>
       <p className="prose">
         {claudeRunLine} It got the workbook without its MOCK banner and the contract without its checks. <b>That contract says e-commerce sits
-        inside the total and must never be added to it, so Claude's catch of the double count was guided</b>, and is not scored. Neither are grain
-        and keys, which the contract also gave.
+        inside the total and must never be added to it, so Claude's catch of the double count was guided</b>, and is not scored. Neither are grain,
+        keys and the time convention, which the contract also gave. Its time convention calls earlier months final: wrong, but copied from an error in our contract at the time.
       </p>
 
       <Tally items={[
         { k: `wrong cells it found on its own, of ${s.cells_wrong_scored}`, v: s.cells_caught },
         { k: 'missed', v: s.cells_missed, miss: true },
         { k: 'false alarms', v: s.cells_false_alarm },
-        { k: 'sheet units right', v: `${s.profile_checks_passed} of ${s.profile_checks_total}` },
-        { k: 'double-count cells flagged (guided)', v: `${s.cells_guided_flagged} of ${s.cells_guided}` },
+        { k: 'checkable sheets, unit right', v: `${s.profile_checks_passed} of ${s.profile_checks_total}` },
       ]} />
 
       <div className="two">
@@ -93,12 +91,11 @@ export function Profile() {
             <tbody>
               {mappingVerdicts.profile_checks.map(c => (
                 <tr key={c.item}>
-                  <td data-k="Item">{c.item.replace('unit_by_sheet.', 'Unit, ').replace('grain_columns', 'Grain').replace('keys', 'Keys')}</td>
-                  <td data-k="Claude said"><code>{Array.isArray(c.claude) ? c.claude.join(', ') : String(c.claude)}</code></td>
-                  <td data-k="Check">{c.pass === true ? 'right: the values reconcile in this unit' : c.rule}</td>
+                  <td data-k="Item">{c.item.replace('unit_by_sheet.', 'Unit, ').replace('grain_columns', 'Grain').replace('keys', 'Keys').replace('time_convention', 'Time')}</td>
+                  <td data-k="Claude said">{c.item === 'time_convention' ? <q>{String(c.claude)}</q> : <code>{Array.isArray(c.claude) ? c.claude.join(', ') : String(c.claude)}</code>}</td>
+                  <td data-k="Check" className={(c as { graded?: string }).graded === 'wrong' ? 'miss' : undefined}>{c.pass === true ? 'right: the values reconcile in this unit' : c.rule}</td>
                 </tr>
               ))}
-              <tr><td data-k="Item">Time</td><td data-k="Claude said" colSpan={2}>{p.time_convention}</td></tr>
             </tbody>
           </table>
         </div>
@@ -152,18 +149,20 @@ export function Extraction() {
   return (
     <>
       <p className="prose">
-        {claudeRunLine} It returned each figure with its sentence. Code checks the sentence is in the release, the number is in the sentence, and
-        it equals the table at The Daily's precision.
+        {claudeRunLine} It returned each figure with its sentence. Code checks the sentence is in the release, the unit fits the measure, the number
+        is in the sentence in that unit, and it equals the table at The Daily's precision.
       </p>
       <Tally items={[
         { k: 'figures extracted', v: s.extracted },
         { k: 'sentence found verbatim', v: `${s.faithful_to_text} of ${s.extracted}` },
-        { k: `equal today's table, of ${s.checked_against_table}`, v: s.pass },
-        { k: 'revised since', v: s.revised + s.differs_likely_revised },
+        { k: `equal the 2026-11-20 table, of ${s.checked_against_table}`, v: s.pass },
+        { k: 'revised since', v: s.revised },
+        { k: 'differ, likely revised (no first-release table to confirm)', v: s.differs_likely_revised },
         { k: 'failed', v: s.fail },
       ]} />
       <p className="prose small muted">
-        The {s.revised + s.differs_likely_revised} revised figures are August as the October release printed it. {s.not_in_table} more are outside this
+        The {s.revised} revised figures are August as the October release printed it, confirmed by that release's own Table 1. The{' '}
+        {s.differs_likely_revised} that differ are August e-commerce, which The Daily prints only in its text. {s.not_in_table} more are outside this
         table (core retail, volume, the advance estimate, two cities).
       </p>
       <details className="mt-1">
@@ -173,7 +172,7 @@ export function Extraction() {
         </div>
         <div className="table-wrap">
           <table className="data stack">
-            <thead><tr><th>Release</th><th>Figure</th><th className="num">Extracted</th><th className="num">Table</th><th>Result</th><th>Source sentence</th></tr></thead>
+            <thead><tr><th>Release</th><th>Figure</th><th className="num">Extracted</th><th className="num">2026-11-20 table</th><th>Result</th><th>Source sentence</th></tr></thead>
             <tbody>
               {rows.length === 0 && <tr><td colSpan={6} className="muted">None. Every checkable figure either equals the table or is explained by the August revision.</td></tr>}
               {rows.map((f, i) => (
@@ -181,7 +180,7 @@ export function Extraction() {
                   <td data-k="Release" className="num">{f.release_date}</td>
                   <td data-k="Figure">{f.geo}, {f.series.replaceAll('_', ' ')}, {f.measure.replaceAll('_', ' ')}, {f.ref_month}</td>
                   <td data-k="Extracted" className="num">{shown(f.value, f.unit)}</td>
-                  <td data-k="Table" className="num">{shown(f.table_value_today, f.unit)}</td>
+                  <td data-k="2026-11-20 table" className="num">{shown(f.table_value_today, f.unit)}</td>
                   <td data-k="Result"><b>{f.status}</b><div className="why small">{f.why}</div></td>
                   <td data-k="Sentence" className="why">{f.source_sentence}</td>
                 </tr>

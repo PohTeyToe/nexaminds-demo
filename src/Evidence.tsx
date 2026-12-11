@@ -17,15 +17,15 @@ export function Revision() {
       <div className="ledger wide-amt">
         <div className="ledger-row">
           <span className="who">August, as first published<small>The Daily, {h.first_published.release}, Table 1, "{h.first_published.column}"; the text said ${h.first_published.text_value_billions} billion</small></span>
-          <span className="amt"><big>{n(h.first_published.millions)}</big><small>CAD millions</small></span>
+          <span className="amt"><big>{n(h.first_published.millions)}</big><small>million</small></span>
         </div>
         <div className="ledger-row">
-          <span className="who">August, in today's table<small>Delta v{h.today.delta_version}, csv line {h.today.csv_line}, vector {h.today.vector}. The 2026-11-20 Table 1 shows it as "{h.today.nov_table1_column}".</small></span>
-          <span className="amt"><big>{(h.today.thousands / 1000).toLocaleString('en-US', { minimumFractionDigits: 3 })}</big><small>CAD millions</small></span>
+          <span className="who">August, in the 2026-11-20 table<small>Delta v{h.today.delta_version}, csv line {h.today.csv_line}, vector {h.today.vector}. The 2026-11-20 Table 1 shows it as "{h.today.nov_table1_column}".</small></span>
+          <span className="amt"><big>{n(h.today.thousands / 1000)}</big><small>million (exact: {n(h.today.thousands)} thousand)</small></span>
         </div>
         <div className="ledger-row total">
           <span className="who">Revision<small>Good to about half a million: the first value is printed to the million.</small></span>
-          <span className="amt"><big className="miss">{signed(Math.round(h.revision_millions))}</big><small>CAD millions, {signed(h.revision_pct, 1)}%</small></span>
+          <span className="amt"><big className="miss">{signed(h.revision_millions, 1)}</big><small>million, {signed(h.revision_pct, 1)}%</small></span>
         </div>
       </div>
 
@@ -52,13 +52,13 @@ export function Revision() {
         <summary>August revision by province and territory</summary>
         <div className="table-wrap">
           <table className="data">
-            <thead><tr><th>Geography</th><th className="num">First published</th><th className="num">Today</th><th className="num">Revision</th><th className="num">%</th></tr></thead>
+            <thead><tr><th>Geography</th><th className="num">First published</th><th className="num">2026-11-20 table</th><th className="num">Revision</th><th className="num">%</th></tr></thead>
             <tbody>
               {aug.map(g => (
                 <tr key={g.geo}>
                   <td>{g.geo}</td>
                   <td className="num">{n(g.first_published_millions)}</td>
-                  <td className="num">{g.today_millions.toLocaleString('en-US', { minimumFractionDigits: 3 })}</td>
+                  <td className="num">{g.today_millions.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td>
                   <td className="num">{Math.abs(g.revision_millions) < 0.5 ? 'within rounding' : signed(g.revision_millions, 1)}</td>
                   <td className="num">{Math.abs(g.revision_millions) < 0.5 ? '' : signed(g.revision_pct, 2)}</td>
                 </tr>
@@ -66,7 +66,7 @@ export function Revision() {
             </tbody>
           </table>
         </div>
-        <p className="small muted mt-1">CAD millions, seasonally adjusted. First published in the 2026-10-23 release; today from the table as released 2026-11-20.</p>
+        <p className="small muted mt-1">CAD millions, seasonally adjusted. First published in the 2026-10-23 release; the other column is the table as released 2026-11-20.</p>
       </details>
     </>
   )
@@ -129,7 +129,7 @@ export function Tests() {
 
       <h3 className="sub">Claude's proposed tests: {testsVerdicts.summary.kept} kept, {testsVerdicts.summary.dropped} dropped</h3>
       {kept.map(t => (
-        <p className="prose" key={t.name}><b>Kept</b> <code>{t.name}</code>: {t.reason}.</p>
+        <p className="prose" key={t.name}><code>{t.name}</code>. {t.reason}</p>
       ))}
       <details>
         <summary>The {dropped.length} dropped, with reasons</summary>

@@ -2,7 +2,7 @@
   "command": "python -m pytest tests",
   "exit_code": 0,
   "counts": {
-    "passed": 29,
+    "passed": 31,
     "failed": 0,
     "skipped": 0
   },
@@ -10,12 +10,12 @@
     {
       "test": "test_every_row_traces_to_its_csv_line",
       "outcome": "passed",
-      "seconds": 0.074
+      "seconds": 0.055
     },
     {
       "test": "test_subset_shape",
       "outcome": "passed",
-      "seconds": 0.004
+      "seconds": 0.003
     },
     {
       "test": "test_september_matches_the_daily",
@@ -35,7 +35,7 @@
     {
       "test": "test_release_status_comes_from_the_source_flags",
       "outcome": "passed",
-      "seconds": 0.004
+      "seconds": 0.003
     },
     {
       "test": "test_only_the_p_column_counts_as_first_published",
@@ -45,12 +45,12 @@
     {
       "test": "test_extract_follows_the_zip",
       "outcome": "passed",
-      "seconds": 0.012
+      "seconds": 0.011
     },
     {
       "test": "test_delta_writes_a_new_version_only_when_the_rows_change",
       "outcome": "passed",
-      "seconds": 0.086
+      "seconds": 0.082
     },
     {
       "test": "test_delta_commit_records_the_source",
@@ -75,20 +75,25 @@
     {
       "test": "test_reconciler_never_reads_the_planted_list",
       "outcome": "passed",
-      "seconds": 0.0
+      "seconds": 0.001
     },
     {
       "test": "test_an_unknown_error_is_unexplained",
       "outcome": "passed",
-      "seconds": 0.085
+      "seconds": 0.083
     },
     {
       "test": "test_reconciler_names_printed_figures_and_later_months",
       "outcome": "passed",
-      "seconds": 0.202
+      "seconds": 0.15
     },
     {
       "test": "test_trace_reaches_csv_line_and_daily_sentence",
+      "outcome": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_trace_marks_citations_printed_before_a_revision",
       "outcome": "passed",
       "seconds": 0.0
     },
@@ -105,7 +110,7 @@
     {
       "test": "test_each_planted_error_is_caught_by_a_named_test",
       "outcome": "passed",
-      "seconds": 0.001
+      "seconds": 0.0
     },
     {
       "test": "test_every_contract_check_catches_something",
@@ -115,17 +120,17 @@
     {
       "test": "test_generated_file_matches_contract",
       "outcome": "passed",
-      "seconds": 0.028
+      "seconds": 0.026
     },
     {
       "test": "test_non_numeric_text_fails_the_numeric_rules",
       "outcome": "passed",
-      "seconds": 0.007
+      "seconds": 0.006
     },
     {
       "test": "test_mapping_check_corrects_a_wrong_multiplier",
       "outcome": "passed",
-      "seconds": 0.014
+      "seconds": 0.012
     },
     {
       "test": "test_claude_is_scored_only_on_what_the_prompt_did_not_give",
@@ -135,22 +140,27 @@
     {
       "test": "test_extraction_check_fails_invented_or_wrong_figures",
       "outcome": "passed",
-      "seconds": 0.016
+      "seconds": 0.013
+    },
+    {
+      "test": "test_extraction_check_validates_the_unit_with_the_number",
+      "outcome": "passed",
+      "seconds": 0.013
     },
     {
       "test": "test_proposed_test_rules",
       "outcome": "passed",
-      "seconds": 2.383
+      "seconds": 2.678
     },
     {
       "test": "test_saved_claude_outputs_are_verbatim",
       "outcome": "passed",
-      "seconds": 0.002
+      "seconds": 0.003
     },
     {
       "test": "test_no_em_dashes_in_written_prose",
       "outcome": "passed",
-      "seconds": 0.001
+      "seconds": 0.003
     }
   ]
 }

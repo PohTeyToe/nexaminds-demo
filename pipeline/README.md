@@ -29,7 +29,7 @@ Pipeline tests alone: `.venv/Scripts/python.exe -m pytest tests` (needs one `run
 | Keep the subset (Canada, provinces, territories; total and e-commerce; both adjustments; 2024-01 to 2026-09) with the original CSV line, VECTOR and COORDINATE, and the release status from the release's own p and r flags | `figcheck/subset.py` | `data/statcan_subset.csv`, `.json` |
 | Store it as a Delta table; a new version only when the rows change (source sha256 and a hash of the rows are kept in the commit) | `figcheck/delta_store.py` | `data/delta/`, `data/delta_commit.json` |
 | Every figure The Daily prints, keyed to its row with its precision | `figcheck/daily_refs.py` | `data/printed_figures.json` |
-| Trusted figures checked against The Daily; August first published (the column flagged p) vs today | `figcheck/trusted.py` | `data/trusted_figures.json`, `data/revision.json` |
+| Trusted figures checked against The Daily; August first published (the column flagged p) vs the 2026-11-20 table | `figcheck/trusted.py` | `data/trusted_figures.json`, `data/revision.json` |
 | Build the mock workbook with four planted errors | `figcheck/workbook.py` | `data/mock_workbook.xlsx`, `.csv`, `.json`, `data/workbook_as_declared.csv` |
 | Reconcile each workbook figure with one DuckDB query; code picks the chip | `figcheck/reconcile.py` | `data/reconciliation.json` |
 | Claude steps (only with `--ai`) | `figcheck/ai_steps.py`, `prompts/` | `data/ai/<step>.json` |
