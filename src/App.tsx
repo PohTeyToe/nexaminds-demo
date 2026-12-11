@@ -29,7 +29,7 @@ function Gap({ onStart }: { onStart: () => void }) {
               <span className="amt"><big>{billions(g.workbook_total.value)}</big><small>{n(g.workbook_total.value)} thousand</small></span>
             </button>
             <div className="ledger-row">
-              <span className="who">Statistics Canada<span className="tag">provisional</span>
+              <span className="who">Statistics Canada<span className="tag as-is">PRELIMINARY (p)</span>
                 <small>As of the <span className="nowrap">2026-11-20</span> release; next release scheduled <span className="nowrap">2026-12-18</span></small></span>
               <span className="amt"><big>{billions(g.trusted_total.value)}</big><small>{n(g.trusted_total.value)} thousand</small></span>
             </div>
@@ -46,10 +46,6 @@ function Gap({ onStart }: { onStart: () => void }) {
             Your posting asks for data that "reconciles with trusted figures" with differences in definitions or timing found early, so I built the
             check for one real table: Claude profiles the sheet and proposes the mapping, plain code decides what matches, and every number traces back
             to the row and the release it came from. Click the red row first.
-          </p>
-          <p>
-            For a retailer's own books I'd add two causes this table doesn't need: a fiscal 4-4-5 period read as a calendar month, and sales gross
-            of returns set against a net total.
           </p>
           <p>
             The workbook is a mock with errors I planted; the Statistics Canada data and releases are real. Claude ran beforehand and the page shows
@@ -123,19 +119,25 @@ function StepsNav({ current }: { current: string }) {
 
 const NAV_IDS = NAV.map(([id]) => id)
 
-/** The page renders after the browser's own jump to #hash, so jump again once it exists. */
-function useHashOnLoad() {
+/** Land on the #hash section's top. On load the page renders after the browser's own jump, so jump again once it exists;
+ * on Back and Forward the browser restores wherever the reader had scrolled to, so go to the section's top instead. */
+function useHashScroll() {
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1))
-    if (!id) return
-    requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' as ScrollBehavior }))
+    const go = (behavior?: ScrollBehavior) => {
+      const id = decodeURIComponent(window.location.hash.slice(1))
+      if (id) document.getElementById(id)?.scrollIntoView({ behavior })
+    }
+    requestAnimationFrame(() => go('instant' as ScrollBehavior))
+    const onChange = () => go()
+    window.addEventListener('hashchange', onChange)
+    return () => window.removeEventListener('hashchange', onChange)
   }, [])
 }
 
 export default function App() {
   const [selected, setSelected] = useState(RED)
   const current = useCurrentSection(NAV_IDS)
-  useHashOnLoad()
+  useHashScroll()
   const start = () => {
     setSelected(RED)
     requestAnimationFrame(() => {

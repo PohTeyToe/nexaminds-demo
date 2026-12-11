@@ -16,7 +16,10 @@ On Linux or macOS use `.venv/bin/python`. It prints `OK` and exits 0 when the tr
 
 Options:
 
-- `--refresh` downloads the Statistics Canada table and The Daily pages again. Without it the cached copies in `cache/` are reused, so the build is repeatable.
+- `--refresh` downloads the Statistics Canada table and The Daily pages again. Without it the cached copies in `cache/` are reused, so the build is repeatable. The zip URL always serves StatCan's latest data, so a zip whose sha256 differs from the pinned one is refused: the run stops, names both hashes, and changes nothing.
+- `--accept-new-release YYYY-MM-DD` takes that changed zip as the named release of The Daily, which must be the latest in `RELEASES` (`figcheck/paths.py`; add a new release there and move `END` in `figcheck/subset.py` first). It replaces the zip and records its sha256, retrieval time and `release_date` in `../data/sources/retrieval.json`. Implies `--refresh`.
+
+The build runs in a copy of `../data/` (`cache/staging/`). Only when it passes are the files it added or changed copied into `../data/`; a failed or refused run leaves `../data/` as it was.
 - `--ai` re-runs the three Claude steps through the Claude Code CLI (`claude -p --model claude-sonnet-5-5`). Without it the saved outputs in `../data/ai/` are reused and checked again. The page never calls a model.
 
 Pipeline tests alone: `.venv/Scripts/python.exe -m pytest tests` (needs one `run.py` first).
@@ -45,7 +48,7 @@ The generated tests run on three kinds of data. The trusted Delta table must pas
 
 ## Not in git
 
-`.venv/` and `cache/` (The Daily's HTML and the CSVs extracted from the zip) stay local; `.gitignore` here lists them. Everything under `../data/` is committed, including the StatCan zip (`../data/sources/20100056-eng.zip`). That zip is the one copy: `--refresh` downloads into it, and the CSVs are extracted from it again whenever its sha256 changes, so a new download is never paired with old CSVs.
+`.venv/` and `cache/` (The Daily's HTML and the CSVs extracted from the zip) stay local; `.gitignore` here lists them. Everything under `../data/` is committed, including the StatCan zip (`../data/sources/20100056-eng.zip`). That zip is the one copy: only `--accept-new-release` replaces it, and the CSVs are extracted from it again whenever its sha256 changes, so a new download is never paired with old CSVs.
 
 ## CI on a clean checkout
 

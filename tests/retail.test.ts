@@ -4,9 +4,10 @@ import recon from '../data/reconciliation.json' with { type: 'json' }
 import headline from '../data/headline.json' with { type: 'json' }
 import wb from '../data/mock_workbook.json' with { type: 'json' }
 import {
-  FigureError, GEOS, LATEST_MONTH, ROWS, dailyRefs, explainDifference, getRetailFigure, money, resolveGeo,
+  FigureError, GEOS, LATEST_MONTH, ROWS, candidates, dailyRefs, explainDifference, getRetailFigure, money, resolveGeo,
   type Adjustment, type Sales,
 } from '../lib/retail.js'
+import { decide, moneyDiff } from '../lib/causes.js'
 
 describe('data loading', () => {
   it('loads the 990-row subset with one row per month, geography, sales type and adjustment', () => {
@@ -44,8 +45,8 @@ describe('get_retail_figure', () => {
   it('gives August its first-published value and the +$147.5 million revision', () => {
     const f = getRetailFigure({ geo: 'Canada', sales: 'Total retail sales', adjustment: 'Seasonally adjusted', month: '2026-08' })
     expect(f.release_status).toBe('revised')
-    expect(f.first_published).toMatchObject({ release: '2026-10-23', millions: 74567, revision_millions: 147.475 })
-    expect(f.first_published_note).toMatch(/revised since by \+147\.5 million/)
+    expect(f.first_published).toMatchObject({ release: '2026-10-23', millions: 74567, revised: true, revision_millions: 147.475 })
+    expect(f.first_published_note).toMatch(/revised since by \+\$147\.5 million \(74,714,475 minus 74,567,000 thousand\), give or take \$0\.5 million/)
     expect(f.daily.map(d => d.id)).toContain('Table 1, Canada, August 2026 p')
     expect(f.daily.map(d => d.id)).toContain('Table 1, Canada, August 2026 r')
   })
@@ -95,13 +96,14 @@ describe('get_retail_figure', () => {
   it('explains why August e-commerce has no exact first-published value', () => {
     const f = getRetailFigure({ geo: 'Canada', sales: 'Retail e-commerce sales', adjustment: 'Seasonally adjusted', month: '2026-08' })
     expect(f.first_published).toBeNull()
-    expect(f.first_published_note).toMatch(/only as "\$5\.6 billion".*billions/)
-    expect(f.daily[0].note).toBe('Printed before a revision: $5.6 billion then, $5.7 billion at that precision in the 2026-11-20 table.')
+    expect(f.first_published_note).toMatch(/only as "\$5\.6 billion".*billions.*revised since by \+\$92\.2 million \(5,692,241 minus 5,600,000 thousand\), give or take \$50\.0 million/)
+    expect(f.daily[0].note).toBe('Printed before a revision: $5.6 billion then, $5.7 billion at that precision in the 2026-11-20 table. ' +
+      'Revised since by +$92.2 million (5,692,241 minus 5,600,000 thousand), give or take $50.0 million.')
   })
 
   it('dates its notes to the 2026-11-20 release, not to "today"', () => {
     const sep = getRetailFigure({ geo: 'Canada', sales: 'Total retail sales', adjustment: 'Seasonally adjusted', month: '2026-09' })
-    expect(sep.first_published_note).toMatch(/as of the 2026-11-20 release; next release scheduled 2026-12-18/)
+    expect(sep.first_published_note).toMatch(/as of the 2026-11-20 release; next release scheduled 2026-12-18, which is expected to revise it\./)
     expect(JSON.stringify(sep)).not.toMatch(/\btoday\b/i)
   })
 
@@ -117,87 +119,155 @@ describe('get_retail_figure', () => {
   })
 })
 
-describe('explain_difference', () => {
+const SA = 'Seasonally adjusted' as Adjustment
+const TOTAL = 'Total retail sales' as Sales
+const ask = (value: number, geo: string, month: string, sales: Sales = TOTAL, tolerance_thousands?: number) =>
+  explainDifference({ value, geo, sales, adjustment: SA, month, tolerance_thousands })
+
+describe('explain_difference: one candidate table, one rule', () => {
   const levels = recon.figures.filter(f => f.unit === 'CAD thousands')
 
-  it.each(levels.map(f => [f.figure_id, f] as const))('reaches the same chip as the DuckDB reconciliation for %s', (_id, f) => {
+  it.each(levels.map(f => [f.figure_id, f] as const))('builds the same candidate table and answer as the DuckDB reconciliation for %s', (_id, f) => {
     const c = claimed.get(f.figure_id)!
     const r = explainDifference({ value: f.workbook_value, geo: c.geo!, sales: c.sales as Sales, adjustment: c.adjustment as Adjustment, month: c.ref_date })
-    expect(r.chip).toBe(f.chip)
-    expect(r.explained_by).toBe(f.explained_by)
+    const pick = (x: { hypothesis: string; chip: string; expected: number; precision: number; reads_input_as: string; source: string; difference: number; fit: string | null }) =>
+      [x.hypothesis, x.chip, x.expected, x.precision, x.reads_input_as, x.source, x.difference, x.fit]
+    expect(r.candidates.map(pick)).toEqual(f.candidates.map(pick))
+    expect([r.chip, r.explained_by, r.fit, r.ties]).toEqual([f.chip, f.explained_by, f.fit, f.ties])
     expect(r.trusted.value).toBe(f.trusted_value)
   })
 
-  it('explains the $5.7B headline gap as e-commerce added on top', () => {
-    const r = explainDifference({ value: 80993895, geo: 'Canada', sales: 'Total retail sales', adjustment: 'Seasonally adjusted', month: '2026-09' })
-    expect(r.chip).toBe('definition difference')
-    expect(r.difference_thousands).toBe(5682489)
-    expect(r.sentence).toMatch(/adds it a second time/)
+  // One row per cause the engine knows: value, geo, month, sales, chip, cause, fit.
+  const CAUSES: [number, string, string, Sales, string, string | null, string | null][] = [
+    [75311406, 'Canada', '2026-09', TOTAL, 'match', 'same coordinate', 'exact'],
+    [75340101, 'Canada', '2026-09', TOTAL, 'definition difference', 'other adjustment: unadjusted', 'exact'],
+    [80993895, 'Canada', '2026-09', TOTAL, 'definition difference', 'total plus e-commerce, seasonally adjusted', 'exact'],
+    [80827694, 'Canada', '2026-09', TOTAL, 'definition difference', 'total plus e-commerce, unadjusted', 'exact'],
+    [16293287, 'Quebec', '2026-09', TOTAL, 'timing difference', 'earlier month: 2026-08', 'exact'],
+    [16431182, 'Quebec', '2026-08', TOTAL, 'timing difference', 'later month: 2026-09', 'exact'],
+    [75300000, 'Canada', '2026-09', TOTAL, 'match', 'rounded figure printed in The Daily 2026-11-20 ($75.3 billion)', 'exact'],
+    [75311000, 'Canada', '2026-09', TOTAL, 'match', 'rounded figure printed in The Daily 2026-11-20 (75,311 million)', 'exact'],
+    [74567000, 'Canada', '2026-08', TOTAL, 'timing difference', 'first-published figure in The Daily 2026-10-23 (74,567 million), revised since', 'within precision'],
+    [74600000, 'Canada', '2026-08', TOTAL, 'timing difference', 'first-published figure in The Daily 2026-10-23 ($74.6 billion), revised since', 'exact'],
+    [5600000, 'Canada', '2026-08', 'Retail e-commerce sales', 'timing difference', 'first-published figure in The Daily 2026-10-23 ($5.6 billion), revised since', 'within precision'],
+    [75311406000, 'Canada', '2026-09', TOTAL, 'unit error', 'dollars, not thousands', 'exact'],
+    [75311, 'Canada', '2026-09', TOTAL, 'unit error', 'millions, not thousands', 'within precision'],
+    [75.3, 'Canada', '2026-09', TOTAL, 'unit error', 'billions, not thousands', 'within precision'],
+    [28717773, 'Ontario', '2026-09', TOTAL, 'unexplained', null, null],
+    [5682498, 'Canada', '2026-09', 'Retail e-commerce sales', 'unexplained', null, null],
+  ]
+
+  it.each(CAUSES)('%s for %s %s names its cause', (value, geo, month, sales, chip, cause, fit) => {
+    const r = ask(value, geo, month, sales)
+    expect([r.chip, r.explained_by, r.fit]).toEqual([chip, cause, fit])
   })
 
-  it('calls a typo unexplained rather than forcing a cause', () => {
-    const r = explainDifference({ value: 5682498, geo: 'Canada', sales: 'Retail e-commerce sales', adjustment: 'Seasonally adjusted', month: '2026-09' })
-    expect(r.chip).toBe('unexplained')
-    expect(r.explained_by).toBeNull()
-    expect(r.sentence).toMatch(/no known cause fits/)
+  it('every exact table value matches itself exactly (all 990 rows)', () => {
+    for (const row of ROWS) {
+      const r = explainDifference({ value: row.value, geo: row.geo, sales: row.sales, adjustment: row.adjustment, month: row.ref_date })
+      expect([r.explained_by, r.fit], `${row.ref_date} ${row.geo} ${row.sales} ${row.adjustment}`).toEqual(['same coordinate', 'exact'])
+    }
   })
 
-  const aug = { geo: 'Canada', sales: 'Total retail sales' as Sales, adjustment: 'Seasonally adjusted' as Adjustment, month: '2026-08' }
-
-  it('recognises August as first published and says by how much it was revised', () => {
-    const r = explainDifference({ ...aug, value: 74_567_000 })
-    expect(r.chip).toBe('timing difference')
-    expect(r.explained_by).toBe('first-published figure in The Daily 2026-10-23 (74,567 million), revised since')
-    expect(r.sentence).toMatch(/first published on 2026-10-23.*revised since by \+\$147\.5 million/)
+  it('every candidate fits only within its precision plus the tolerance', () => {
+    let seed = 7
+    const rand = () => ((seed = (seed * 48271) % 2147483647) / 2147483647)
+    for (let i = 0; i < 400; i++) {
+      const row = ROWS[Math.floor(rand() * ROWS.length)]
+      const cands = candidates(row.geo, row.sales, row.adjustment, row.ref_date, row.value)
+      const target = cands[Math.floor(rand() * cands.length)]
+      const tol = rand() < 0.5 ? 0 : Math.round(rand() * 2000)
+      for (const offset of [0, target.precision, target.precision + tol, target.precision + tol + 1]) {
+        const value = target.reads_input_as === 'thousands' ? target.expected + offset : row.value
+        const { scored } = decide(value, candidates(row.geo, row.sales, row.adjustment, row.ref_date, value), tol)
+        for (const c of scored) expect(c.fit !== null, c.hypothesis).toBe(c.difference <= c.precision + tol)
+      }
+    }
   })
 
-  it("recognises The Daily's rounded headline at its stated precision", () => {
-    expect(explainDifference({ ...aug, value: 74_600_000 }).explained_by).toBe('first-published figure in The Daily 2026-10-23 ($74.6 billion), revised since')
-    const sep = explainDifference({ ...aug, month: '2026-09', value: 75_300_000 })
-    expect([sep.chip, sep.explained_by]).toEqual(['match', 'rounded figure printed in The Daily 2026-11-20 ($75.3 billion)'])
-    expect(sep.sentence).toMatch(/good to \$50\.0 million either way/)
+  it('never shows $0 for a non-zero difference', () => {
+    for (const k of [0.0004, 0.1, 0.5, 1, 119, 999.999, 1000, 147475, 50000, 5682489, 1_000_000]) {
+      expect(['$0', '$0.0 million', '$0.0 billion']).not.toContain(moneyDiff(k))
+      expect(moneyDiff(-k)).toBe(moneyDiff(k))
+    }
+    let seed = 11
+    const rand = () => ((seed = (seed * 48271) % 2147483647) / 2147483647)
+    for (let i = 0; i < 300; i++) {
+      const row = ROWS[Math.floor(rand() * ROWS.length)]
+      const value = row.value + Math.round((rand() - 0.5) * 10 ** Math.floor(rand() * 7) * 1000) / 1000
+      if (value === row.value) continue
+      const r = explainDifference({ value, geo: row.geo, sales: row.sales, adjustment: row.adjustment, month: row.ref_date, tolerance_thousands: rand() < 0.3 ? 1000 : 0 })
+      expect(r.sentence, `${value}`).not.toMatch(/\$0(\.0)?( million| billion| thousand)?\b(?![.,]\d)/)
+    }
   })
 
-  it('finds a later month filed under an earlier label', () => {
-    const r = explainDifference({ value: 16_431_182, geo: 'Quebec', sales: 'Total retail sales', adjustment: 'Seasonally adjusted', month: '2026-08' })
-    expect([r.chip, r.explained_by]).toEqual(['timing difference', 'later month: 2026-09'])
+  it('reports ties and does not call the same figure printed twice unsettled', () => {
+    const r = ask(86000, 'Northwest Territories', '2026-08')
+    expect([r.chip, r.fit, r.ties]).toEqual(['match', 'exact', ['rounded figure printed in The Daily 2026-11-20 (86 million)']])
+    expect(r.sentence).not.toMatch(/not settled/)
   })
+})
 
-  it('matches a rounded figure only when a tolerance is given, and says it is not exact', () => {
-    const q = { value: 81_000_000, geo: 'Canada', sales: 'Total retail sales' as Sales, adjustment: 'Seasonally adjusted' as Adjustment, month: '2026-09' }
-    expect(explainDifference(q).chip).toBe('unexplained')
-    const r = explainDifference({ ...q, tolerance_thousands: 50_000 })
-    expect([r.explained_by, r.exact]).toEqual(['total plus e-commerce, seasonally adjusted', false])
-    expect(r.sentence).toMatch(/^Not an exact match: it is \$6\.1 million from total plus e-commerce, both seasonally adjusted/)
-  })
-
-  const sep = { geo: 'Canada', sales: 'Total retail sales' as Sales, adjustment: 'Seasonally adjusted' as Adjustment, month: '2026-09' }
-
-  it('lets an exact cause beat a near one: the unadjusted total within a 50,000 tolerance', () => {
-    const r = explainDifference({ ...sep, value: 75_340_101, tolerance_thousands: 50_000 })
-    expect([r.chip, r.explained_by, r.exact]).toEqual(['definition difference', 'other adjustment: unadjusted', true])
+describe('explain_difference: round 2 and round 3 repros', () => {
+  it('75,340,101 with a 50,000 tolerance: the exact unadjusted figure wins', () => {
+    const r = ask(75_340_101, 'Canada', '2026-09', TOTAL, 50_000)
+    expect([r.chip, r.explained_by, r.fit]).toEqual(['definition difference', 'other adjustment: unadjusted', 'exact'])
     expect(r.sentence).toMatch(/^This is the unadjusted figure/)
   })
 
-  it('names the first-published value exactly even when a wide tolerance also takes in the revised print', () => {
-    const r = explainDifference({ ...aug, value: 74_567_000, tolerance_thousands: 200_000 })
-    expect([r.chip, r.explained_by, r.exact]).toEqual(['timing difference', 'first-published figure in The Daily 2026-10-23 (74,567 million), revised since', true])
-    expect(r.sentence).toMatch(/first published on 2026-10-23 \(74,567 million\)\. It was revised since by \+\$147\.5 million/)
-    expect(r.sentence).not.toMatch(/rounded figure/)
+  it('74,567,000 for 2026-08 with a 200,000 tolerance: first published, revised +$147.5 million', () => {
+    const r = ask(74_567_000, 'Canada', '2026-08', TOTAL, 200_000)
+    expect([r.chip, r.explained_by, r.fit]).toEqual(['timing difference', 'first-published figure in The Daily 2026-10-23 (74,567 million), revised since', 'within precision'])
+    expect(r.sentence).toMatch(/^This is August 2026 as first published on 2026-10-23 \(74,567 million\)\. Revised since by \+\$147\.5 million \(74,714,475 minus 74,567,000 thousand\), give or take \$0\.5 million\. Use \$74\.7 billion/)
+    expect(r.caveat).toBe('The first value is known to $0.5 million either way, so the revision is good to that.')
   })
 
-  it('never calls a value $311 million off a rounded-figure match, whatever the tolerance', () => {
-    const r = explainDifference({ ...sep, value: 75_000_000, tolerance_thousands: 1_000_000 })
-    expect([r.chip, r.explained_by, r.exact]).toEqual(['match', 'same coordinate', false])
-    expect(r.sentence).toMatch(/^Not an exact match: it is \$311\.4 million from Statistics Canada's figure, \$75\.3 billion \(75,311,406 thousand\), inside your tolerance of \$1\.0 billion\./)
-    expect(r.sentence).toMatch(/other causes are also inside that tolerance/)
-    expect(r.sentence).not.toMatch(/agrees at that precision|rounded figure/)
+  it('75,000,000 with a 1,000,000 tolerance: not exact, the nearest cause named, and not settled', () => {
+    const r = ask(75_000_000, 'Canada', '2026-09', TOTAL, 1_000_000)
+    expect([r.chip, r.explained_by, r.fit]).toEqual(['timing difference', 'earlier month: 2026-08', 'within tolerance'])
+    expect(r.sentence).toMatch(/^Not an exact match: it is \$285\.5 million \(285,525 thousand\) from the August 2026 figure \(74,714,475 thousand\), inside your tolerance of \$1\.0 billion \(1,000,000 thousand\)\. \d+ other causes are also inside that tolerance, so it does not settle the cause\./)
+    expect(r.also_fit).toContain('same coordinate')
+    expect(r.sentence).not.toMatch(/agrees at that precision/)
   })
 
-  it('still recognises a rounded print within half its last digit when a tolerance is given', () => {
-    const r = explainDifference({ ...sep, value: 75_300_004, tolerance_thousands: 10 })
-    expect([r.chip, r.explained_by, r.exact]).toEqual(['match', 'rounded figure printed in The Daily 2026-11-20 ($75.3 billion)', false])
-    expect(r.sentence).toMatch(/^Not an exact match: it is \$4 thousand from the rounded figure The Daily printed on 2026-11-20/)
+  it('a rounded print within a small tolerance is still not exact', () => {
+    const r = ask(75_300_004, 'Canada', '2026-09', TOTAL, 10)
+    expect([r.chip, r.explained_by, r.fit]).toEqual(['match', 'rounded figure printed in The Daily 2026-11-20 ($75.3 billion)', 'within tolerance'])
+    expect(r.sentence).toMatch(/^Not an exact match: it is \$4,000 from the rounded figure The Daily printed on 2026-11-20/)
+  })
+
+  it('NWT August: 86 million first published against 86,119 thousand is the same within rounding, not a revision', () => {
+    const f = getRetailFigure({ geo: 'Northwest Territories', sales: TOTAL, adjustment: SA, month: '2026-08' })
+    expect(f.first_published).toMatchObject({ millions: 86, revised: false, revision_millions: null })
+    expect(f.first_published_note).toMatch(/the same within rounding in the 2026-11-20 table \(86,119 thousand\)/)
+    expect(f.first_published_note).not.toMatch(/\+0\.1 million|revised since by/)
+  })
+
+  it('75,311,406.1 is $100 off, said exactly', () => {
+    const r = ask(75_311_406.1, 'Canada', '2026-09')
+    expect(r.chip).toBe('unexplained')
+    expect(r.sentence).toMatch(/^Differs from Statistics Canada by \$100 \(75,311,406\.1 against 75,311,406 thousand\)/)
+  })
+
+  it('74,600,000 for 2026-08 is the rounding of the first-published 74,567 million: +$147.5 million, as everywhere else', () => {
+    const r = ask(74_600_000, 'Canada', '2026-08')
+    expect(r.sentence).toMatch(/^This is August 2026 as first published on 2026-10-23 \(\$74\.6 billion\), The Daily's rounding of 74,567 million in the same release\. Revised since by \+\$147\.5 million \(74,714,475 minus 74,567,000 thousand\)/)
+    expect(r.caveat).toBe('The first value is known to $0.5 million either way, so the revision is good to that.')
+  })
+
+  it('75.3 and 75311 are the trusted figure written in billions and millions, with the precision caveat', () => {
+    const b = ask(75.3, 'Canada', '2026-09')
+    expect([b.precision_thousands, b.caveat]).toEqual([50_000, 'Read in billions, the number is good to $50.0 million either way at the digits written.'])
+    expect(b.sentence).toMatch(/written in billions \(75\.3\), not thousands\. At the digits written it agrees, good to \$50\.0 million either way\. In thousands it is 75,311,406\./)
+    const m = ask(75311, 'Canada', '2026-09')
+    expect([m.precision_thousands, m.caveat]).toEqual([500, 'Read in millions, the number is good to $0.5 million either way at the digits written.'])
+    expect(ask(75.4, 'Canada', '2026-09').chip).toBe('unexplained')
+  })
+
+  it('explains the $5.7B headline gap as e-commerce added on top', () => {
+    const r = ask(80993895, 'Canada', '2026-09')
+    expect(r.difference_thousands).toBe(5682489)
+    expect(r.sentence).toMatch(/adds it a second time/)
   })
 })
 

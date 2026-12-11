@@ -116,34 +116,77 @@ def rounded_like(printed_unit: str, thousands: float) -> str:
     return f"${thousands / 1e6:.1f} billion" if printed_unit == "CAD billions" else f"{round(thousands / 1e3):,} million"
 
 
-def revision_note(ref: dict, today_thousands: int, pinned: str) -> str | None:
-    """The note a citation carries when the pinned table no longer agrees with it.
-    lib/retail.ts reads it from printed_figures.json, so the page and the tools say the same thing."""
-    scale, dec = _scale(ref["printed_unit"])
-    if round(today_thousands / scale, dec) == ref["printed"]:
-        return None
-    return (f"Printed before a revision: {shown(ref)} then, {rounded_like(ref['printed_unit'], today_thousands)} "
-            f"at that precision in the {pinned} table.")
+def grouped(x: float) -> str:
+    """147475 -> '147,475'; 1234.5 -> '1,234.5'. Kept to the dollar (three decimals of a thousand)."""
+    x = round(x, 3)
+    return f"{int(x):,}" if x == int(x) else f"{x:,.3f}".rstrip("0")
 
 
-def with_today(ref: dict, today_thousands: int, pinned: str) -> dict:
-    """Add what the printed figure means against the pinned table: the value it
-    stands for, its half-unit precision, whether it agrees at that precision,
-    the note a citation carries when it does not, and the chip and cause
-    explain_difference uses when someone quotes it."""
-    scale, dec = _scale(ref["printed_unit"])
-    note = revision_note(ref, today_thousands, pinned)
-    agrees = note is None
-    first = ref["first_published"] and ref["release_date"] != pinned
-    if agrees:
-        hyp, chip = f"rounded figure printed in The Daily {ref['release_date']} ({shown(ref)})", "match"
-    elif first:
-        hyp, chip = f"first-published figure in The Daily {ref['release_date']} ({shown(ref)}), revised since", "timing difference"
-    else:
-        hyp, chip = f"figure printed in The Daily {ref['release_date']} ({shown(ref)}), revised since", "timing difference"
-    return {**ref, "shown": shown(ref), "printed_thousands": round(ref["printed"] * scale),
-            "half_unit_thousands": round(scale / 10 ** dec / 2), "agrees_with_today": agrees,
-            "note": note, "hypothesis": hyp, "chip": chip}
+def money(thousands: float) -> str:
+    """75311406 -> '$75.3 billion'; 147475 -> '$147.5 million'. For levels, not for differences."""
+    k = abs(thousands)
+    return f"${k / 1e6:.1f} billion" if k >= 1_000_000 else f"${k / 1e3:.1f} million"
+
+
+def money_diff(thousands: float) -> str:
+    """A difference said exactly, never '$0' unless it is zero: 0.1 -> '$100';
+    119 -> '$119,000'; 147475 -> '$147.5 million (147,475 thousand)'. Mirrors moneyDiff in lib/causes.ts."""
+    dollars = round(abs(thousands) * 1000, 2)
+    if dollars == 0:
+        return "$0"
+    if dollars < 1:
+        return "less than $1"
+    if dollars < 1_000_000:
+        return f"${dollars:,.0f}" if dollars == int(dollars) else f"${dollars:,.2f}"
+    return f"{money(thousands)} ({grouped(abs(thousands))} thousand)"
+
+
+def annotate(refs: list[dict], ref_date: str, today_thousands: int, pinned: str) -> list[dict]:
+    """What each printed figure means against the pinned table, by one rule.
+
+    A print stands for anything within half its last digit. A release's value for
+    a figure is its most precise print (a Table 1 cell to the million beats a
+    headline to $0.1 billion), so a headline is that release's rounding of its
+    Table 1 cell when there is one. A revision is claimed only when the table
+    differs from the release's value by more than that value's half unit; inside
+    it the two are the same within rounding.
+
+    `precision_thousands` is how far a quoted number may be from the print and
+    still be that print: half a unit for the release's own value of a revised
+    figure (an older vintage known only to that precision), 0 otherwise (a
+    figure the table or a finer print pins down only explains an exact copy).
+    lib/retail.ts reads these fields from printed_figures.json, so the page,
+    the reconciliation and the tools say the same thing."""
+    out = []
+    for r in refs:
+        scale, dec = _scale(r["printed_unit"])
+        out.append({**r, "shown": shown(r), "printed_thousands": round(r["printed"] * scale),
+                    "half_unit_thousands": round(scale / 10 ** dec / 2)})
+    for r in out:
+        basis = min((b for b in out if b["release_date"] == r["release_date"]), key=lambda b: b["half_unit_thousands"])
+        gap = today_thousands - basis["printed_thousands"]
+        revised = abs(gap) > basis["half_unit_thousands"]
+        first = r["first_published"] and r["release_date"] != pinned
+        if revised:
+            hyp = (f"first-published figure in The Daily {r['release_date']} ({r['shown']}), revised since" if first
+                   else f"figure printed in The Daily {r['release_date']} ({r['shown']}), revised since")
+            by = (f"Revised since by {'+' if gap >= 0 else '-'}{money(gap)} ({today_thousands:,} minus "
+                  f"{basis['printed_thousands']:,} thousand), give or take {money(basis['half_unit_thousands'])}.")
+            note = (f"Printed before a revision: {r['shown']} then, {rounded_like(r['printed_unit'], today_thousands)} "
+                    f"at that precision in the {pinned} table."
+                    + ("" if basis is r else f" It rounds {basis['shown']} ({basis['id']}) in the same release.") + f" {by}")
+            explain = (f"This is {month_name(ref_date)} as {'first published' if first else 'printed'} on {r['release_date']} ({r['shown']})"
+                       + ("" if basis is r else f", The Daily's rounding of {basis['shown']} in the same release") + f". {by}")
+        else:
+            hyp, note = f"rounded figure printed in The Daily {r['release_date']} ({r['shown']})", None
+            explain = (f"This is the rounded figure The Daily printed on {r['release_date']} ({r['shown']}), good to "
+                       f"{money(r['half_unit_thousands'])} either way. It agrees with the {pinned} table at that precision.")
+        own = revised and r["half_unit_thousands"] == basis["half_unit_thousands"]
+        r.update({"revision_thousands": gap if revised else None,
+                  "revision_precision_thousands": basis["half_unit_thousands"] if revised else None, "agrees_with_today": not revised,
+                  "precision_thousands": r["half_unit_thousands"] if own else 0,
+                  "note": note, "explain": explain, "hypothesis": hyp, "chip": "timing difference" if revised else "match"})
+    return out
 
 
 def printed_figures(t, releases: dict) -> list[dict]:
@@ -151,7 +194,7 @@ def printed_figures(t, releases: dict) -> list[dict]:
     pinned = pinned_release(releases)
     out = []
     for r in t[t.adjustment == SA].itertuples():
-        for ref in refs_for(releases, r.geo, r.sales, r.adjustment, r.ref_date):
+        for ref in annotate(refs_for(releases, r.geo, r.sales, r.adjustment, r.ref_date), r.ref_date, int(r.value), pinned):
             out.append({"geo": r.geo, "sales": r.sales, "adjustment": r.adjustment, "ref_date": r.ref_date,
-                        "today_thousands": int(r.value), **with_today(ref, int(r.value), pinned)})
+                        "today_thousands": int(r.value), **ref})
     return out

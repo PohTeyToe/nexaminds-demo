@@ -181,10 +181,10 @@
       "display": "20",
       "source": "faithful to the October release, which its own Table 1 confirms; the 2026-11-20 table differs"
     },
-    "differs_likely_revised": {
+    "revised_by_rounding": {
       "value": 2,
       "display": "2",
-      "source": "faithful to the October text; they differ from the 2026-11-20 table, likely revised, with no first-release table to confirm"
+      "source": "faithful to the October text; the 2026-11-20 table is outside what the printed figure stands for (half its last digit), so rounding alone shows the revision; no first-release table gives the exact first value"
     },
     "fail": {
       "value": 0,
@@ -278,11 +278,11 @@
     },
     "pipeline_tests": {
       "value": {
-        "passed": 31,
+        "passed": 75,
         "failed": 0,
         "skipped": 0
       },
-      "display": "31 passed, 0 failed",
+      "display": "75 passed, 0 failed",
       "source": "data/pipeline_test_results.json (python -m pytest tests)"
     }
   }

@@ -1,12 +1,25 @@
 """Every path the pipeline reads or writes, in one place."""
+import os
 from pathlib import Path
 
 PIPELINE = Path(__file__).resolve().parents[1]
 DEMO = PIPELINE.parent
-DATA = DEMO / "data"
-AI = DATA / "ai"
-SOURCES = DATA / "sources"
-DELTA = DATA / "delta" / "statcan_20100056_retail_subset"
+
+# run.py builds into a staging copy of data/ and publishes it only once the
+# build passes; this variable points the pipeline tests it runs at that copy.
+DATA_ENV = "FIGCHECK_DATA"
+
+
+def use_data_dir(data: Path) -> None:
+    """Point DATA and the paths under it at `data`."""
+    global DATA, AI, SOURCES, DELTA
+    DATA = Path(data)
+    AI = DATA / "ai"
+    SOURCES = DATA / "sources"
+    DELTA = DATA / "delta" / "statcan_20100056_retail_subset"
+
+
+use_data_dir(os.environ.get(DATA_ENV) or DEMO / "data")
 
 CACHE = PIPELINE / "cache"          # raw downloads, git-ignored
 CONTRACT = PIPELINE / "contract" / "retail_sales.yaml"

@@ -41,7 +41,7 @@ const figureOut = z.object({
     table: z.string(), vector: z.string(), coordinate: z.string(), csv_file: z.string(), csv_line: z.number(),
     delta_version: z.number(), retrieved_utc: z.string(), as_released: z.string(),
   }),
-  first_published: z.object({ release: z.string(), column: z.string(), millions: z.number(), revision_millions: z.number(), note: z.string() }).nullable(),
+  first_published: z.object({ release: z.string(), column: z.string(), millions: z.number(), revised: z.boolean(), revision_millions: z.number().nullable(), note: z.string() }).nullable(),
   first_published_note: z.string(),
   daily: z.array(dailyOut),
   daily_note: z.string().nullable(),
@@ -103,11 +103,12 @@ export function createServer() {
     {
       title: 'Explain why a number differs from the official figure',
       description:
-        'Given a value someone quotes (in CAD thousands) and the figure it claims to be, test the known causes in a fixed order: ' +
-        'the other seasonal adjustment, e-commerce added on top of a total that already contains it, an earlier or later month filed under this one, ' +
-        'the figure as The Daily printed it (a rounded headline, or the first-published value before a revision), ' +
-        'and dollars entered where thousands were declared. Returns a chip (match, definition difference, timing difference, unit error ' +
-        'or unexplained), the cause, the official figure and one plain sentence a business user can act on.',
+        'Given a value someone quotes (in CAD thousands) and the figure it claims to be, test every known cause against one rule: ' +
+        'the official figure, the other seasonal adjustment, e-commerce added on top of a total that already contains it, an earlier or later month filed under this one, ' +
+        'every figure The Daily printed for it (a rounded headline, or the first-published value before a revision), ' +
+        'and the number written in dollars, millions or billions where thousands were declared. Each cause carries the precision its value is known to. ' +
+        'Returns a chip (match, definition difference, timing difference, unit error or unexplained), the cause, how it fits ' +
+        '(exact, within precision or within tolerance) with a caveat, any ties, the official figure and one plain sentence a business user can act on.',
       inputSchema: z.object({
         value: z.number().describe('The quoted value in CAD thousands, exactly as written (e.g. 80993895 for a cell that says 80,993,895)'),
         geo: geoIn,
@@ -115,7 +116,7 @@ export function createServer() {
         adjustment: adjustmentIn,
         month: monthIn,
         tolerance_thousands: z.number().min(0).max(1_000_000).optional()
-          .describe('How far off still counts as the same number. Default 0 (exact). A cause that fits exactly always wins; a fit only within the tolerance is reported as not exact. A rounded headline typed as printed (74600000 for "$74.6 billion") is recognised without a tolerance.'),
+          .describe('How far off, in CAD thousands, still counts as the same number, on top of each cause\'s own precision. Default 0. An exact fit beats a fit at a cause\'s precision, which beats one that needs the tolerance. A rounded headline typed as printed (74600000 for "$74.6 billion") or written in billions (75.3) is recognised without a tolerance.'),
       }),
       outputSchema: z.object({
         claimed: z.object({ geo: z.string(), sales: z.string(), adjustment: z.string(), month: z.string(), value: z.number(), unit: z.literal('CAD thousands') }),
@@ -123,9 +124,16 @@ export function createServer() {
         difference_thousands: z.number(),
         chip: z.enum(['match', 'definition difference', 'timing difference', 'unit error', 'unexplained']),
         explained_by: z.string().nullable(),
-        exact: z.boolean(),
+        fit: z.enum(['exact', 'within precision', 'within tolerance']).nullable(),
+        precision_thousands: z.number().nullable(),
+        caveat: z.string().nullable(),
+        ties: z.array(z.string()),
+        also_fit: z.array(z.string()),
         sentence: z.string(),
-        candidates: z.array(z.object({ hypothesis: z.string(), chip: z.string(), expected: z.number(), difference: z.number(), csv_lines: z.array(z.number()) })),
+        candidates: z.array(z.object({
+          hypothesis: z.string(), chip: z.string(), expected: z.number(), precision: z.number(), reads_input_as: z.string(),
+          source: z.string(), csv_lines: z.array(z.number()), difference: z.number(), fit: z.string().nullable(),
+        })),
         tolerance_thousands: z.number(),
       }),
       annotations: { readOnlyHint: true, openWorldHint: false },
@@ -134,9 +142,10 @@ export function createServer() {
       try {
         const r = explainDifference({ value, geo, sales: SALES[sales], adjustment: ADJ[adjustment ?? 'seasonally_adjusted'], month: monthOr(month), tolerance_thousands })
         const text = [
-          `Chip: ${r.chip}${r.explained_by ? ` (${r.explained_by}${r.exact ? '' : ', within tolerance, not exact'})` : ''}.`,
+          `Chip: ${r.chip}${r.explained_by ? ` (${r.explained_by}; fits ${r.fit === 'exact' ? 'exactly' : r.fit})` : ''}.`,
           r.sentence,
-          `Quoted ${value.toLocaleString('en-US')} vs official ${r.trusted.value.toLocaleString('en-US')} CAD thousands (difference ${r.difference_thousands.toLocaleString('en-US')}).`,
+          ...(r.caveat ? [`Caveat: ${r.caveat}`] : []),
+          `Quoted ${value.toLocaleString('en-US', { maximumFractionDigits: 6 })} vs official ${r.trusted.value.toLocaleString('en-US')} CAD thousands (difference ${r.difference_thousands.toLocaleString('en-US', { maximumFractionDigits: 6 })}).`,
           '',
           'Official figure:',
           figureText(r.trusted),

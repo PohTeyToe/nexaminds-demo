@@ -5,7 +5,7 @@ const GEOS = ['Canada', 'Newfoundland and Labrador', 'Prince Edward Island', 'No
   'Manitoba', 'Saskatchewan', 'Alberta', 'British Columbia', 'Yukon', 'Northwest Territories', 'Nunavut']
 
 const DEPLOYED = 'https://nexaminds-demo.vercel.app/mcp'
-const isLocal = () => /^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname)
+const isLocal = () => ['localhost', '127.0.0.1'].includes(window.location.hostname)
 /** The endpoint this page is served next to; a local copy shows the deployed URL to connect to. */
 const endpoint = () => (isLocal() ? DEPLOYED : `${window.location.origin}/mcp`)
 
@@ -91,7 +91,7 @@ function TryIt() {
         </label>
         <button className="btn" disabled={busy}>{busy ? 'Calling...' : 'Call the tool'}</button>
       </form>
-      {tool === 'explain_difference' && <p id="value-hint" className="small muted mt-1">80993895 is the workbook's September headline. Try 16293287 with Quebec, 2483055000 with Manitoba, or 74567000 with month 2026-08.</p>}
+      {tool === 'explain_difference' && <p id="value-hint" className="small muted mt-1">80993895 is the workbook's September headline. Try 16293287 with Quebec, 2483055000 with Manitoba, 75.3 (billions), or 74600000 with month 2026-08.</p>}
       {err && <p className="err" role="alert">{err}</p>}
       {out && (
         <div className="mt-1" aria-live="polite">
@@ -128,8 +128,9 @@ export function Agents() {
           <h3 className="sub">Two domain tools, no SQL</h3>
           <p><code>get_retail_figure</code> returns the value with its unit, definition, release status (never "final"), CSV line, first-published
             value and the sentences in The Daily that print it. The output schema requires every one of those.</p>
-          <p><code>explain_difference</code> runs the reconciliation's causes, a rounded headline and a pre-revision value included, and returns a
-            chip and one plain sentence.</p>
+          <p><code>explain_difference</code> builds the reconciliation's candidate table (a rounded headline, a pre-revision value and a number
+            written in millions or billions included), each cause with the precision its value is known to, and applies one rule. It returns a chip,
+            how the number fits, a precision caveat and one plain sentence.</p>
           <p className="small muted">No run-SQL tool: callers name a figure, the server finds it.</p>
         </div>
         <div className="prose">

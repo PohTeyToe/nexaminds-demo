@@ -51,7 +51,7 @@ export function Profile() {
       <p className="prose">
         {claudeRunLine} It got the workbook without its MOCK banner and the contract without its checks. <b>That contract says e-commerce sits
         inside the total and must never be added to it, so Claude's catch of the double count was guided</b>, and is not scored. Neither are grain,
-        keys and the time convention, which the contract also gave. Its time convention calls earlier months final: wrong, but copied from an error in our contract at the time.
+        keys and the time convention, which the contract also gave. Its time convention calls earlier months final: wrong, but copied from an error in my contract at the time.
       </p>
 
       <Tally items={[
@@ -131,7 +131,7 @@ export function Profile() {
   )
 }
 
-type Status = 'all' | 'pass' | 'revised' | 'differs, likely revised' | 'not in table' | 'fail'
+type Status = 'all' | 'pass' | 'revised' | 'revised, shown by rounding' | 'not in table' | 'fail'
 
 /** 75.3 in "CAD billions" -> "$75.3 billion"; 0.8 "percent" -> "0.8%". */
 function shown(v: number | null, unit: string): string {
@@ -145,7 +145,7 @@ export function Extraction() {
   const s = extraction.summary
   const [filter, setFilter] = useState<Status>('all')
   const rows = extraction.figures.filter(f => filter === 'all' || f.status === filter)
-  const opts: [Status, number][] = [['all', s.extracted], ['pass', s.pass], ['revised', s.revised], ['differs, likely revised', s.differs_likely_revised], ['not in table', s.not_in_table], ['fail', s.fail]]
+  const opts: [Status, number][] = [['all', s.extracted], ['pass', s.pass], ['revised', s.revised], ['revised, shown by rounding', s.revised_by_rounding], ['not in table', s.not_in_table], ['fail', s.fail]]
   return (
     <>
       <p className="prose">
@@ -157,13 +157,15 @@ export function Extraction() {
         { k: 'sentence found verbatim', v: `${s.faithful_to_text} of ${s.extracted}` },
         { k: `equal the 2026-11-20 table, of ${s.checked_against_table}`, v: s.pass },
         { k: 'revised since', v: s.revised },
-        { k: 'differ, likely revised (no first-release table to confirm)', v: s.differs_likely_revised },
+        { k: 'revised, shown by rounding', v: s.revised_by_rounding },
         { k: 'failed', v: s.fail },
       ]} />
       <p className="prose small muted">
-        The {s.revised} revised figures are August as the October release printed it, confirmed by that release's own Table 1. The{' '}
-        {s.differs_likely_revised} that differ are August e-commerce, which The Daily prints only in its text. {s.not_in_table} more are outside this
-        table (core retail, volume, the advance estimate, two cities).
+        The {s.revised} revised figures are August as the October release printed it, confirmed by that release's own Table 1. The other{' '}
+        {s.revised_by_rounding} are August e-commerce, which The Daily prints only in its text, so no table gives the first value. Rounding alone
+        shows the revision: "$5.6 billion" stands for $5.55 to $5.65 billion and the 2026-11-20 table has $5.69 billion (5,692,241 thousand); "1.1%"
+        stands for 1.05% to 1.15% and the table gives 1.29%. {s.not_in_table} more are outside this table (core retail, volume, the advance
+        estimate, two cities).
       </p>
       <details className="mt-1">
         <summary>All {s.extracted} figures with their source sentences</summary>

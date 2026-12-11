@@ -81,6 +81,12 @@ function Cite({ d }: { d: Trace['daily'][number] }) {
 
 const capital = (s: string) => s[0].toUpperCase() + s.slice(1)
 
+/** A cell's claimed coordinate, in the same field order for every cell; fields outside the list follow. */
+const CLAIM_ORDER = ['geo', 'measure', 'sales', 'adjustment', 'ref_date', 'unit']
+const rank = (k: string) => (CLAIM_ORDER.includes(k) ? CLAIM_ORDER.indexOf(k) : CLAIM_ORDER.length)
+const claims = (c: Record<string, string | undefined>) =>
+  Object.entries(c).sort(([a], [b]) => rank(a) - rank(b)).map(([, v]) => v).join(' | ')
+
 /** Citations in order, each revision note shown once, after the last citation that carries it
  * (The Daily's sentence and headline box print the same figure). */
 function Citations({ list }: { list: Trace['daily'] }) {
@@ -135,23 +141,24 @@ function TraceView({ f, at }: { f: Figure; at: Ref<HTMLElement> }) {
           <dl className="kv">
             <dt>Cell</dt><dd><code>{t.workbook_cell.cell}</code>{t.workbook_cell.formula && <> holds <code>{t.workbook_cell.formula}</code></>}
               {refCell?.formula && <>, and <code>{refCell.figure_id}</code> holds <code>{refCell.formula}</code></>}</dd>
-            <dt>Claims</dt><dd>{Object.values(wb.claimed).join(' | ')}</dd>
+            <dt>Claims</dt><dd>{claims(wb.claimed)}</dd>
           </dl>
         </li>
         <li>
           <div className="hop-title">Transform <span>{t.transform.engine}</span></div>
-          <p className="small mt-1">One query lists every known cause; code takes the first exact match.</p>
+          <p className="small mt-1">One query lists every known cause and the precision its value is known to. One rule picks: an exact fit first, then a fit within that precision, then the smallest difference.</p>
           <details>
             <summary>What the code tried ({f.candidates.length} candidates)</summary>
             <div className="table-wrap">
-              <table className="data">
-                <thead><tr><th>Cause tried</th><th className="num">Expected</th><th className="num">Off by</th></tr></thead>
+              <table className="data stack cards">
+                <thead><tr><th>Cause tried</th><th className="num">Expected</th><th className="num">Known to</th><th className="num">Off by</th></tr></thead>
                 <tbody>
                   {f.candidates.map(c => (
                     <tr key={c.hypothesis} className={c.hypothesis === hit && f.chip !== 'match' ? 'is-miss' : undefined}>
-                      <td>{capital(causePhrase(c.hypothesis))}{c.hypothesis === hit && <b> (fits)</b>}</td>
-                      <td className="num">{fmt(f, c.expected)}</td>
-                      <td className="num">{f.unit === 'ratio' ? c.difference.toFixed(6) : n(c.difference)}</td>
+                      <td>{capital(causePhrase(c.hypothesis))}{c.fit && <b> ({c.hypothesis === hit ? 'fits' : 'also fits'}{c.fit === 'exact' ? '' : `, ${c.fit}`})</b>}</td>
+                      <td data-k="Expected" className="num">{fmt(f, c.expected)}</td>
+                      <td data-k="Known to" className="num">{c.precision === 0 ? 'exact' : `± ${n(c.precision)}`}</td>
+                      <td data-k="Off by" className="num">{f.unit === 'ratio' ? c.difference.toFixed(6) : n(c.difference)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -207,6 +214,8 @@ export function Reconcile({ selected, onSelect }: { selected: string; onSelect: 
       if (right > wrap.scrollLeft) wrap.scrollLeft = right
       else if (cell.offsetLeft < wrap.scrollLeft) wrap.scrollLeft = cell.offsetLeft
     }
+    // On a wide screen the trace scrolls inside itself: start each new cell's trace at its top.
+    if (traceRef.current) traceRef.current.scrollTop = 0
   }, [selected])
   // On a phone the trace sits below all four sheets: bring it up after every tap,
   // including a tap on the cell that is already selected (Summary!B5 on load).

@@ -108,6 +108,8 @@ def revision_check(t: pd.DataFrame, releases: dict, delta_version: int) -> dict:
                 "first_published_millions": first, "today_thousands": int(now["value"]),
                 "today_millions": round(now["value"] / 1000, 3),
                 "revision_millions": round(now["value"] / 1000 - first, 3),
+                # Claimed only beyond the first value's half million: inside it the two are the same within rounding.
+                "revised": abs(int(now["value"]) - first * 1000) > 500,
                 "revision_pct": round((now["value"] / 1000 / first - 1) * 100, 3),
                 "trace_today": _trace(now, delta_version),
             })
@@ -138,15 +140,28 @@ def revision_check(t: pd.DataFrame, releases: dict, delta_version: int) -> dict:
             "precision_note": "The first-published value is known to the nearest million (Table 1 of the October release), so the revision is accurate to about half a million dollars.",
             "values_match": can_aug["revision_millions"] == 0,
         },
-        "ecommerce_august": {
-            "first_published_text": ecom_oct["text"], "first_published_billions": _num(r"to \$([\d.]+) billion", ecom_oct["text"]),
-            "today_thousands": int(ecom_now["value"]), "today_billions_rounded": round(ecom_now["value"] / 1e6, 1),
-            "note": "The Daily gives e-commerce only in billions, so the revision is visible only at that precision.",
-        },
+        "ecommerce_august": _ecommerce_august(ecom_oct, int(ecom_now["value"])),
         "by_geography": rows,
         "not_first_published": not_first,
         "latest_month": {"ref_date": latest, "release_status": "provisional",
                          "evidence": f"The Daily 2026-11-20, Table 1 column '{latest_col}' (p = preliminary)",
                          "next_release_sentence": next_release["text"]},
         "today_matches_nov_release": int(nov_t1_can[nov_aug_col].replace(",", "")) == round(can_aug["today_thousands"] / 1000),
+    }
+
+
+def _ecommerce_august(sentence: dict, today: int) -> dict:
+    """August e-commerce was first printed only as "$5.6 billion", good to $50 million either way.
+    The table is outside that range, so rounding alone shows it was revised."""
+    first = _num(r"to \$([\d.]+) billion", sentence["text"])
+    gap = today - round(first * 1e6)
+    revised = abs(gap) > 50_000
+    return {
+        "first_published_text": sentence["text"], "first_published_billions": first,
+        "today_thousands": today, "today_billions_rounded": round(today / 1e6, 1),
+        "revised": revised, "revision_thousands": gap if revised else None,
+        "note": (f"The Daily gives e-commerce only in billions. ${first} billion stands for ${first - 0.05:.2f} to ${first + 0.05:.2f} billion "
+                 f"and the 2026-11-20 table has {today:,} thousand, so rounding alone shows it was revised: by "
+                 f"{'+' if gap >= 0 else '-'}{daily_refs.money(gap)}, give or take $50.0 million.") if revised else
+                f"The Daily gives e-commerce only in billions; the 2026-11-20 table agrees with ${first} billion within rounding.",
     }

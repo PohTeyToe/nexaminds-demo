@@ -76,7 +76,7 @@ def build(trusted_figs, wb, recon, revision, mapping_v, tests_v, extraction_v, r
             "checked_against_table": item(es["checked_against_table"], str(es["checked_against_table"]), "figures whose series is in the table subset"),
             "pass": item(es["pass"], f"{es['pass']} of {es['checked_against_table']}", "equal the 2026-11-20 table at The Daily's precision"),
             "revised": item(es["revised"], str(es["revised"]), "faithful to the October release, which its own Table 1 confirms; the 2026-11-20 table differs"),
-            "differs_likely_revised": item(es["differs_likely_revised"], str(es["differs_likely_revised"]), "faithful to the October text; they differ from the 2026-11-20 table, likely revised, with no first-release table to confirm"),
+            "revised_by_rounding": item(es["revised_by_rounding"], str(es["revised_by_rounding"]), "faithful to the October text; the 2026-11-20 table is outside what the printed figure stands for (half its last digit), so rounding alone shows the revision; no first-release table gives the exact first value"),
             "fail": item(es["fail"], str(es["fail"]), "not in the release text or not equal to the table"),
             "faithful_to_text": item(es["faithful_to_text"], f"{es['faithful_to_text']} of {es['extracted']}", "sentence found verbatim, the unit fits the measure, and the number is in it in that unit"),
         },

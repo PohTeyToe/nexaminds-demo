@@ -3,12 +3,18 @@
     .venv/Scripts/python run.py            # reuse cached downloads and saved Claude outputs
     .venv/Scripts/python run.py --refresh  # download the sources again first
     .venv/Scripts/python run.py --ai       # also re-run the three Claude CLI steps
+    .venv/Scripts/python run.py --accept-new-release YYYY-MM-DD  # take StatCan's changed zip as that release
 
-Writes only under ../data (and generated/ here)."""
+The build runs in a copy of ../data (cache/staging). Only when it passes are the
+files it added or changed copied into ../data; otherwise ../data is left as it
+was. Also writes generated/ here."""
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
+import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -29,7 +35,7 @@ def pipeline_tests() -> dict:
     """Run tests/ (the pipeline's own tests) in a separate process and summarize."""
     xml = paths.CACHE / "pipeline_tests.xml"
     p = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider", f"--junitxml={xml}"],
-                       cwd=paths.PIPELINE, capture_output=True, text=True)
+                       cwd=paths.PIPELINE, capture_output=True, text=True, env={**os.environ, paths.DATA_ENV: str(paths.DATA)})
     cases = []
     for tc in ET.parse(xml).getroot().iter("testcase"):
         outcome = "failed" if tc.find("failure") is not None or tc.find("error") is not None else (
@@ -39,15 +45,67 @@ def pipeline_tests() -> dict:
     return {"command": "python -m pytest tests", "exit_code": p.returncode, "counts": count, "tests": cases}
 
 
+def _hashes(root) -> dict:
+    return {f.relative_to(root).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest()
+            for f in root.rglob("*") if f.is_file()}
+
+
+def stage():
+    """Copy data/ to cache/staging and point the pipeline at the copy.
+    Returns the copy and the hash of each file in it before the build."""
+    staging = paths.CACHE / "staging"
+    if staging.exists():
+        shutil.rmtree(staging)
+    shutil.copytree(paths.DATA, staging)
+    paths.use_data_dir(staging)
+    return staging, _hashes(staging)
+
+
+def publish(staging, before: dict, data) -> list[str]:
+    """Copy into data/ each file the build added or changed. Files it did not
+    touch are left alone, so an edit made to data/ meanwhile is kept."""
+    changed = sorted(rel for rel, h in _hashes(staging).items() if before.get(rel) != h)
+    for rel in changed:
+        (data / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(staging / rel, data / rel)
+    return changed
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--refresh", action="store_true", help="download the sources again")
+    ap.add_argument("--accept-new-release", metavar="YYYY-MM-DD",
+                    help="refresh, and accept a StatCan zip that differs from the pinned one as this release of "
+                         "The Daily (must be the latest in figcheck/paths.py RELEASES); records its sha256, "
+                         "retrieval time and release date in data/sources/retrieval.json")
     ap.add_argument("--ai", action="store_true", help="re-run the Claude CLI steps (costs a few model calls)")
     args = ap.parse_args(argv)
     paths.ensure_dirs()
+    data = paths.DATA
+    staging, before = stage()
+    try:
+        ok = build(args)
+    except sources.RefreshRefused as e:
+        print(f"REFUSED: {e}")
+        return 2
+    finally:
+        paths.use_data_dir(data)
+    if not ok:
+        print(f"PROBLEM: see trusted test results, trusted_figures.json or pipeline_test_results.json in {staging}. "
+              "Nothing under data/ was changed.")
+        return 1
+    changed = publish(staging, before, data)
+    shutil.rmtree(staging)
+    print(f"OK: {len(changed)} files under data/ added or changed")
+    return 0
 
+
+def build(args) -> bool:
+    """Every step, writing into paths.DATA (the staging copy). True when the
+    trusted table passes its data tests, every trusted figure equals The Daily
+    and the pipeline tests pass."""
     print("1/9 sources")
-    manifest = sources.fetch_all(refresh=args.refresh)
+    manifest = sources.fetch_all(refresh=args.refresh, accept_release=args.accept_new_release)
     releases_raw = sources.build_daily_outputs(manifest)
 
     print("2/9 subset and Delta table")
@@ -126,9 +184,7 @@ def main(argv=None) -> int:
     s = results["summary"]
     print(f"trusted: {s['trusted']}; workbook failures caught by: {', '.join(s['workbook_failed_tests'])}")
     print(f"pipeline tests: {pt['counts']}")
-    ok = s["trusted"]["failed"] == 0 and trusted_figs["all_equal_daily"] and pt["exit_code"] == 0
-    print("OK" if ok else "PROBLEM: see trusted test results, trusted_figures.json or pipeline_test_results.json")
-    return 0 if ok else 1
+    return s["trusted"]["failed"] == 0 and trusted_figs["all_equal_daily"] and pt["exit_code"] == 0
 
 
 if __name__ == "__main__":

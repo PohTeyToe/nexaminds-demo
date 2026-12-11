@@ -32,8 +32,10 @@ export interface Figure {
   unit: 'CAD thousands' | 'ratio'
   chip: Chip
   explained_by: string | null
+  fit: 'exact' | 'within precision' | 'within tolerance' | null
+  ties: string[]
   sentence: string
-  candidates: { hypothesis: string; chip: string; expected: number; difference: number; csv_lines: number[] }[]
+  candidates: { hypothesis: string; chip: string; expected: number; precision: number; reads_input_as: string; source: string; difference: number; fit: string | null; csv_lines: number[] }[]
   trace: Trace
 }
 

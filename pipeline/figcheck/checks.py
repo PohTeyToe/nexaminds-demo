@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 import duckdb
+import numpy as np
 import pandas as pd
 
 TOTAL, ECOM, SA, NSA = "Total retail sales", "Retail e-commerce sales", "Seasonally adjusted", "Unadjusted"
@@ -41,23 +42,30 @@ def pattern(df, col, regex):
     return df[~df[col].astype(str).map(lambda v: bool(rx.match(v)))]
 
 
+def _number(df, col):
+    """The column as finite numbers. Anything else becomes NaN: text ('oops'),
+    'nan', and infinities ('inf', 'Infinity', float('inf')), which parse as
+    numbers but are never a real figure and pass a comparison like v >= 0."""
+    v = pd.to_numeric(df[col], errors="coerce")
+    return v.where(np.isfinite(v))
+
+
 def _not_numeric(df, col):
-    """Present but not a number ('oops'): coercion turns it into NaN, which every
-    numeric comparison would silently pass. Blanks are left to `required`."""
+    """Present but not a finite number: every numeric comparison would silently
+    pass the NaN `_number` gives it. Blanks are left to `required`."""
     raw = df[col]
     present = raw.notna() & (raw.astype(str).str.strip() != "")
-    return present & pd.to_numeric(raw, errors="coerce").isna()
+    return present & _number(df, col).isna()
 
 
 def min_value(df, col, minimum):
     _need(df, col)
-    v = pd.to_numeric(df[col], errors="coerce")
-    return df[_not_numeric(df, col) | (v < minimum)]
+    return df[_not_numeric(df, col) | (_number(df, col) < minimum)]
 
 
 def integer(df, col):
     _need(df, col)
-    v = pd.to_numeric(df[col], errors="coerce")
+    v = _number(df, col)
     return df[_not_numeric(df, col) | (v.notna() & (v != v.round()))]
 
 

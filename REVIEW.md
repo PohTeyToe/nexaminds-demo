@@ -86,3 +86,66 @@ Findings judged by the lead from a Codex read, a hiring-manager read and a brows
 ### Checks after the fixes
 
 Pipeline tests 31 passed. Site tests 63 passed. `ci_check.py`: trusted table 40 of 40, workbook fails 7 tests, seeded faults caught 16 of 17, outcomes equal the committed results. Build clean. Served with `vite preview` and clicked at 1440x900 and 390x844: first tap on `Summary!B5` on a phone (trace scrolled to the top), `Canada!B9` citations and notes, profile time row, extraction tally, revision ledger, kept test, the nav at section 6, and the form with ",", ", ,", 74,567,000 for 2026-08 and an empty month. The three tolerance repros by curl. No console errors. Screenshots: `_review_screenshots/fix-r2-*.png`.
+
+## Round 3 (2026-12-11): redesign of the cause engine
+
+Browser QA and the hiring-manager read said ship. Codex said fix. The code behind `explain_difference` and `get_retail_figure` had now produced bugs in three straight rounds (round 2: tolerance ranking, rounded-figure precision; round 3: rounding read as a revision, a decimal difference shown as "$0.0 million", inputs in millions or billions not recognised). So it was redesigned instead of patched.
+
+### Round 3 findings
+
+- **E1. Rounding called a revision.** Northwest Territories August, first published at 86 million and now 86,119 thousand, was "revised since by +0.1 million". A 119 thousand gap is inside the half million the first value is rounded to.
+- **E2. Differences formatted as $0.** 75,311,406.1 against 75,311,406 said "$0.0 million"; it is $100.
+- **E3. The rounded August headline gave a different revision.** 74,600,000 for 2026-08 said +$114.5 million (against 74,600,000). "$74.6 billion" is The Daily's rounding of its own Table 1 value, 74,567 million, so the revision is +$147.5 million, as everywhere else.
+- **E4. 75.3 and 75311**, the September figure as The Daily prints it in billions and millions, came back unexplained.
+- **E5. Codex: numeric checks passed inf and "Infinity"** (`checks.py`).
+- **E6. Codex: `run.py --refresh` downloaded StatCan's mutable latest zip, still attributed it to the 2026-11-20 release, and overwrote outputs before validation could fail.**
+- **E7. Codex: the desktop trace kept its scroll position** when another cell was picked.
+- **E8. QA and hiring manager:** the August revision table hid its revision column at 390px; the trace's "What the code tried" table wrapped one word per line on a phone; Canada!C9 said "Printed before a revision" while the extraction section said "likely revised"; "$" missing in "+147.5 million"; the trace's "Claims" fields in a different order per cell; Back on desktop landed mid-scroll; the "For a retailer's own books..." paragraph on the first screen; "our contract"; the section 4 label; the first-screen badge; the tool's next-release note; the localhost line.
+
+### The redesign
+
+One candidate table and one rule, the same in `lib/causes.ts` + `lib/retail.ts` (the tools) and `pipeline/figcheck/reconcile.py` (the DuckDB reconciliation).
+
+- **Candidate:** a cause, its chip, the value it would give in exact thousands, the precision that value is known to, how it reads the quoted number (as thousands, dollars, millions or billions) and its source (a CSV line or The Daily). The table holds Statistics Canada's figure, the other adjustment, total plus e-commerce (both adjustments), months up to 3 either way, every figure The Daily printed for the coordinate, and the number read as dollars, millions or billions.
+- **Precision:** 0 for a table value. A number read as millions or billions is good to half its last typed digit (75.3 read as billions: $50.0 million). A printed figure: half its last digit for the one value a release gives that we know no better (a revised first-published Table 1 cell, 74,567 million: $0.5 million; August e-commerce, printed only as "$5.6 billion": $50.0 million); 0 for a print the table or a finer print in the same release pins down, so it explains only an exact copy of itself. Without that, any typo within half a million of a Table 1 cell would have been called a match: Ontario's 28,717,773 against "28,718 million" is the case, and it stays unexplained.
+- **Rule:** a candidate fits when |number - candidate| <= its precision + the caller's tolerance. An exact fit (precision 0, difference 0) beats a fit within precision, which beats a fit that needs the tolerance; then the smallest difference wins; candidates at the same difference are ties and are reported. Ties of the same figure printed twice (Northwest Territories' 86 million in both releases) are listed but do not make the answer "not settled".
+- **Revisions:** `daily_refs.annotate` decides once, for the page, the reconciliation and the tools. A release's value for a figure is its most precise print. A revision is claimed only when the table differs from that value by more than its half unit; otherwise it is "the same within rounding". It writes each print's hypothesis, chip, precision, revision, citation note and explaining sentence into `printed_figures.json`; the tools read them from there.
+- **Output:** `explain_difference` now returns `fit`, `precision_thousands`, `caveat`, `ties` and `also_fit`, every candidate with its precision, source and fit, and the sentence states the precision. `get_retail_figure`'s `first_published` has `revised` and a nullable `revision_millions`. Differences are said exactly (`moneyDiff` / `money_diff`): "$100", "$4,000", "$147.5 million (147,475 thousand)", never "$0" for a real difference.
+
+**Deleted:** the chip-priority ranking (`PRIORITY` in both languages), `classify`, the separate exact and near passes, `toleranceSentence`, `plainSentence`'s printed branches, `moneyShort` and `moneyHalf`, `revision_note` and `with_today`, the `exact` output field (replaced by `fit`), `all_matching_hypotheses` (replaced by `fit` and `ties`), the duplicated `money` in `retail.ts`, and the page's own "< 0.5 means within rounding" test in the revision table (it now reads `revised` from the pipeline).
+
+### Proof
+
+- One case per cause in both languages (12 in pytest, 16 in vitest), including the unit readings and two typos that must stay unexplained.
+- For all 29 workbook level cells, vitest checks the tool builds the same candidate table as the SQL (cause, chip, value, precision, reading, source, difference, fit) and reaches the same chip, cause, fit and ties.
+- Property tests: every one of the 990 table values matches itself exactly; on 400 random draws every candidate fits if and only if its difference is within its precision plus the tolerance; no sentence over 300 random near-misses shows $0; `moneyDiff`/`money_diff` never return $0 for a non-zero amount. pytest checks the rule's tiers and ties directly and the fit/precision property over a sample of rows.
+- Repros, all also run by curl against the served `/mcp`:
+  - 75,340,101, tolerance 50,000: the unadjusted figure, exact.
+  - 74,567,000 for 2026-08, tolerance 200,000: first published, within precision, revised +$147.5 million (74,714,475 minus 74,567,000 thousand), give or take $0.5 million.
+  - 75,000,000, tolerance 1,000,000: "Not an exact match", the nearest cause inside the tolerance (the August figure, $285.5 million off) and "5 other causes are also inside that tolerance, so it does not settle the cause". Round 2 named Statistics Canada's figure here only because of chip priority; the round-3 rule ranks by difference.
+  - Northwest Territories August: "the same within rounding in the 2026-11-20 table (86,119 thousand)".
+  - 75,311,406.1: "Differs from Statistics Canada by $100".
+  - 74,600,000 for 2026-08: "The Daily's rounding of 74,567 million in the same release. Revised since by +$147.5 million".
+  - 75.3 and 75311: the trusted figure written in billions and millions, with the precision in the caveat and the sentence.
+
+### Reconciliation chips and numbers
+
+All 30 workbook chips and causes are unchanged under the new rule (13 match, 12 definition difference, 1 timing difference, 4 unit error, 0 unexplained); every one is an exact fit. No headline number changed. Wording that changed with the facts:
+
+- Canada!C9 (August e-commerce): "$5.6 billion" stands for $5.55 to $5.65 billion and the table has 5,692,241 thousand, so rounding alone proves the revision. The trace note now gives it (+$92.2 million, give or take $50.0 million), and the extraction tally's "2 differ, likely revised" became "2 revised, shown by rounding" (the level and the 1.1% change, which the table puts at 1.29%). I did not use the suggested "2 likely revised": the check proves them.
+- The revision-by-province table says "same within rounding" from the pipeline's `revised` flag (only Northwest Territories).
+
+### Other fixes
+
+- E5: one `_number` helper turns non-finite values into NaN for every numeric rule. Tests for "inf", "Infinity", "-inf", "nan" and float('inf').
+- E6: `--refresh` refuses a zip whose sha256 differs from the pinned one and changes nothing; `--accept-new-release YYYY-MM-DD` takes it only when that release is the latest one added to the pipeline, and records the new hash, retrieval time and release date. The build runs in a staging copy of `data/` and publishes changed files only after the trusted-table tests, The Daily checks and the pipeline tests pass. SOURCES and both READMEs say so. 28 tests.
+- E7 and E8: the trace resets to its top on every new cell; the revision table and the candidates table stack into labelled blocks on a phone; the Claims line uses one field order; Back and Forward land at the section top; the retail paragraph left the first screen (it stays in section 3); "my contract", "my error"; the badge reads "PRELIMINARY (p)", and section 5's prose says preliminary too; the tool note says "next release scheduled 2026-12-18, which is expected to revise it"; the localhost line shows only on localhost or 127.0.0.1; "+$147.5 million" everywhere.
+- The recorded Claude session was re-run against the final tool (same four questions, same model, recorded 2026-12-11 14:45 UTC; 4 turns, 7 tool calls). Its answers are verbatim, so its rounding ("about $147 million", "about $138 million") stays as said.
+
+### Dismissed
+
+- Renaming the tools' `release_status` value "provisional" to "preliminary". The badge and the page prose now use Statistics Canada's word; the status value is part of the contract, the generated tests and the MCP schema, and changing it is a separate change with no reader-facing gain beyond what the page now says.
+
+### Checks after the fixes
+
+Pipeline tests 75 passed (31 before: 16 new for the rule, 28 for refresh and numeric checks). Site tests 83 passed (63 before). `ci_check.py`: trusted table 40 of 40, workbook fails 7 tests, seeded faults caught 16 of 17, outcomes equal the committed results. Fresh build. Served with `vite preview` and clicked at 1440x900 and 390x844: first screen (badge, no retail paragraph), Canada!C9 trace (scroll reset from 400 to 0 on select, revision note, Claims order, candidates with "Known to"), extraction tally, the revision section and the province table at phone width (Northwest Territories "same within rounding", revision column in view), the try-it form with 75.3 and with 74600000 for 2026-08, and Back from #tests landing at the top of #revision. Every repro above by curl against the served `/mcp`. No console errors. Screenshots: `_review_screenshots/fix-r3-*.png`.

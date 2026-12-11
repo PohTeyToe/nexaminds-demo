@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import zipfile
 from datetime import datetime, timezone
@@ -14,9 +15,21 @@ from bs4 import BeautifulSoup
 from . import paths
 
 UA = {"User-Agent": "figure-check-demo/1.0 (public data reconciliation demo)"}
-MANIFEST = paths.SOURCES / "retrieval.json"
+ZIP_KEY = "statcan_20100056_zip"
 ZIP_NAME = "20100056-eng.zip"
 CSV_NAMES = ("20100056.csv", "20100056_MetaData.csv")
+NEW_RELEASE_STEPS = ("add the release to RELEASES in pipeline/figcheck/paths.py (slug, ref_month, the url of "
+                     "The Daily article and of its Table 1) and move END in pipeline/figcheck/subset.py to its "
+                     "reference month")
+
+
+class RefreshRefused(Exception):
+    """A refresh brought a StatCan zip the outputs could not truthfully attribute
+    to a release on file. Nothing under data/ was changed."""
+
+
+def manifest_path():
+    return paths.SOURCES / "retrieval.json"
 
 
 def pinned_zip():
@@ -39,30 +52,69 @@ def _get(url: str) -> requests.Response:
     return r
 
 
-def fetch_all(refresh: bool = False) -> dict:
-    """Fetch the StatCan zip and the four Daily pages unless already cached.
-    Returns the retrieval manifest (URL, UTC time, sha256, Last-Modified)."""
-    paths.ensure_dirs()
-    manifest = json.loads(MANIFEST.read_text("utf-8")) if MANIFEST.exists() else {}
-    targets = {"statcan_20100056_zip": (paths.ZIP_URL, pinned_zip())}
-    for date, rel in paths.RELEASES.items():
-        targets[rel["slug"]] = (rel["url"], paths.CACHE / f"{rel['slug']}.htm")
-        targets[rel["slug"] + "_table1"] = (rel["table1_url"], paths.CACHE / f"{rel['slug']}_table1.htm")
+def _entry(url: str, r: requests.Response) -> dict:
+    return {"url": url, "retrieved_utc": _now(), "sha256": _sha256(r.content), "bytes": len(r.content),
+            "last_modified": r.headers.get("Last-Modified")}
 
-    for key, (url, dest) in targets.items():
-        if dest.exists() and key in manifest and not refresh:
-            continue
-        r = _get(url)
-        dest.write_bytes(r.content)
-        manifest[key] = {
-            "url": url,
-            "retrieved_utc": _now(),
-            "sha256": _sha256(r.content),
-            "bytes": len(r.content),
-            "last_modified": r.headers.get("Last-Modified"),
-        }
-    MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", "utf-8")
-    ensure_extracted(manifest["statcan_20100056_zip"]["sha256"])
+
+def _check_release(release: str) -> None:
+    """The build attributes the CSV to the latest release on file
+    (daily_refs.pinned_release), so only that release can be accepted."""
+    latest = max(paths.RELEASES)
+    if release not in paths.RELEASES:
+        raise RefreshRefused(f"--accept-new-release {release}: that release is not on file, so the outputs would still "
+                             f"attribute the CSV to {latest}. First {NEW_RELEASE_STEPS}, then run again.")
+    if release != latest:
+        raise RefreshRefused(f"--accept-new-release {release}: the outputs attribute the CSV to the latest release on "
+                             f"file, {latest}. Pass that date, or {NEW_RELEASE_STEPS}.")
+
+
+def _refresh_zip(manifest: dict, accept_release: str | None) -> None:
+    """Download the StatCan zip StatCan serves today (it always holds the latest
+    data) and keep it only if it is the pinned file or the user accepted the
+    release it belongs to. The download stays in memory until it is accepted."""
+    r = _get(paths.ZIP_URL)
+    new, pinned = _sha256(r.content), manifest.get(ZIP_KEY, {}).get("sha256")
+    if new == pinned and pinned_zip().exists():
+        return
+    if accept_release is None:
+        raise RefreshRefused(
+            f"StatCan's {ZIP_NAME} has changed: downloaded sha256 {new} (Last-Modified {r.headers.get('Last-Modified')}), "
+            f"pinned sha256 {pinned}. The outputs attribute the pinned file to the {max(paths.RELEASES)} release, so "
+            f"the download was dropped and nothing under data/ changed. To build from the new file, {NEW_RELEASE_STEPS}, "
+            f"then run: python run.py --refresh --accept-new-release YYYY-MM-DD")
+    part = pinned_zip().with_name(ZIP_NAME + ".part")
+    part.write_bytes(r.content)
+    os.replace(part, pinned_zip())
+    manifest[ZIP_KEY] = {**_entry(paths.ZIP_URL, r), "release_date": accept_release}
+
+
+def fetch_all(refresh: bool = False, accept_release: str | None = None) -> dict:
+    """Fetch the StatCan zip and the four Daily pages unless already cached.
+    Returns the retrieval manifest (URL, UTC time, sha256, Last-Modified).
+
+    A refresh never swaps the pinned zip for a different one on its own: the
+    zip URL always serves StatCan's latest data, so a changed file raises
+    RefreshRefused unless accept_release names the release it belongs to (the
+    latest in paths.RELEASES), which is then recorded with its hash and time."""
+    paths.ensure_dirs()
+    if accept_release is not None:
+        _check_release(accept_release)
+    refresh = refresh or accept_release is not None
+    manifest = json.loads(manifest_path().read_text("utf-8")) if manifest_path().exists() else {}
+    if refresh or ZIP_KEY not in manifest or not pinned_zip().exists():
+        _refresh_zip(manifest, accept_release)
+
+    for rel in paths.RELEASES.values():
+        for key, url in ((rel["slug"], rel["url"]), (rel["slug"] + "_table1", rel["table1_url"])):
+            dest = paths.CACHE / f"{key}.htm"
+            if dest.exists() and key in manifest and not refresh:
+                continue
+            r = _get(url)
+            dest.write_bytes(r.content)
+            manifest[key] = _entry(url, r)
+    manifest_path().write_text(json.dumps(manifest, indent=2) + "\n", "utf-8")
+    ensure_extracted(manifest[ZIP_KEY]["sha256"])
     return manifest
 
 

@@ -456,20 +456,20 @@ def check_extraction(saved: dict, t: pd.DataFrame, releases: dict) -> dict:
         sales = {"total_retail_sales": TOTAL, "retail_ecommerce_sales": ECOM}.get(series)
         adj = f.get("adjustment") or SA
         m = f.get("ref_month")
-        computed, vintage = None, None
+        computed, exact, vintage = None, None, None
         if sales and measure == "quarterly_pct_change" and (geo, sales, adj, m) in ref:
             q = [m, _prev(m), _prev(_prev(m))]
             pq = [_prev(q[-1]), _prev(_prev(q[-1])), _prev(_prev(_prev(q[-1])))]
             if all((geo, sales, adj, x) in ref for x in q + pq):
-                computed = round((sum(ref[(geo, sales, adj, x)] for x in q) / sum(ref[(geo, sales, adj, x)] for x in pq) - 1) * 100, 1)
+                exact = (sum(ref[(geo, sales, adj, x)] for x in q) / sum(ref[(geo, sales, adj, x)] for x in pq) - 1) * 100
         if sales and measure in ("level", "monthly_pct_change", "share_of_total_pct") and (geo, sales, adj, m) in ref:
             cur = ref[(geo, sales, adj, m)]
             if measure == "level":
-                computed = round(cur / 1e6, 1)
+                exact = cur / 1e6
             elif measure == "monthly_pct_change" and (geo, sales, adj, _prev(m)) in ref:
-                computed = round((cur / ref[(geo, sales, adj, _prev(m))] - 1) * 100, 1)
+                exact = (cur / ref[(geo, sales, adj, _prev(m))] - 1) * 100
             elif measure == "share_of_total_pct" and sales == ECOM:
-                computed = round(cur / ref[(geo, TOTAL, adj, m)] * 100, 1)
+                exact = cur / ref[(geo, TOTAL, adj, m)] * 100
             # First-published vintage from the same release's Table 1 (totals only).
             if rel and sales == TOTAL and adj == SA:
                 now = _table1_value(rel, geo, m)
@@ -477,6 +477,7 @@ def check_extraction(saved: dict, t: pd.DataFrame, releases: dict) -> dict:
                     vintage = round(now[0] / 1e3, 1)
                 elif measure == "monthly_pct_change":
                     vintage = _table1_pct(rel, geo, m)
+        computed = None if exact is None else round(exact, 1)
         row["table_value_today"] = computed
         row["table_value_at_release"] = vintage
         if not row["checks"]["sentence_in_release"]:
@@ -491,8 +492,12 @@ def check_extraction(saved: dict, t: pd.DataFrame, releases: dict) -> dict:
             status, why = "pass", f"matches the {PINNED} table ({computed:g})"
         elif vintage is not None and abs(float(value) - vintage) < 1e-9:
             status, why = "revised", f"matches the release's own Table 1 ({vintage:g}); the {PINNED} table says {computed:g}"
-        elif vintage is None and rel and rel["release_date"] != PINNED:
-            status, why = "differs, likely revised", f"the {PINNED} table says {computed:g}; the release has no table to confirm the first-published value"
+        elif vintage is None and exact is not None and abs(float(value) - exact) > 0.05 and rel and rel["release_date"] != PINNED:
+            # The Daily prints to one decimal, so the printed figure stands for anything within 0.05 of it.
+            say = (lambda x, d: f"${x:.{d}f} billion") if unit == "CAD billions" else (lambda x, d: f"{x:.{d}f}%")
+            status, why = "revised, shown by rounding", (
+                f"{say(float(value), 1)} stands for {say(float(value) - 0.05, 2)} to {say(float(value) + 0.05, 2)}; the {PINNED} table "
+                f"gives {say(exact, 3)}, outside it, so it was revised. The release has no table with the exact first value")
         else:
             status, why = "fail", f"table says {computed:g}" + (f" (at release: {vintage:g})" if vintage is not None else "")
         row["status"], row["why"] = status, why
@@ -504,7 +509,7 @@ def check_extraction(saved: dict, t: pd.DataFrame, releases: dict) -> dict:
         "model": saved["models_reported_by_cli"], "run_utc": saved["run_utc"],
         "figures": out,
         "summary": {"extracted": len(out), "checked_against_table": len(checked),
-                    "pass": cnt("pass"), "revised": cnt("revised"), "differs_likely_revised": cnt("differs, likely revised"),
+                    "pass": cnt("pass"), "revised": cnt("revised"), "revised_by_rounding": cnt("revised, shown by rounding"),
                     "fail": cnt("fail"), "not_in_table": cnt("not in table"),
                     "faithful_to_text": sum(all(r["checks"].values()) for r in out)},
     }

@@ -59,6 +59,15 @@ describe('MCP endpoint', () => {
     expect(r.result.structuredContent.explained_by).toBe('total plus e-commerce, seasonally adjusted')
   })
 
+  it('carries the fit and the precision caveat in both the structured answer and the text', async () => {
+    const r = await call('explain_difference', { value: 75.3, geo: 'Canada', sales: 'total' })
+    const s = r.result.structuredContent
+    expect([s.chip, s.explained_by, s.fit, s.precision_thousands]).toEqual(['unit error', 'billions, not thousands', 'within precision', 50000])
+    expect(r.result.content[0].text).toMatch(/fits within precision[\s\S]*good to \$50\.0 million either way[\s\S]*Caveat: Read in billions/)
+    const aug = await call('explain_difference', { value: 74600000, geo: 'Canada', sales: 'total', month: '2026-08' })
+    expect(aug.result.content[0].text).toMatch(/Revised since by \+\$147\.5 million \(74,714,475 minus 74,567,000 thousand\)/)
+  })
+
   it('treats an empty month as the documented default and says when a month is not real', async () => {
     const r = await call('get_retail_figure', { geo: 'ON', sales: 'total', month: '' })
     expect([r.result.structuredContent.geo, r.result.structuredContent.month]).toEqual(['Ontario', '2026-09'])

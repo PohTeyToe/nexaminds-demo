@@ -134,6 +134,7 @@ button.ledger-row .who small { text-decoration: underline; text-underline-offset
   vertical-align: 0.12em; margin-left: 0.4rem; color: var(--ink-2); letter-spacing: 0.02em; text-transform: uppercase;
 }
 .tag.mock { color: var(--miss-ink); }
+.tag.as-is { text-transform: none; }
 .gap-text { margin-top: 2rem; }
 .gap-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1040px) {
@@ -283,6 +284,13 @@ table.data td:first-child > code { white-space: nowrap; }
   table.data.stack td { border: 0; padding: 0.12rem 0; }
   table.data.stack td.num { text-align: left; }
   table.data.stack td[data-k]::before { content: attr(data-k) ': '; color: var(--ink-3); font-family: var(--sans); }
+  /* Number tables: the first cell heads the block, then each labelled value sits in a small column of its own.
+     A new column only needs a td with data-k. */
+  table.data.stack.cards tr { display: flex; flex-wrap: wrap; gap: 0.3rem 0.75rem; }
+  table.data.stack.cards td { flex: 1 1 4.75rem; width: auto; }
+  table.data.stack.cards td:first-child { flex-basis: 100%; font-weight: 500; }
+  table.data.stack.cards td[data-k]::before { content: attr(data-k); display: block; font-size: 0.7rem; line-height: 1.3; }
+  table.data.stack.cards td:empty { display: none; }
 }
 
 /* ---------- small stat rows ---------- */

@@ -178,18 +178,115 @@ def _claim(value, geo, month, sales="Total retail sales"):
             "claimed": {"geo": geo, "sales": sales, "adjustment": "Seasonally adjusted", "ref_date": month, "unit": "thousands"}}
 
 
-def test_reconciler_names_printed_figures_and_later_months(table, out):
-    """A pasted first-published value, a rounded headline and a month filed one too early all get a cause."""
+def _run(table, out, *figs):
     rel = daily_refs.load_releases()
     con = reconcile.connect(table, daily_refs.printed_figures(table, rel))
-    figs = [_claim(74567000, "Canada", "2026-08"), _claim(74600000, "Canada", "2026-08"),
-            _claim(75300000, "Canada", "2026-09"), _claim(16431182, "Quebec", "2026-08")]
-    r = {f["workbook_value"]: f for f in reconcile.run(con, figs, out["delta_commit.json"], sources.csv_path(), rel)["figures"]}
-    assert (r[74567000]["chip"], r[74567000]["explained_by"]) == (
-        "timing difference", "first-published figure in The Daily 2026-10-23 (74,567 million), revised since")
-    assert r[74600000]["explained_by"] == "first-published figure in The Daily 2026-10-23 ($74.6 billion), revised since"
-    assert (r[75300000]["chip"], r[75300000]["explained_by"]) == ("match", "rounded figure printed in The Daily 2026-11-20 ($75.3 billion)")
-    assert (r[16431182]["chip"], r[16431182]["explained_by"]) == ("timing difference", "later month: 2026-09")
+    return {f["workbook_value"]: f for f in reconcile.run(con, list(figs), out["delta_commit.json"], sources.csv_path(), rel)["figures"]}
+
+
+# One row per cause: (value, geo, month, sales, chip, cause, fit). Every cause the engine knows appears here.
+CAUSES = [
+    (75311406, "Canada", "2026-09", "Total retail sales", "match", "same coordinate", "exact"),
+    (75340101, "Canada", "2026-09", "Total retail sales", "definition difference", "other adjustment: unadjusted", "exact"),
+    (80993895, "Canada", "2026-09", "Total retail sales", "definition difference", "total plus e-commerce, seasonally adjusted", "exact"),
+    (16293287, "Quebec", "2026-09", "Total retail sales", "timing difference", "earlier month: 2026-08", "exact"),
+    (16431182, "Quebec", "2026-08", "Total retail sales", "timing difference", "later month: 2026-09", "exact"),
+    (75300000, "Canada", "2026-09", "Total retail sales", "match", "rounded figure printed in The Daily 2026-11-20 ($75.3 billion)", "exact"),
+    (74567000, "Canada", "2026-08", "Total retail sales", "timing difference",
+     "first-published figure in The Daily 2026-10-23 (74,567 million), revised since", "within precision"),
+    (74600000, "Canada", "2026-08", "Total retail sales", "timing difference",
+     "first-published figure in The Daily 2026-10-23 ($74.6 billion), revised since", "exact"),
+    (75311406000, "Canada", "2026-09", "Total retail sales", "unit error", "dollars, not thousands", "exact"),
+    (75311, "Canada", "2026-09", "Total retail sales", "unit error", "millions, not thousands", "within precision"),
+    (75.3, "Canada", "2026-09", "Total retail sales", "unit error", "billions, not thousands", "within precision"),
+    (28717773, "Ontario", "2026-09", "Total retail sales", "unexplained", None, None),
+]
+
+
+@pytest.mark.parametrize("value,geo,month,sales,chip,cause,how", CAUSES)
+def test_one_rule_names_every_cause(table, out, value, geo, month, sales, chip, cause, how):
+    f = _run(table, out, _claim(value, geo, month, sales))[value]
+    assert (f["chip"], f["explained_by"], f["fit"]) == (chip, cause, how)
+    assert "$0 " not in f["sentence"] and "$0.0 " not in f["sentence"]
+
+
+def test_rule_tiers_and_ties():
+    """Exact beats within precision beats within tolerance; then the smallest difference; equal ones tie."""
+    row = lambda h, d, p, chip="match": {"hypothesis": h, "difference": d, "precision": p, "chip": chip}
+    hit, ties = reconcile.decide([row("near", 4, 0), row("print", 40, 50)], tolerance=10)
+    assert (hit["hypothesis"], hit["fit"]) == ("print", "within precision")
+    hit, ties = reconcile.decide([row("a", 0, 0), row("b", 0, 500)], tolerance=0)
+    assert (hit["hypothesis"], hit["fit"], ties) == ("a", "exact", [])
+    hit, ties = reconcile.decide([row("a", 7, 0), row("b", 7, 0, "unit error"), row("c", 3, 0)], tolerance=7)
+    assert hit["hypothesis"] == "c" and ties == []
+    hit, ties = reconcile.decide([row("a", 7, 0), row("b", 7, 0, "unit error")], tolerance=7)
+    assert hit["hypothesis"] == "a" and [t["hypothesis"] for t in ties] == ["b"]
+    assert reconcile.decide([row("a", 11, 0)], tolerance=10) == (None, [])
+
+
+def test_every_exact_table_value_matches_itself_and_nothing_fits_outside_its_precision(table, out):
+    """Property over a sample of rows: the trusted value fits exactly; every candidate that fits
+    is within its precision (no tolerance given); a value one thousand off fits nothing exact."""
+    sample = table[table.adjustment == "Seasonally adjusted"].iloc[::37]
+    figs = [_claim(int(r.value), r.geo, r.ref_date, r.sales) for r in sample.itertuples()]
+    for fig in figs:
+        fig["figure_id"] = f"{fig['claimed']['geo']}|{fig['claimed']['sales']}|{fig['claimed']['ref_date']}"
+    rel = daily_refs.load_releases()
+    con = reconcile.connect(table, daily_refs.printed_figures(table, rel))
+    for f in reconcile.run(con, figs, out["delta_commit.json"], sources.csv_path(), rel)["figures"]:
+        assert f["fit"] == "exact", f["figure_id"]
+        for c in f["candidates"]:
+            assert (c["fit"] is not None) == (c["difference"] <= c["precision"]), (f["figure_id"], c["hypothesis"])
+    for r in sample.itertuples():
+        printed = {p["printed_thousands"] for p in daily_refs.printed_figures(table[(table.geo == r.geo) & (table.ref_date == r.ref_date)
+                                                                                   & (table.sales == r.sales)], rel)}
+        if int(r.value) + 1 in printed:
+            continue
+        f = _run(table, out, _claim(int(r.value) + 1, r.geo, r.ref_date, r.sales))[int(r.value) + 1]
+        assert f["fit"] != "exact", r
+
+
+def test_money_never_shows_zero_for_a_real_difference():
+    for k in (0.0004, 0.1, 0.5, 1, 119, 999.999, 1000, 147475, 50000, 5682489, 1_000_000):
+        assert daily_refs.money_diff(k) not in ("$0", "$0.0 million", "$0.0 billion"), k
+        assert daily_refs.money_diff(-k) == daily_refs.money_diff(k)
+    assert daily_refs.money_diff(0.1) == "$100"
+    assert daily_refs.money_diff(75311406.1 - 75311406) == "$100"
+    assert daily_refs.money_diff(147475) == "$147.5 million (147,475 thousand)"
+
+
+def test_round_three_repros(table, out):
+    r = _run(table, out, _claim(75311406.1, "Canada", "2026-09"), _claim(86000, "Northwest Territories", "2026-08"))
+    assert r[75311406.1]["chip"] == "unexplained"
+    assert "by $100 (75,311,406.1 against 75,311,406 thousand)" in r[75311406.1]["sentence"]
+    nwt = r[86000]
+    assert (nwt["chip"], nwt["fit"]) == ("match", "exact")
+    assert nwt["ties"] == ["rounded figure printed in The Daily 2026-11-20 (86 million)"]   # the same figure, printed twice
+    assert "not settled" not in nwt["sentence"]
+
+
+def test_a_revision_is_claimed_only_beyond_rounding(table):
+    """NWT August: first published 86 million, 86,119 thousand now: the same within rounding.
+    Canada August: 74,567 million then, 74,714,475 thousand now: revised by +147,475 thousand.
+    August e-commerce: "$5.6 billion" then, 5,692,241 thousand now: outside $5.55 to $5.65 billion, so revised."""
+    rel = daily_refs.load_releases()
+    by = {(p["geo"], p["sales"], p["id"], p["release_date"]): p for p in daily_refs.printed_figures(table, rel) if p["ref_date"] == "2026-08"}
+    nwt = by[("Northwest Territories", "Total retail sales", "Table 1, Northwest Territories, August 2026 p", "2026-10-23")]
+    assert (nwt["revision_thousands"], nwt["agrees_with_today"], nwt["note"]) == (None, True, None)
+    can = by[("Canada", "Total retail sales", "Table 1, Canada, August 2026 p", "2026-10-23")]
+    assert (can["revision_thousands"], can["precision_thousands"]) == (147475, 500)
+    head = by[("Canada", "Total retail sales", "P1.S1", "2026-10-23")]
+    assert head["revision_thousands"] == 147475 and head["precision_thousands"] == 0   # it rounds the Table 1 cell
+    assert "Revised since by +$147.5 million (74,714,475 minus 74,567,000 thousand)" in head["explain"]
+    ecom = by[("Canada", "Retail e-commerce sales", "P12.S1", "2026-10-23")]
+    assert (ecom["revision_thousands"], ecom["precision_thousands"]) == (92241, 50000)
+    rows = {g["geo"]: g for g in _revision(table, rel)["by_geography"]}
+    assert rows["Northwest Territories"]["revised"] is False and rows["Canada"]["revised"] is True
+
+
+def _revision(table, rel):
+    from figcheck import trusted
+    return trusted.revision_check(table, rel, 0)
 
 
 def test_trace_reaches_csv_line_and_daily_sentence(out):
@@ -208,8 +305,12 @@ def test_trace_marks_citations_printed_before_a_revision(out):
     notes = {d["id"]: d.get("note") for d in f["trace"]["daily"]}
     assert notes["Table 1, Canada, August 2026 r"] is None
     assert notes["Table 1, Canada, August 2026 p"] == (
-        "Printed before a revision: 74,567 million then, 74,714 million at that precision in the 2026-11-20 table.")
-    assert notes["P1.S1"] == "Printed before a revision: $74.6 billion then, $74.7 billion at that precision in the 2026-11-20 table."
+        "Printed before a revision: 74,567 million then, 74,714 million at that precision in the 2026-11-20 table. "
+        "Revised since by +$147.5 million (74,714,475 minus 74,567,000 thousand), give or take $0.5 million.")
+    assert notes["P1.S1"] == (
+        "Printed before a revision: $74.6 billion then, $74.7 billion at that precision in the 2026-11-20 table. "
+        "It rounds 74,567 million (Table 1, Canada, August 2026 p) in the same release. "
+        "Revised since by +$147.5 million (74,714,475 minus 74,567,000 thousand), give or take $0.5 million.")
 
 
 # ---------- revision ----------

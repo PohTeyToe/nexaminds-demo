@@ -2,7 +2,7 @@
   "command": "python -m pytest tests",
   "exit_code": 0,
   "counts": {
-    "passed": 31,
+    "passed": 75,
     "failed": 0,
     "skipped": 0
   },
@@ -10,7 +10,7 @@
     {
       "test": "test_every_row_traces_to_its_csv_line",
       "outcome": "passed",
-      "seconds": 0.055
+      "seconds": 0.056
     },
     {
       "test": "test_subset_shape",
@@ -20,7 +20,7 @@
     {
       "test": "test_september_matches_the_daily",
       "outcome": "passed",
-      "seconds": 0.007
+      "seconds": 0.008
     },
     {
       "test": "test_daily_text_is_clean",
@@ -35,7 +35,7 @@
     {
       "test": "test_release_status_comes_from_the_source_flags",
       "outcome": "passed",
-      "seconds": 0.003
+      "seconds": 0.004
     },
     {
       "test": "test_only_the_p_column_counts_as_first_published",
@@ -50,7 +50,7 @@
     {
       "test": "test_delta_writes_a_new_version_only_when_the_rows_change",
       "outcome": "passed",
-      "seconds": 0.082
+      "seconds": 0.083
     },
     {
       "test": "test_delta_commit_records_the_source",
@@ -75,17 +75,97 @@
     {
       "test": "test_reconciler_never_reads_the_planted_list",
       "outcome": "passed",
-      "seconds": 0.001
+      "seconds": 0.0
     },
     {
       "test": "test_an_unknown_error_is_unexplained",
       "outcome": "passed",
-      "seconds": 0.083
+      "seconds": 0.102
     },
     {
-      "test": "test_reconciler_names_printed_figures_and_later_months",
+      "test": "test_one_rule_names_every_cause[75311406-Canada-2026-09-Total retail sales-match-same coordinate-exact]",
       "outcome": "passed",
-      "seconds": 0.15
+      "seconds": 0.086
+    },
+    {
+      "test": "test_one_rule_names_every_cause[75340101-Canada-2026-09-Total retail sales-definition difference-other adjustment: unadjusted-exact]",
+      "outcome": "passed",
+      "seconds": 0.082
+    },
+    {
+      "test": "test_one_rule_names_every_cause[80993895-Canada-2026-09-Total retail sales-definition difference-total plus e-commerce, seasonally adjusted-exact]",
+      "outcome": "passed",
+      "seconds": 0.084
+    },
+    {
+      "test": "test_one_rule_names_every_cause[16293287-Quebec-2026-09-Total retail sales-timing difference-earlier month: 2026-08-exact]",
+      "outcome": "passed",
+      "seconds": 0.076
+    },
+    {
+      "test": "test_one_rule_names_every_cause[16431182-Quebec-2026-08-Total retail sales-timing difference-later month: 2026-09-exact]",
+      "outcome": "passed",
+      "seconds": 0.08
+    },
+    {
+      "test": "test_one_rule_names_every_cause[75300000-Canada-2026-09-Total retail sales-match-rounded figure printed in The Daily 2026-11-20 ($75.3 billion)-exact]",
+      "outcome": "passed",
+      "seconds": 0.075
+    },
+    {
+      "test": "test_one_rule_names_every_cause[74567000-Canada-2026-08-Total retail sales-timing difference-first-published figure in The Daily 2026-10-23 (74,567 million), revised since-within precision]",
+      "outcome": "passed",
+      "seconds": 0.081
+    },
+    {
+      "test": "test_one_rule_names_every_cause[74600000-Canada-2026-08-Total retail sales-timing difference-first-published figure in The Daily 2026-10-23 ($74.6 billion), revised since-exact]",
+      "outcome": "passed",
+      "seconds": 0.081
+    },
+    {
+      "test": "test_one_rule_names_every_cause[75311406000-Canada-2026-09-Total retail sales-unit error-dollars, not thousands-exact]",
+      "outcome": "passed",
+      "seconds": 0.09
+    },
+    {
+      "test": "test_one_rule_names_every_cause[75311-Canada-2026-09-Total retail sales-unit error-millions, not thousands-within precision]",
+      "outcome": "passed",
+      "seconds": 0.102
+    },
+    {
+      "test": "test_one_rule_names_every_cause[75.3-Canada-2026-09-Total retail sales-unit error-billions, not thousands-within precision]",
+      "outcome": "passed",
+      "seconds": 0.082
+    },
+    {
+      "test": "test_one_rule_names_every_cause[28717773-Ontario-2026-09-Total retail sales-unexplained-None-None]",
+      "outcome": "passed",
+      "seconds": 0.088
+    },
+    {
+      "test": "test_rule_tiers_and_ties",
+      "outcome": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_every_exact_table_value_matches_itself_and_nothing_fits_outside_its_precision",
+      "outcome": "passed",
+      "seconds": 1.555
+    },
+    {
+      "test": "test_money_never_shows_zero_for_a_real_difference",
+      "outcome": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "test_round_three_repros",
+      "outcome": "passed",
+      "seconds": 0.112
+    },
+    {
+      "test": "test_a_revision_is_claimed_only_beyond_rounding",
+      "outcome": "passed",
+      "seconds": 0.037
     },
     {
       "test": "test_trace_reaches_csv_line_and_daily_sentence",
@@ -120,12 +200,12 @@
     {
       "test": "test_generated_file_matches_contract",
       "outcome": "passed",
-      "seconds": 0.026
+      "seconds": 0.011
     },
     {
       "test": "test_non_numeric_text_fails_the_numeric_rules",
       "outcome": "passed",
-      "seconds": 0.006
+      "seconds": 0.007
     },
     {
       "test": "test_mapping_check_corrects_a_wrong_multiplier",
@@ -140,27 +220,167 @@
     {
       "test": "test_extraction_check_fails_invented_or_wrong_figures",
       "outcome": "passed",
-      "seconds": 0.013
+      "seconds": 0.016
     },
     {
       "test": "test_extraction_check_validates_the_unit_with_the_number",
       "outcome": "passed",
-      "seconds": 0.013
+      "seconds": 0.018
     },
     {
       "test": "test_proposed_test_rules",
       "outcome": "passed",
-      "seconds": 2.678
+      "seconds": 2.381
     },
     {
       "test": "test_saved_claude_outputs_are_verbatim",
       "outcome": "passed",
-      "seconds": 0.003
+      "seconds": 0.002
     },
     {
       "test": "test_no_em_dashes_in_written_prose",
       "outcome": "passed",
+      "seconds": 0.001
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[required-'inf']",
+      "outcome": "passed",
       "seconds": 0.003
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[required-'Infinity']",
+      "outcome": "passed",
+      "seconds": 0.003
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[required-'-inf']",
+      "outcome": "passed",
+      "seconds": 0.003
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[required-'nan']",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[required-inf]",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[required--inf]",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[min_value-'inf']",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[min_value-'Infinity']",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[min_value-'-inf']",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[min_value-'nan']",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[min_value-inf]",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[min_value--inf]",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[integer-'inf']",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[integer-'Infinity']",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[integer-'-inf']",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[integer-'nan']",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[integer-inf]",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_numeric_rules_reject_non_finite[integer--inf]",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "test_numeric_rules_pass_finite_numbers",
+      "outcome": "passed",
+      "seconds": 0.008
+    },
+    {
+      "test": "test_refresh_keeps_an_unchanged_zip",
+      "outcome": "passed",
+      "seconds": 0.009
+    },
+    {
+      "test": "test_refresh_refuses_a_changed_zip_and_changes_nothing",
+      "outcome": "passed",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_accept_new_release_replaces_the_zip_and_records_the_release",
+      "outcome": "passed",
+      "seconds": 0.01
+    },
+    {
+      "test": "test_accept_new_release_refuses_a_release_that_is_not_the_latest_on_file[2026-12-18]",
+      "outcome": "passed",
+      "seconds": 0.007
+    },
+    {
+      "test": "test_accept_new_release_refuses_a_release_that_is_not_the_latest_on_file[2026-10-23]",
+      "outcome": "passed",
+      "seconds": 0.006
+    },
+    {
+      "test": "test_failed_or_refused_build_leaves_data_untouched[False-1]",
+      "outcome": "passed",
+      "seconds": 0.011
+    },
+    {
+      "test": "test_failed_or_refused_build_leaves_data_untouched[result1-2]",
+      "outcome": "passed",
+      "seconds": 0.01
+    },
+    {
+      "test": "test_crashed_build_leaves_data_untouched",
+      "outcome": "passed",
+      "seconds": 0.009
+    },
+    {
+      "test": "test_passing_build_publishes_only_what_it_changed",
+      "outcome": "passed",
+      "seconds": 0.012
     }
   ]
 }
