@@ -38,7 +38,7 @@ function Plant() {
   )
 }
 
-export function Tour({ plant }: { plant: boolean }) {
+export function Tour({ plant, showProfile }: { plant: boolean; showProfile: (id: string) => void }) {
   const [paused, pause] = useState(false)
   const toggle = (
     <button
@@ -55,7 +55,7 @@ export function Tour({ plant }: { plant: boolean }) {
   return (
     <div className={paused ? 'paused' : ''}>
       <div hidden={plant}>
-        <Pipeline pause={toggle} />
+        <Pipeline pause={toggle} showProfile={showProfile} />
       </div>
       {plant && (
         <section className="tour" aria-label="EverestLabs case study">
@@ -64,7 +64,21 @@ export function Tour({ plant }: { plant: boolean }) {
           </div>
           <Line />
           <div className="plant-foot">
-            Nexaminds gave Claude tools to ask for figures. Code did the math. {toggle}
+            <span>Claude asks for figures. Code does the math.</span>
+            <button
+              type="submit"
+              form="retail-tool"
+              onClick={(e) => {
+                const panel = e.currentTarget.form?.closest('details')
+                if (panel) {
+                  panel.open = true
+                  panel.scrollIntoView()
+                }
+              }}
+            >
+              Run the live retail tool
+            </button>
+            {toggle}
           </div>
         </section>
       )}

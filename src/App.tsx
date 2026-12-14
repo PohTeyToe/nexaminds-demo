@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Agents } from './Agents'
-import { Evidence } from './Evidence'
+import { Evidence, initialEvidence } from './Evidence'
 import { OwnFigure } from './OwnFigure'
 import { Reconcile } from './Reconcile'
 import { Tour } from './Tour'
@@ -19,6 +20,9 @@ const releases = new Map(
 export default function App() {
   const [menu, setMenu] = useState(false)
   const [plant, showPlant] = useState(false)
+  const [evidence, setEvidence] = useState(initialEvidence)
+  // Commit both selections before the browser follows the #profile anchor.
+  const showProfile = (cellId: string) => flushSync(() => setEvidence({ tab: 'Profile', cellId }))
   useEffect(() => {
     const target = document.getElementById(location.hash.slice(1))
     if (target) target.scrollIntoView()
@@ -83,7 +87,7 @@ export default function App() {
           </div>
         </header>
         <p className="independence">Independent demo. Nexaminds and EverestLabs are not involved.</p>
-        <Tour plant={plant} />
+        <Tour plant={plant} showProfile={showProfile} />
       </div>
       <main>
         <Section id="yours" tag="Your turn" title="Check a figure.">
@@ -93,7 +97,7 @@ export default function App() {
           <Reconcile />
         </Section>
         <Section id="profile" tag="Recorded evidence" title="Check Claude’s work.">
-          <Evidence />
+          <Evidence view={evidence} change={setEvidence} />
         </Section>
         <Section id="agents" tag="MCP" title="Connect Claude.">
           <Agents />

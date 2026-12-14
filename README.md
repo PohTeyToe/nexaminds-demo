@@ -51,6 +51,8 @@ npm run preview
 
 Open http://localhost:5000. Use `npm run dev` for development. Both Vite modes mount the same MCP handler as Vercel. The deployment uses Vite’s static `dist/` output and one existing function at `api/mcp.ts` with the `/mcp` rewrite. It needs no keys.
 
+After building, run `npx playwright install chromium` once and `npm run test:browser` to test the evidence links on desktop and phone.
+
 For the pipeline, use Python 3.11 with pandas, DuckDB and the open-source deltalake package. It runs locally without Databricks, Spark, Unity Catalog, Delta Sharing or Azure.
 
 ```sh

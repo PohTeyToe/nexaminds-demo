@@ -33,10 +33,9 @@ const faults = {
 }
 const opening = example(openingCase)
 const review = mappingVerdicts.summary
-const wrongCells = figures.filter((f) => f.chip !== 'match').length
 const evaluations = mappingVerdicts.lines.flatMap((line) => line.cells)
 function evidenceFor(r: Check) {
-  const row = figures.find(
+  const rows = figures.filter(
     (f) =>
       f.unit === 'CAD thousands' &&
       f.trace.transform.claimed_coordinate.geo === r.claimed.geo &&
@@ -46,11 +45,17 @@ function evidenceFor(r: Check) {
       cmp(f.workbook_value, r.claimed.value) === 0 &&
       f.explained_by === r.explained_by
   )
+  // The report cell and its formula input Canada!D10 have the same amount.
+  const row = rows.find((f) => f.figure_id === 'Summary!B5') ?? rows[0]
   const cell = row && evaluations.find((c) => c.figure_id === row.figure_id)
-  if (cell?.guided && cell.agreement === 'caught') return 'Claude caught this one, with a hint'
-  if (cell?.agreement === 'missed') return `One of ${review.cells_missed} Claude missed`
+  if (cell?.guided && cell.agreement === 'caught')
+    return { id: cell.figure_id, label: 'Claude caught this one, with a hint' }
+  if (cell?.agreement === 'missed')
+    return { id: cell.figure_id, label: `One of ${review.cells_missed} Claude missed` }
   return null
 }
+
+const openingEvidence = evidenceFor(opening.result)!
 
 function diagnosis(r: Check, unexplainedGap: string | null) {
   const h = r.explained_by ?? ''
@@ -67,8 +72,8 @@ function diagnosis(r: Check, unexplainedGap: string | null) {
   if (h.startsWith('other row: ')) return ['Wrong label', r.sentence]
   if (h.includes(' month: '))
     return [
-      amount,
-      `${r.trusted.geo}’s ${monthName(h.split(': ')[1])} sales are in the ${monthName(r.trusted.month)} cell.`,
+      gap < 0 ? shortDiff(gap) + ' short' : amount,
+      `${monthName(h.split(': ')[1])} filed under ${monthName(r.trusted.month)}.`,
     ]
   if (r.chip === 'unit error')
     return ['Wrong units', `The figure is in ${h.split(',')[0]}. The report expects CAD thousands.`]
@@ -84,7 +89,7 @@ function diagnosis(r: Check, unexplainedGap: string | null) {
   return [verdict(r), r.sentence]
 }
 
-export function Pipeline({ pause }: { pause: ReactNode }) {
+export function Pipeline({ pause, showProfile }: { pause: ReactNode; showProfile: (id: string) => void }) {
   const [state, setState] = useState(() => preset(openingCase))
   const { claim, knobs, id } = state
   const [typed, setTyped] = useState<string | null>(null)
@@ -121,6 +126,10 @@ export function Pipeline({ pause }: { pause: ReactNode }) {
   }, [claim, cell, result])
 
   const traced = result?.fit && !unsettled(result) ? tracedStages(result) : []
+  const broken =
+    id === 'two' && typed === null && result?.chip === 'unexplained'
+      ? STAGES.filter((stage) => run.planted.includes(stage.id)).map((stage) => stage.name)
+      : []
   const stop = STAGES.findIndex((s) => traced.includes(s.id))
   const status = stop >= 0 ? 'fault' : result?.chip === 'match' && !unsettled(result) ? 'clear' : 'unknown'
   const evidence = result && result.fit === 'exact' ? evidenceFor(result) : null
@@ -145,27 +154,28 @@ export function Pipeline({ pause }: { pause: ReactNode }) {
       <div className="wrap lab-head">
         <div>
           <div className="context">
-            <a className="finding" href="#profile">
+            <a className="finding" href="#profile" onClick={() => showProfile(openingEvidence.id)}>
               Recorded review · mock sheet <span>↘</span>
             </a>
-            <Source url={caseStudy.url}>Nexaminds’ tool design</Source>
           </div>
           <h1>
             Claude missed {opening.claim.geo}’s <em>{shortDiff(opening.gap)} error.</em> Code caught it.
           </h1>
           <p className="review-counts">
-            Without hints, Claude missed {review.cells_missed} of {review.cells_wrong_scored} errors.{' '}
-            {review.cells_false_alarm} false alarms. Code flagged all {wrongCells}.
+            Two read-only tools follow <Source url={caseStudy.url}>Nexaminds’ EverestLabs design.</Source>
           </p>
         </div>
         <div className={'diagnosis ' + status} aria-live="polite" aria-atomic="true">
           <div>
             <span className="signal" />
-            <b>{stop >= 0 ? `Stage ${stop + 1} · ${STAGES[stop].name}` : 'Result'}</b>
-            {evidence && <a href="#profile">{evidence}</a>}
+            <b>{stop >= 0 ? `${stop + 1} · ${STAGES[stop].name}` : 'Result'}</b>
+            {evidence && <a href="#profile" onClick={() => showProfile(evidence.id)}>{evidence.label}</a>}
           </div>
           <h2>{title}</h2>
           <p>{reason}</p>
+          {broken.length > 0 && (
+            <p>You broke {broken.join(' and ')}. The checker tests them separately.</p>
+          )}
         </div>
       </div>
       <div className="wrap console">
@@ -201,7 +211,8 @@ export function Pipeline({ pause }: { pause: ReactNode }) {
           </svg>
         </label>
         <div className="reference">
-          Statistics Canada <strong>{n(result?.trusted.value ?? runPipeline(claim, CLEAN).reads[0].value)}</strong>
+          <abbr title="Statistics Canada">StatCan</abbr>{' '}
+          <strong>{n(result?.trusted.value ?? runPipeline(claim, CLEAN).reads[0].value)}</strong>
         </div>
         {typed !== null && !('error' in check) && (
           <small>{check.parsed.unit ? `Read as ${value} CAD thousands.` : 'Assumed CAD thousands.'}</small>
@@ -212,7 +223,7 @@ export function Pipeline({ pause }: { pause: ReactNode }) {
         <button aria-pressed={id === 'two' && typed === null} onClick={() => pick('two')}>
           Two errors
         </button>
-        <button onClick={() => change(claim, CLEAN)}>Fix it</button>
+        <button aria-label="Fix it" onClick={() => change(claim, CLEAN)}>Fix</button>
         {typed !== null && <button onClick={() => setTyped(null)}>Undo</button>}
         {pause}
       </div>
@@ -235,12 +246,12 @@ export function Pipeline({ pause }: { pause: ReactNode }) {
             <button
               key={s.id}
               onClick={() => pick(scenario)}
+              title={action}
               aria-pressed={detected}
               aria-label={`${i + 1}. ${s.name}: ${action}`}
             >
               <span>{i + 1}</span>
               <b>{s.name}</b>
-              <small>{action}</small>
             </button>
           )
         })}

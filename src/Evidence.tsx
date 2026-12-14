@@ -17,14 +17,21 @@ const tabs = ['Profile', 'Extraction', 'Revision', 'Tests'] as const
 type Tab = (typeof tabs)[number]
 const s = mappingVerdicts.summary
 const observation = mappingVerdicts.observation_checks[0]
-const flagged = mappingVerdicts.lines
+const reviewed = mappingVerdicts.lines
   .flatMap((l) => l.cells)
-  .filter((c) => c.check_found && !c.guided)
+  .filter((c) => c.check_found)
   .map((c) => ({ ...c, figure: figures.find((f) => f.figure_id === c.figure_id)! }))
+const flagged = reviewed.filter((c) => !c.guided)
   .sort((a, b) => Number(a.agreement !== 'missed') - Number(b.agreement !== 'missed'))
 
-function Profile() {
-  const [sample, choose] = useState(flagged.find((c) => c.check_found === 'timing')!)
+export type EvidenceView = { tab: Tab; cellId: string }
+export const initialEvidence: EvidenceView = {
+  tab: 'Profile',
+  cellId: flagged.find((c) => c.check_found === 'timing')!.figure_id,
+}
+
+function Profile({ cellId, select }: { cellId: string; select: (id: string) => void }) {
+  const sample = reviewed.find((c) => c.figure_id === cellId)!
   const [index, setIndex] = useState(0)
   const line = mappingVerdicts.lines[index]
   const mistakes = figures.filter((f) => f.chip !== 'match').length
@@ -45,7 +52,7 @@ function Profile() {
               aria-pressed={sample === c}
               aria-label={c.figure_id + ' ' + c.agreement}
               title={c.figure_id}
-              onClick={() => choose(c)}
+              onClick={() => select(c.figure_id)}
               className={c.agreement === 'missed' ? 'miss' : 'ok'}
             >
               {c.agreement === 'missed' ? '×' : '✓'}
@@ -104,7 +111,7 @@ function Profile() {
       <div className="receipt proof" aria-live="polite" key={sample.figure_id}>
         <p className="tag">Mock · {sample.figure_id}</p>
         <h3>
-          {sample.figure.trace.workbook_cell.row_label} · {sample.agreement}
+          {sample.figure.trace.workbook_cell.row_label} · {sample.agreement}{sample.guided && ' with a hint'}
         </h3>
         {sample.claude_note && <p>{sample.claude_note}</p>}
         <aside>
@@ -290,19 +297,19 @@ function Tests() {
   )
 }
 
-export function Evidence() {
-  const [tab, choose] = useState<Tab>('Profile')
+export function Evidence({ view, change }: { view: EvidenceView; change: (view: EvidenceView) => void }) {
+  const { tab, cellId } = view
   return (
     <>
       <div className="mode" role="group" aria-label="Evidence">
         {tabs.map((t) => (
-          <button key={t} aria-pressed={tab === t} onClick={() => choose(t)}>
+          <button key={t} aria-pressed={tab === t} onClick={() => change({ tab: t, cellId })}>
             {t}
           </button>
         ))}
       </div>
       {tab === 'Profile' ? (
-        <Profile />
+        <Profile cellId={cellId} select={(id) => change({ tab, cellId: id })} />
       ) : tab === 'Extraction' ? (
         <Extraction />
       ) : tab === 'Revision' ? (

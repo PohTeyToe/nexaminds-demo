@@ -468,6 +468,10 @@ pre {
   list-style: none;
   padding: 0;
 }
+.log .ms {
+  display: inline-block;
+  white-space: nowrap;
+}
 .log summary > span,
 .log summary > code {
   margin-right: 12px;

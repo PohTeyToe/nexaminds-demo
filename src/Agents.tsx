@@ -43,6 +43,7 @@ function TryIt() {
   return (
     <div className="try">
       <form
+        id="retail-tool"
         onSubmit={run}
         noValidate
         onChange={() => {
@@ -213,7 +214,7 @@ function Log() {
         <span className="node-k">Call log</span>
         <span className="fine">
           {calls.length
-            ? `${calls.length} call${calls.length > 1 ? 's' : ''} from this page to ${window.location.host}/mcp`
+            ? ` · ${calls.length} call${calls.length > 1 ? 's' : ''} from this page to ${window.location.host}/mcp`
             : ''}
         </span>
       </div>

@@ -10,7 +10,8 @@
     "mcp": "tsx scripts/serve-mcp.ts",
     "record-session": "tsx scripts/record-session.ts",
     "test": "vitest run",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "test:browser": "node --test tests/evidence.browser.mjs"
   },
   "dependencies": {
     "@fontsource-variable/martian-mono": "^5.3.1",
@@ -26,6 +27,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "playwright": "^1.66.0",
     "tsx": "^4.23.15",
     "typescript": "~7.0.2",
     "vite": "^8.4.2",
