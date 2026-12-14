@@ -79,6 +79,33 @@ describe('MCP endpoint', () => {
     expect(bad.result.isError ?? !!bad.error).toBe(true)
   })
 
+  it.each(['75,311,406 dollars', '$75,311,406', '75311406 CAD'])(
+    'keeps %s in dollars and never guesses millions after converting it',
+    async value => {
+      const { result } = await call('explain_difference', { value, geo: 'Canada', sales: 'total', month: '2026-09' })
+      expect(result.structuredContent).toMatchObject({
+        chip: 'unexplained', claimed: { value: 75311.406, unit: 'CAD thousands' },
+      })
+      expect(result.content[0].text).toContain('Read as 75,311.406 CAD thousands.')
+    }
+  )
+  it.each(['$75,311,406,000', '75311406 thousand', 'CAD 75311.406 million', '$75.311406 billion'])(
+    'returns the same official value for %s', async value => {
+      const { result } = await call('explain_difference', { value, geo: 'Canada', sales: 'total' })
+      expect(result.structuredContent).toMatchObject({ chip: 'match', fit: 'exact', claimed: { value: 75311406 } })
+    }
+  )
+  it('explains the assumed scale and enforces the same bound on strings and numbers', async () => {
+    const explain = (value: string | number) => call('explain_difference', { value, geo: 'Canada', sales: 'total' })
+    const { result } = await explain(75311406)
+    expect(result.content[0].text).toContain('Assumed CAD thousands.')
+    for (const value of ['75311406%', '75m billion', '$75 bananas', '999999999999999999', 1000000000001, '$1000000000000000.01']) {
+      const bad = await explain(value)
+      expect(bad.result.isError).toBe(true)
+      expect(bad.result.structuredContent).toBeUndefined()
+    }
+  })
+
   it('treats an empty month as the documented default and says when a month is not real', async () => {
     const r = await call('get_retail_figure', { geo: 'ON', sales: 'total', month: '' })
     expect([r.result.structuredContent.geo, r.result.structuredContent.month]).toEqual(['Ontario', '2026-09'])

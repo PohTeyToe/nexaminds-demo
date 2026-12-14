@@ -31,9 +31,8 @@ function Profile() {
   return (
     <div className="split">
       <div>
-        <h3>What slipped past Claude?</h3>
         <p>
-          Claude profiled the mock sheet and proposed a mapping. It found{' '}
+          Claude found{' '}
           <b>
             {s.cells_caught} of {s.cells_wrong_scored}
           </b>{' '}
@@ -54,13 +53,13 @@ function Profile() {
             </button>
           ))}
         </div>
-        <p className="fine">× Missed · ✓ Found</p>
+
         <p className="fine">
-          Code flagged all {mistakes} wrong cells, including the {s.cells_missed} Claude missed. The prompt gave away{' '}
+          Code flagged all {mistakes} wrong cells, including {s.cells_missed} Claude missed. The prompt disclosed{' '}
           {s.cells_guided} double counts.
         </p>
         <details>
-          <summary>Claude’s wrong conclusion about the territories</summary>
+          <summary>Territories mistake</summary>
           <p>
             <q>{observation.claude_observation}</q>
           </p>
@@ -71,7 +70,8 @@ function Profile() {
           </p>
         </details>
         <details>
-          <summary>Recorded profile and mapping</summary>
+          <summary>Profile &amp; mapping</summary>
+          <p>Claude profiled the mock workbook and proposed this mapping. The score excludes the double counts.</p>
           <label>
             Column
             <select value={index} onChange={(e) => setIndex(+e.target.value)}>
@@ -102,11 +102,11 @@ function Profile() {
         </details>
       </div>
       <div className="receipt proof" aria-live="polite" key={sample.figure_id}>
-        <p className="tag">Recorded profile · {sample.figure_id}</p>
+        <p className="tag">Mock · {sample.figure_id}</p>
         <h3>
           {sample.figure.trace.workbook_cell.row_label} · {sample.agreement}
         </h3>
-        <p>{sample.claude_note || 'Claude raised no flag here.'}</p>
+        {sample.claude_note && <p>{sample.claude_note}</p>}
         <aside>
           <b>Code check</b>
           <p>{sample.figure.sentence}</p>
@@ -133,7 +133,7 @@ function Extraction() {
           <b>
             {summary.faithful_to_text} of {summary.extracted}
           </b>{' '}
-          matched the release text, with {summary.fail} failures.
+          matched the saved release text, with {summary.fail} failures.
         </p>
         <label>
           Compare with the {PINNED_RELEASE} table
@@ -179,7 +179,7 @@ function Extraction() {
           <q>{row.source_sentence}</q>
         </p>
         <aside>
-          <b>{printed ? 'Verbatim source and number verified' : 'Unverified'}</b>
+          <b>{printed ? 'Source text and number checked' : 'Unverified'}</b>
           <p>
             {row.status} · {row.why}
           </p>
@@ -197,8 +197,7 @@ function Revision() {
   return (
     <div className="split">
       <div>
-        <h3>One month, two releases</h3>
-        <p>Flip between releases to see what changed for {monthName(row.ref_date)}.</p>
+        <h3>{monthName(row.ref_date)} sales</h3>
         <label>
           Place
           <select value={at} onChange={(e) => set(+e.target.value)}>
@@ -253,7 +252,7 @@ function Tests() {
         <h3>Can a typo get through?</h3>
         <p>
           The {headline.tests.generated_tests.display} generated data tests caught{' '}
-          <b>{headline.tests.seeded_faults_caught.display}</b> seeded faults. Pick one to see which rule fired.
+          <b>{headline.tests.seeded_faults_caught.display}</b> seeded faults.
         </p>
         <div className="switches" role="group" aria-label="Seeded faults">
           {faults.map(([id, label]) => (

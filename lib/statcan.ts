@@ -1,13 +1,22 @@
 // Statistics Canada's Web Data Service, called from the browser (it allows any origin).
 // Used for the live check: is the pinned table still what Statistics Canada publishes today,
 // and for any other vector a visitor pastes.
+import type { Measure } from './parse.js'
 import { fit, monthName, type Fit } from './causes.js'
 import { abs, add as plus, cmp, dec, grouped, plain, shift, sub, toNumber, type Dec, type Num } from './exact.js'
 
 const WDS = 'https://www150.statcan.gc.ca/t1/wds/rest'
 
 export interface Point { period: string; value: string; release: string }
-export interface Series { vector: string; title: string; table: string; scalar: number; decimals: number; monthly: boolean; points: Point[] }
+export interface Series { measure: Measure; vector: string; title: string; table: string; scalar: number; decimals: number; monthly: boolean; points: Point[] }
+
+// Statistics Canada Web Data Service, getCodeSets → uom. The scale alone
+// cannot distinguish a count, a dollar figure and a rate.
+export function measureFor(code: number): Measure {
+  if (code === 81 || code === 47) return 'dollars'
+  if (code >= 239 && code <= 246) return 'percent'
+  return 'other'
+}
 
 const SCALAR: Record<number, string> = { 0: 'units', 1: 'tens', 2: 'hundreds', 3: 'thousands', 6: 'millions', 9: 'billions' }
 export const scalarName = (code: number) => SCALAR[code] ?? `10^${code}`
@@ -32,7 +41,7 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promi
 
 interface Wrapped<T> { status: string; object: T }
 interface Identity { responseStatusCode: number; productId: number; vectorId: number; coordinate: string }
-interface Info extends Identity { SeriesTitleEn: string; scalarFactorCode: number; decimals: number; frequencyCode: number }
+interface Info extends Identity { memberUomCode: number; SeriesTitleEn: string; scalarFactorCode: number; decimals: number; frequencyCode: number }
 interface Data extends Identity { vectorDataPoint: { refPer: string; scalarFactorCode: number; value: number | null; decimals: number; releaseTime: string; frequencyCode: number }[] }
 
 /** A series and its latest `n` points, live. Monthly series are keyed by YYYY-MM; any other
@@ -56,7 +65,7 @@ export async function fetchSeries(vector: number, n = 40, signal?: AbortSignal):
       new Set(points.map(p=>p.period)).size !== points.length)
     throw new Error(`Unverified units or periods in v${vector}.`)
   if (!points.length) throw new Error(`v${vector} has no published values in its latest ${n} periods`)
-  return { vector: `v${vector}`, title: i.SeriesTitleEn.replace(/;/g, ', '), table: tableId(i.productId), scalar: i.scalarFactorCode, decimals: i.decimals, monthly, points }
+  return { measure: measureFor(i.memberUomCode), vector: `v${vector}`, title: i.SeriesTitleEn.replace(/;/g, ', '), table: tableId(i.productId), scalar: i.scalarFactorCode, decimals: i.decimals, monthly, points }
 }
 
 const MONTHLY = 6
@@ -71,7 +80,7 @@ const ORDER: Fit[] = ['exact', 'within precision', 'within tolerance']
  * Each is scored with the retail checker's rule (fit in lib/causes.ts): it fits when the number,
  * read the way the cause says, is within the cause's precision plus the tolerance. The best fit
  * wins; candidates that fit exactly as well are ties, and a tie leaves the cause unsettled. */
-export function genericCheck(s: Series, period: string, value: Num, tolerance: Num) {
+export function genericCheck(s: Series, period: string, value: Num, tolerance: Num, explicitUnit = false) {
   const at = s.points.findIndex(p => p.period === period)
   if (at < 0) throw new Error(`No ${period} value in the latest ${s.points.length} periods of ${s.vector}.`)
   const cands: { hypothesis: string; expected: string; precision: Dec; by: number }[] = []
@@ -79,7 +88,7 @@ export function genericCheck(s: Series, period: string, value: Num, tolerance: N
   add('same coordinate', s.points[at])
   for (let b = 3; b >= 1; b--) if (s.points[at - b]) add(`earlier period: ${s.points[at - b].period}`, s.points[at - b])
   for (let b = 1; b <= 3; b++) if (s.points[at + b]) add(`later period: ${s.points[at + b].period}`, s.points[at + b])
-  if (s.scalar >= 3)
+  if (!explicitUnit && s.scalar >= 3)
     for (const k of SHIFTS.filter(k => k !== s.scalar)) {
       const by = k - s.scalar
       // Written in a coarser unit, the number is good to half its last digit, scaled up.
@@ -111,7 +120,7 @@ export function genericCheck(s: Series, period: string, value: Num, tolerance: N
     ties: ties.map(t => t.hypothesis),
     near,
     rounded,
-    candidates: scored.map(c => ({ hypothesis: c.hypothesis, difference: toNumber(c.difference), precision: toNumber(c.precision), fit: c.fit })),
+    candidates: scored.map(c => ({ hypothesis: c.hypothesis, difference: toNumber(c.difference), exactDifference: plain(c.difference), precision: toNumber(c.precision), fit: c.fit })),
   }
 }
 

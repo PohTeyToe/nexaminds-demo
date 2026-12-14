@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { grouped, money, monthName, moneyDiff } from '../lib/causes'
+import { shift } from '../lib/exact'
 import { firstPrint } from '../lib/lab'
 import {
   dailyRefs,
@@ -48,7 +49,7 @@ const TOTAL = findRow('Canada', 'Total retail sales', 'Seasonally adjusted', LAT
 const ECOM = dailyRefs('Canada', 'Retail e-commerce sales', 'Seasonally adjusted', LATEST_MONTH)[0]
 const EXAMPLES: (Ask & { label: string })[] = [
   {
-    label: 'Before a revision',
+    label: 'First print',
     text: FIRST.shown,
     geo: 'Canada',
     month: AUG,
@@ -56,8 +57,8 @@ const EXAMPLES: (Ask & { label: string })[] = [
     adjustment: 'Seasonally adjusted',
   },
   {
-    label: 'Manitoba in dollars',
-    text: grouped(`${MB.value}000`),
+    label: 'Manitoba',
+    text: `$${grouped(`${MB.value}000`)}`,
     geo: 'Manitoba',
     month: LATEST_MONTH,
     sales: 'Total retail sales',
@@ -87,7 +88,7 @@ function useLive(vector: string | null, month: string | null, pinned: number | n
     fetchSeries(Number(vector.slice(1)), 40, ctl.signal)
       .then((s) => {
         const p = s.points.find((x) => x.period === month)
-        if (s.scalar !== 3 || !s.monthly)
+        if (s.measure !== 'dollars' || s.scalar !== 3 || !s.monthly)
           return setLive({ state: 'error', message: 'The series no longer uses the same scale or calendar.' })
         if (!p)
           return setLive({
@@ -105,14 +106,16 @@ function useLive(vector: string | null, month: string | null, pinned: number | n
 }
 
 function Retail() {
-  const [ask, setAsk] = useState<Ask>({ ...EXAMPLES[0] })
+  const [ask, setAsk] = useState<Ask>({ ...EXAMPLES[0], text: grouped(String(TOTAL.value)), month: LATEST_MONTH })
   const [done, setDone] = useState<Ask | null>(null)
-  const parsed = done ? parseRetail(done.text) : null
+  const preview = parseRetail(ask.text)
+  const parsed = done ? preview : null
   const row = done ? findRow(done.geo, done.sales, done.adjustment, done.month) : undefined
   const result =
     done && parsed && !('error' in parsed) && row
       ? explainDifference({
           value: parsed.value,
+          explicitUnit: !!parsed.unit,
           geo: done.geo,
           sales: done.sales,
           adjustment: done.adjustment,
@@ -127,12 +130,11 @@ function Retail() {
     void callTool(
       'explain_difference',
       {
-        value: parsed.value,
+        value: parsed.unit ? done.text : parsed.value,
         geo: done.geo,
         sales: done.sales === 'Total retail sales' ? 'total' : 'ecommerce',
         adjustment: done.adjustment === 'Seasonally adjusted' ? 'seasonally_adjusted' : 'unadjusted',
         month: done.month,
-        ...(Number(parsed.tolerance) > 0 ? { tolerance_thousands: Number(parsed.tolerance) } : {}),
       },
       'Your number'
     )
@@ -157,54 +159,62 @@ function Retail() {
             autoComplete="off"
           />
         </label>
-        <label>
-          Province or territory
-          <select value={ask.geo} onChange={(e) => setAsk({ ...ask, geo: e.target.value })}>
-            {GEOS.map((g) => (
-              <option key={g} disabled={ecomOnly && g !== 'Canada'}>
-                {g}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Month
-          <select value={ask.month} onChange={(e) => setAsk({ ...ask, month: e.target.value })}>
-            {MONTHS.map((m) => (
-              <option key={m} value={m}>
-                {monthName(m)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Series
-          <select
-            value={ask.sales}
-            onChange={(e) =>
-              setAsk({
-                ...ask,
-                sales: e.target.value as Sales,
-                geo: e.target.value === 'Retail e-commerce sales' ? 'Canada' : ask.geo,
-              })
-            }
-          >
-            <option value="Total retail sales">All retail</option>
-            <option value="Retail e-commerce sales">Online (Canada)</option>
-          </select>
-        </label>
-        <label>
-          Seasonal changes
-          <select
-            value={ask.adjustment}
-            onChange={(e) => setAsk({ ...ask, adjustment: e.target.value as Adjustment })}
-          >
-            <option value="Seasonally adjusted">Adjusted</option>
-            <option>Unadjusted</option>
-          </select>
-        </label>
+        <details className="wide">
+          <summary>
+            {ask.geo} · {monthName(ask.month)} · {ask.sales === 'Total retail sales' ? 'All retail' : 'Online'} ·{' '}
+            {ask.adjustment === 'Seasonally adjusted' ? 'Adjusted' : 'Unadjusted'}
+          </summary>
+          <div className="grid">
+            <label>
+              Province or territory
+              <select value={ask.geo} onChange={(e) => setAsk({ ...ask, geo: e.target.value })}>
+                {GEOS.map((g) => (
+                  <option key={g} disabled={ecomOnly && g !== 'Canada'}>
+                    {g}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Month
+              <select value={ask.month} onChange={(e) => setAsk({ ...ask, month: e.target.value })}>
+                {MONTHS.map((m) => (
+                  <option key={m} value={m}>
+                    {monthName(m)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Series
+              <select
+                value={ask.sales}
+                onChange={(e) =>
+                  setAsk({
+                    ...ask,
+                    sales: e.target.value as Sales,
+                    geo: e.target.value === 'Retail e-commerce sales' ? 'Canada' : ask.geo,
+                  })
+                }
+              >
+                <option value="Total retail sales">All retail</option>
+                <option value="Retail e-commerce sales">Online (Canada)</option>
+              </select>
+            </label>
+            <label>
+              Seasonal changes
+              <select
+                value={ask.adjustment}
+                onChange={(e) => setAsk({ ...ask, adjustment: e.target.value as Adjustment })}
+              >
+                <option value="Seasonally adjusted">Adjusted</option>
+                <option>Unadjusted</option>
+              </select>
+            </label>
+          </div>
+        </details>
         <button className="go wide" type="submit">
-          Check it
+          Check
         </button>
         <p className="examples wide">
           Try:{' '}
@@ -227,14 +237,12 @@ function Retail() {
       <div className="own-out" aria-live="polite">
         {!done && (
           <>
-            <p className="tag">Your question</p>
             <h3>
-              Did {ask.sales === 'Total retail sales' ? 'retail' : 'online'} sales in {ask.geo} reach{' '}
-              <em>{ask.text || '…'}</em> in {monthName(ask.month)}?
+              <em>{'error' in preview ? 'Check the amount' : `${grouped(shift(preview.value, 3))} CAD`}</em>
             </h3>
             <p className="fine">
-              Plain numbers mean CAD thousands. Checking sends this figure and label to the demo server and looks up
-              the series at Statistics Canada.
+              Bare numbers mean CAD thousands. Checking sends your figure to this demo’s server and looks up the
+              series at Statistics Canada.
             </p>
           </>
         )}
@@ -246,7 +254,8 @@ function Retail() {
         {result && parsed && !('error' in parsed) && (
           <>
             <p className="read fine">
-              Read as {grouped(parsed.value)} thousand
+              {parsed.unit ? 'Read as' : 'Assumed CAD thousands ·'} {grouped(parsed.value)}
+              {parsed.unit ? ' CAD thousands' : ''}
               {parsed.unit && Number(parsed.tolerance) > 0 && (
                 <>, good to {moneyDiff(parsed.tolerance)} either way at the digits you wrote</>
               )}
@@ -309,6 +318,7 @@ function AnyVector() {
   const [text, setText] = useState('')
   const [out, setOut] = useState<
     | {
+        reading: string
         sentence: string
         chip: string
         rows: ReturnType<typeof genericCheck>['candidates']
@@ -351,15 +361,16 @@ function AnyVector() {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!series) return
-    const p = parseFigure(text, series.scalar)
+    const p = parseFigure(text, series.scalar, series.measure)
     if ('error' in p) return setOut({ error: p.error })
     // Fewer decimals than the series prints: good to half the last digit written.
     const written = text.match(/\.(\d+)/)?.[1].length ?? 0
     const tol = !p.unit && written < series.decimals ? (0.5 * 10 ** -written).toString() : p.tolerance
     try {
-      const r = genericCheck(series, period, p.value, tol)
+      const r = genericCheck(series, period, p.value, tol, !!p.unit)
       const chip = r.ties.length || r.near.length ? 'not settled' : genericChip(r)
       setOut({
+        reading: p.unit ? `Read as ${grouped(p.value)} ${unit}.` : `Assumed ${unit} · ${grouped(p.value)}.`,
         sentence: genericSentence(series, period, p.value, r),
         chip,
         rows: r.candidates,
@@ -372,7 +383,15 @@ function AnyVector() {
     }
   }
 
-  const unit = series ? scalarName(series.scalar) : ''
+  const unit = series
+    ? series.measure === 'percent'
+      ? 'percent'
+      : series.measure === 'dollars'
+        ? series.scalar === 0
+          ? 'CAD'
+          : 'CAD ' + scalarName(series.scalar)
+        : scalarName(series.scalar)
+    : ''
   return (
     <div className="own">
       <form className="own-form" onChange={() => setOut(null)} onSubmit={submit} noValidate>
@@ -409,7 +428,7 @@ function AnyVector() {
           />
         </label>
         <button className="go wide" type="submit" disabled={!series || !text.trim()}>
-          Check it
+          Check
         </button>
         <p className="fine wide">
           {loadErr ? (
@@ -449,22 +468,25 @@ function AnyVector() {
         )}
         {out && !('error' in out) && (
           <>
+            <p className="read fine">{out.reading}</p>
             <p
               className={`verdict-line v-${out.chip === 'match' ? 'ok' : out.chip === 'unexplained' || out.chip === 'not settled' ? 'unx' : 'miss'}`}
             >
               <strong>{out.chip}</strong> {out.sentence}
             </p>
-            <Causes
-              rows={out.rows}
-              winner={out.winner}
-              runKey={out.key}
-              limit={4}
-              phrase={(h) => genericPhrase(series ?? { monthly: true }, h)}
-              tolerance={Number(out.tol) > 0 ? out.tol : undefined}
-              diff={(d) => (d === 0 ? 'exact' : grouped(String(d)))}
-              toBase={10 ** (series?.scalar ?? 0)}
-              labels={series && series.scalar >= 3 ? ['exact', '1K', '1M', '1B'] : ['exact']}
-            />
+            <details>
+              <summary>Compare possible causes</summary>
+              <Causes
+                rows={out.rows}
+                winner={out.winner}
+                runKey={out.key}
+                limit={4}
+                phrase={(h) => genericPhrase(series ?? { monthly: true }, h)}
+                tolerance={Number(out.tol) > 0 ? out.tol : undefined}
+                toBase={10 ** (series?.scalar ?? 0)}
+                labels={series && series.scalar >= 3 ? ['0', '1K', '1M', '1B'] : ['0']}
+              />
+            </details>
           </>
         )}
       </div>
@@ -478,7 +500,7 @@ export function OwnFigure() {
     <>
       <div className="mode" role="group" aria-label="What to check against">
         <button aria-pressed={mode === 'retail'} onClick={() => setMode('retail')}>
-          Retail sales table
+          Retail
         </button>
         <button aria-pressed={mode === 'any'} onClick={() => setMode('any')}>
           Other live series

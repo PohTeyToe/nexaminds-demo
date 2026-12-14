@@ -63,7 +63,7 @@ describe('Customer input', () => {
 describe('Live Statistics Canada data', () => {
   afterEach(() => vi.unstubAllGlobals())
   const identity = { vectorId: 1446859483, responseStatusCode: 0, productId: 20100056, coordinate: '1.1.1.2' }
-  const info = { ...identity, SeriesTitleEn: 'Canada;Retail', frequencyCode: 6, scalarFactorCode: 3, decimals: 0 }
+  const info = { ...identity, memberUomCode: 81, SeriesTitleEn: 'Canada;Retail', frequencyCode: 6, scalarFactorCode: 3, decimals: 0 }
   const point = {
     refPer: '2026-09-01',
     value: 75311406,
@@ -89,7 +89,9 @@ describe('Live Statistics Canada data', () => {
     return fetchSeries(identity.vectorId)
   }
   it('accepts a series confirmed independently in both responses', async () => {
-    expect((await reports()).points).toEqual([{ period: '2026-09', value: '75311406', release: '2026-11-20 08:30' }])
+    const report = await reports()
+    expect(report.measure).toBe('dollars')
+    expect(report.points).toEqual([{ period: '2026-09', value: '75311406', release: '2026-11-20 08:30' }])
   })
   it.each([
     { vectorId: 42 },

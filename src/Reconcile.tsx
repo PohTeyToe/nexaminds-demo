@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { chipCounts, figures, headline, type Chip, type Figure } from './data'
+import { chipCounts, figures, type Chip, type Figure } from './data'
 import { Source, n, pct } from './ui'
 
 const start = figures.find((f) => f.figure_id === 'Summary!B5')!
@@ -38,9 +38,10 @@ function Trace({ figure: f }: { figure: Figure }) {
           <strong>{display(f, f.trusted_value)}</strong>
         </div>
       </div>
-      <p>{f.sentence}</p>
+
       <details>
-        <summary>CSV lines and release text</summary>
+        <summary>CSV &amp; release text</summary>
+        <p>{f.sentence}</p>
         {statcan.rows.map((r, i) => (
           <div className="record" key={i}>
             <b>
@@ -62,7 +63,7 @@ function Trace({ figure: f }: { figure: Figure }) {
         )}
       </details>
       <details>
-        <summary>Delta rows and DuckDB query</summary>
+        <summary>Delta &amp; DuckDB</summary>
         <p>
           {delta.table} · version {delta.version}
         </p>
@@ -80,14 +81,9 @@ function Trace({ figure: f }: { figure: Figure }) {
 export function Reconcile() {
   const [selected, select] = useState(start)
   const [filter, setFilter] = useState<Chip | null>(null)
-  const gap = headline.gap
   return (
     <div className="split">
       <div>
-        <p className="intro">
-          The mock workbook shows {gap.workbook_total.display} for Canada in September 2026. The {gap.gap.display} gap
-          is online sales added to a {gap.trusted_total.display} total that already includes them.
-        </p>
         <div className="keys" role="group" aria-label="Show workbook cells">
           <button
             aria-pressed={!filter}

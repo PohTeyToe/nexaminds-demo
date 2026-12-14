@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { CLEAN, SCENARIOS, STAGES, blocked, check, checkArgs, runPipeline, settle, stagesFor, type Knobs } from '../lib/lab.js'
 import { parseFigure } from '../lib/parse.js'
-import { genericCheck, genericChip, genericSentence, parseVector, type Series } from '../lib/statcan.js'
+import { genericCheck, genericChip, genericSentence, measureFor, parseVector, type Series } from '../lib/statcan.js'
 import { explainDifference } from '../lib/retail.js'
 
 const SEP = { geo: 'Canada', month: '2026-09' }
@@ -94,7 +94,42 @@ describe('parseFigure', () => {
     expect(parseFigure(',')).toHaveProperty('error')
   })
   it('takes a trailing percent sign for a rate', () => {
-    expect(parseFigure('6.5%', 0)).toEqual({ value: '6.5', tolerance: '0', unit: null })
+    expect(parseFigure('6.5%', 0, 'percent')).toEqual({ value: '6.5', tolerance: '0', unit: 'percent' })
+  })
+  it.each(['75,311,406 dollars', '$75,311,406', 'CAD 75311406', '75 311 406 CAD', 'CAD $75,311,406'])(
+    'converts %s from dollars without rounding',
+    (text) => {
+      expect(parseFigure(text)).toEqual({ value: '75311.406', tolerance: '0', unit: 'dollars' })
+    }
+  )
+  it.each([
+    ['75,311,406 thousands', '75311406', '0', 'thousand'],
+    ['$75,311,406 thousand', '75311406', '0', 'thousand'],
+    ['75,311.406 million dollars', '75311406', '0.5', 'million'],
+    ['$75.311406 billion', '75311406', '0.5', 'billion'],
+    ['75.30 billion CAD', '75300000', '5000', 'billion'],
+    ['-$3.05', '-0.00305', '0', 'dollars'],
+  ])('preserves the scale and digits of %s', (text, value, tolerance, unit) => {
+    expect(parseFigure(text)).toEqual({ value, tolerance, unit })
+  })
+  it('converts to the scale of the series, independent of its dimension', () => {
+    expect(parseFigure('$123', 0, 'dollars')).toMatchObject({ value: '123' })
+    expect(parseFigure('$123', 6, 'dollars')).toMatchObject({ value: '0.000123' })
+    expect(parseFigure('3 million', 3, 'other')).toMatchObject({ value: '3000' })
+    expect(parseFigure('3%', 0, 'other')).toHaveProperty('error')
+    expect(parseFigure('3 CAD', 3, 'other')).toHaveProperty('error')
+    for (const text of ['$6.5', '6.5 dollars', '6.5 million', '6.5% CAD', '$6.5%'])
+      expect(parseFigure(text, 0, 'percent')).toHaveProperty('error')
+  })
+  it.each(['75311406%', '75 percent', '$75%', '75 million billion', '75 thousand %', '75 CAD CAD',
+    '75 dollars million', '$73 parsecs', '75,31,1406', '75,311 406', '-$-75', '75 USD', '75%%'])(
+    'rejects incompatible, mixed or invalid input %s', text => expect(parseFigure(text)).toHaveProperty('error')
+  )
+  it('bounds the exact absolute value after conversion, including sub-cent excess', () => {
+    for (const text of ['1,000,000,000,000', '-1,000,000,000,000', '$1,000,000,000,000,000', '1000000 billion'])
+      expect(parseFigure(text)).not.toHaveProperty('error')
+    for (const text of ['999999999999999999', '-1000000000000.00000001', '$1,000,000,000,000,000.01', '1000001 billion'])
+      expect(parseFigure(text)).toEqual({ error: 'Use an amount up to 1,000,000,000,000 CAD thousands.' })
   })
   it('a rounded headline typed with its unit is recognised', () => {
     const p = parseFigure('$75.3 billion') as { value: string; tolerance: string }
@@ -105,7 +140,7 @@ describe('parseFigure', () => {
 
 describe('any StatCan vector', () => {
   const series: Series = {
-    vector: 'v1446859483', title: 'Canada, Retail trade, Total retail sales, Seasonally adjusted', table: '20-10-0056-01', scalar: 3, decimals: 0, monthly: true,
+    measure: 'dollars', vector: 'v1446859483', title: 'Canada, Retail trade, Total retail sales, Seasonally adjusted', table: '20-10-0056-01', scalar: 3, decimals: 0, monthly: true,
     points: [
       { period: '2026-06', value: '74049139', release: '2026-11-20 08:30' },
       { period: '2026-07', value: '73690595', release: '2026-11-20 08:30' },
@@ -113,6 +148,21 @@ describe('any StatCan vector', () => {
       { period: '2026-09', value: '75311406', release: '2026-11-20 08:30' },
     ],
   }
+  it('distinguishes dollar, rate and other series by Statistics Canada unit code', () => {
+    expect([47, 81, 239, 242, 246, 396, 0].map(measureFor)).toEqual([
+      'dollars', 'dollars', 'percent', 'percent', 'percent', 'other', 'other',
+    ])
+  })
+  it('never tries another unit for explicitly labelled amounts', () => {
+    const r = genericCheck(series, '2026-09', '75311.406', '0', true)
+    expect(genericChip(r)).toBe('unexplained')
+    expect(r.candidates[0].exactDifference).toBe('75236094.594')
+    expect(genericChip(genericCheck(series, '2026-09', '75311.406', '0'))).toBe('unit error')
+  })
+  it('keeps every digit for the chart, even when the plot position uses a JS number', () => {
+    const r = genericCheck(series, '2026-09', '999999999999.9999999', '0')
+    expect(r.candidates[0].exactDifference).toBe('999924688593.9999999')
+  })
   it('parses vector ids', () => {
     expect(parseVector('v41690973')).toBe(41690973)
     expect(parseVector(' 1446859483 ')).toBe(1446859483)
@@ -136,7 +186,7 @@ describe('any StatCan vector', () => {
     expect(genericChip(r)).toBe('unexplained')
   })
   it('a month match a one-decimal rate cannot separate from its neighbours is not settled', () => {
-    const rate: Series = { ...series, scalar: 0, decimals: 1, points: [
+    const rate: Series = { ...series, measure: 'percent', scalar: 0, decimals: 1, points: [
       { period: '2026-07', value: '6.6', release: '' }, { period: '2026-08', value: '6.6', release: '' },
       { period: '2026-09', value: '6.5', release: '' }, { period: '2026-10', value: '6.6', release: '' },
     ] }
@@ -146,7 +196,7 @@ describe('any StatCan vector', () => {
     expect(genericChip(r)).toBe('unexplained')
   })
   it('rounded input that fits two periods within the digits written is not settled', () => {
-    const rate: Series = { ...series, scalar: 0, decimals: 2, points: [
+    const rate: Series = { ...series, measure: 'percent', scalar: 0, decimals: 2, points: [
       { period: '2026-08', value: '6.01', release: '' }, { period: '2026-09', value: '6.03', release: '' },
     ] }
     const r = genericCheck(rate, '2026-09', '6.0', '0.05')
@@ -157,7 +207,7 @@ describe('any StatCan vector', () => {
     expect(genericSentence(rate, '2026-09', '6.0', r)).not.toMatch(/equals/)
   })
   it('the not-settled sentence names tied periods too', () => {
-    const rate: Series = { ...series, scalar: 0, decimals: 2, points: [
+    const rate: Series = { ...series, measure: 'percent', scalar: 0, decimals: 2, points: [
       { period: '2026-07', value: '6.01', release: '' }, { period: '2026-08', value: '6.01', release: '' }, { period: '2026-09', value: '6.03', release: '' },
     ] }
     const r = genericCheck(rate, '2026-09', '6.0', '0.05')
@@ -174,7 +224,7 @@ describe('any StatCan vector', () => {
     expect(genericSentence(cpi, '2026-10', '170', r)).toBe("At the digits you wrote it fits Statistics Canada's value, the September 2026 value and the August 2026 value, so the cause is not settled. The October 2026 value is 170.4.")
   })
   it('an exact match on the claimed period stays settled when a neighbour fits only within the digits written', () => {
-    const rate: Series = { ...series, scalar: 0, decimals: 1, points: [
+    const rate: Series = { ...series, measure: 'percent', scalar: 0, decimals: 1, points: [
       { period: '2026-08', value: '6.6', release: '' }, { period: '2026-09', value: '6.5', release: '' },
     ] }
     const r = genericCheck(rate, '2026-09', '6.5', '0')

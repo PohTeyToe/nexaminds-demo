@@ -4,18 +4,18 @@ An independent retail demo by Abdallah Safi for the AI-Native Data Engineer role
 
 [Visit the demo](https://nexaminds-demo.vercel.app) · [Read the pipeline notes](pipeline/README.md) · [Inspect the data](data/SOURCES.md)
 
-## From the sorting line to retail sales
+## Why the mock report is $5.7B too high
 
-[Nexaminds’ case study](https://nexaminds.ai/blog/building-a-claude-integrated-mcp-server-for-industrial-operations) describes how Claude answers operators’ questions with specialized tools. EverestLabs’ systems define the metrics and calculate the answers. Nexaminds reports about 60% less time spent on common analysis tasks. The opening bars illustrate that reported reduction.
+The opening conveyor follows online orders into a mock Canadian retail report. September sales reach $81.0B because the sheet adds $5.7B in online sales to a $75.3B total that already includes them. The checker traces the mistake to the series selection. Switch to Last month to see a stale Quebec figure, or EverestLabs to see where the idea for the tools came from.
+
+[Nexaminds’ case study](https://nexaminds.ai/blog/building-a-claude-integrated-mcp-server-for-industrial-operations) describes how Claude answers operators’ questions with specialized tools. EverestLabs’ systems define the metrics and calculate the answers. Nexaminds reports about 60% less time to get answers for common operational questions at EverestLabs. The bars illustrate that published ratio. This demo measures no plant performance.
 
 The question about lost material, the weekly change in bottle and can volume, and the upstream cause come from [the public Navigator example](https://everestlabs.ai/products/navigator). The illustration and paraphrased answer are a walkthrough. This app has no plant connection or customer data. Neither company commissioned it.
-
-Switch the belt to online orders or last month to try the same division of work on public Canadian retail data. A report can overstate September sales by $5.7B just by adding online orders to a total that already includes them. The retail result is calculated here. The plant performance estimate applies only to the case study.
 
 ## Try it
 
 - Pick a mistake, change one of the five stages, or type over the result. The checker only receives the final value and its claimed place, month, metric, adjustment and unit. It tests possible explanations against the source. Try stacking errors to see an unresolved result.
-- Enter your own figure. Plain numbers represent thousands of Canadian dollars in the retail form. Units like “billion” retain the rounding implied by the digits you provide. The browser compares against the pinned table and sends the retail figure and label to this site’s read-only MCP server. Only the series ID and period count go to Statistics Canada’s Web Data Service. The separate live series form accepts a public vector ID. An unavailable or inconsistent response cannot confirm a live match.
+- Enter your own figure. A bare number uses the published scale, CAD thousands for retail. A dollar sign, CAD or “dollars” alone means individual dollars. You can specify thousands, millions or billions. Both forms and the MCP checker convert the amount before applying the absolute limit of 1,000,000,000,000 published units. They reject incompatible units and only explore alternative scales for bare numbers. The browser compares against the pinned table and sends the retail figure and label to this site’s read-only MCP server. Only the series ID and period count go to Statistics Canada’s Web Data Service. The separate live series form accepts a public vector ID. An unavailable or inconsistent response cannot confirm a live match.
 - Select a workbook cell to inspect the Delta rows, DuckDB query, CSV lines and published text where available. In Evidence, compare Claude’s profile with the checks, page through the extractions, switch release dates and inspect each seeded fault.
 - Review the recorded conversation, send either tool a new request or connect a client. Identical requests share one call within a page session. The call log keeps the latest 30 calls.
 
@@ -60,7 +60,7 @@ The first command after installation compares the generated test run with the sa
 claude mcp add --transport http figure-check http://localhost:5000/mcp
 ```
 
-The read-only tools are `get_retail_figure` and `explain_difference`. There is no SQL tool. The first returns the metric, definition, release status and source. The second compares the claim to each candidate using exact decimal arithmetic. Exact matches outrank rounding and tolerance fits. Ties and alternative explanations stay visible. The interface checks that the server identified the same claim, source row and conclusion before reporting agreement.
+Live calls read the bundled November 20, 2026 snapshot. The read-only tools are `get_retail_figure` and `explain_difference`. There is no SQL tool. The first returns the metric, definition, release status and source. The second compares the claim to each candidate using exact decimal arithmetic. For example, pass `"$75,311,406,000"` or `75311406` for the same September total. Exact matches outrank rounding and tolerance fits. Ties and alternative explanations stay visible. The interface checks that the server identified the same claim, source row and conclusion before reporting agreement.
 
 For a standalone process, `npm run mcp` uses port 5001. For a deployed client, use the site’s HTTPS origin followed by `/mcp`. The recorded session can be regenerated with `npm run record-session` using a configured Claude Code account.
 

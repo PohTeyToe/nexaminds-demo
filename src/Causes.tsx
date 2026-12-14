@@ -1,6 +1,7 @@
+import { grouped } from '../lib/exact'
 import { causePhrase } from '../lib/causes'
 
-export interface Row { hypothesis: string; difference: number; precision: number; fit: string | null }
+export interface Row { hypothesis: string; difference: number; exactDifference?: string; precision: number; fit: string | null }
 
 /** A difference in thousands, short: 166201 -> "$166.2M", 10 -> "$10K", 0.05 -> "$50". Display only. */
 export function shortDiff(thousands: number): string {
@@ -15,8 +16,8 @@ export function shortDiff(thousands: number): string {
 const place = (v: number, toBase: number) => Math.min(1, Math.log10(Math.abs(v) * toBase + 1) / 12)
 
 /** Every cause the checker tried, nearest first, each on a distance track. The winner sits at zero. */
-export function Causes({ rows, winner, limit = 5, phrase = causePhrase, diff = shortDiff, runKey, toBase = 1000, labels = ['exact', '$1K', '$1M', '$1B'], tolerance }: {
-  rows: Row[]; winner: string | null; limit?: number; phrase?: (h: string) => string; diff?: (d: number) => string; runKey: string
+export function Causes({ rows, winner, limit = 5, phrase = causePhrase, runKey, toBase = 1000, labels = ['0', '$1K', '$1M', '$1B'], tolerance }: {
+  rows: Row[]; winner: string | null; limit?: number; phrase?: (h: string) => string; runKey: string
   /** Multiplier from the row unit to the track's unit (thousands to dollars by default). */
   toBase?: number; labels?: string[]
   /** The tolerance the visitor's digits allow, as text, when there is one. */
@@ -34,6 +35,8 @@ export function Causes({ rows, winner, limit = 5, phrase = causePhrase, diff = s
       <ol>
         {shown.map((r, i) => {
           const won = r.hypothesis === winner
+          const off = r.exactDifference === undefined ? shortDiff(r.difference)
+            : r.difference === 0 ? 'exact' : grouped(r.exactDifference)
           return (
             <li key={r.hypothesis} className={won ? 'won' : r.fit ? 'fits' : undefined} style={{ ['--i' as string]: i }}>
               <span className="what">{phrase(r.hypothesis)}</span>
@@ -41,7 +44,7 @@ export function Causes({ rows, winner, limit = 5, phrase = causePhrase, diff = s
                 {r.precision > 0 && <span className="band" style={{ ['--w' as string]: pos(r.precision) }} />}
                 <span className="dot" style={{ ['--x' as string]: pos(r.difference) }} />
               </span>
-              <span className="off">{diff(r.difference)}</span>
+              <span className="off">{off}</span>
             </li>
           )
         })}

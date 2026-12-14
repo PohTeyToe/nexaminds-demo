@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { headline, session } from './data'
-import { GEOS, LATEST_MONTH, monthName } from '../lib/retail'
+import { GEOS, LATEST_MONTH, monthName, PINNED_RELEASE } from '../lib/retail'
 
-import { cellDigits } from '../lib/parse'
+import { parseRetail } from '../lib/parse'
 import { caseStudy } from './briefing'
 import { Source } from './ui'
 import { callTool, endpoint, useCalls, type Call } from './mcpClient'
@@ -26,13 +26,13 @@ function TryIt() {
     setErr('')
     const args: Record<string, unknown> = { geo, sales, adjustment, month }
     if (tool === 'explain_difference') {
-      const digits = cellDigits(value)
-      if (!digits) {
+      const parsed = parseRetail(value)
+      if ('error' in parsed) {
         setOut(null)
-        setErr(`Enter the value as a number in CAD thousands, for example ${WORKBOOK}.`)
+        setErr(parsed.error)
         return
       }
-      args.value = digits // as typed, so trailing zeros count toward its precision
+      args.value = parsed.unit ? value : parsed.value
     }
     setOut(null)
     setBusy(true)
@@ -69,14 +69,14 @@ function TryIt() {
           </label>
           {tool === 'explain_difference' && (
             <label>
-              Value (CAD thousands)
+              Value (default CAD thousands)
               <input
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
-                inputMode="numeric"
+                inputMode="text"
                 required
                 aria-required="true"
-                aria-invalid={err.startsWith('Enter') || undefined}
+                aria-invalid={!!err || undefined}
                 aria-describedby="value-hint"
               />
             </label>
@@ -200,11 +200,10 @@ function Connect() {
       </div>
       <p className="fine">
         {client === 'Claude Code'
-          ? `Paste it in a terminal, then ask Claude: "Why would a sheet say Canadian retail was ${headline.gap.workbook_total.display} in ${monthName(LATEST_MONTH)}?"`
+          ? 'Paste into a terminal.'
           : client === 'Cursor'
-            ? 'Goes in .cursor/mcp.json (or ~/.cursor/mcp.json for every project).'
-            : 'Claude.ai and Claude Desktop: add the URL as a custom connector.'}{' '}
-        Read-only, no login.
+            ? 'Save in .cursor/mcp.json.'
+            : 'Add as a custom connector.'}
       </p>
     </div>
   )
@@ -220,7 +219,7 @@ function Log() {
   return (
     <div className="log">
       <div className="log-head">
-        <span className="node-k">Live call log</span>
+        <span className="node-k">Call log</span>
         <span className="fine">
           {calls.length
             ? `${calls.length} call${calls.length > 1 ? 's' : ''} from this page to ${window.location.host}/mcp`
@@ -271,12 +270,17 @@ export function Agents() {
     <>
       <div className="split">
         <div>
-          <p className="intro">
-            The live, read-only MCP endpoint offers two domain tools and no SQL tool. Claude can ask for a figure or
-            explain a difference.
+          <p className="intro">Two read-only domain tools. No SQL tool.</p>
+          <p className="fine">
+            Live calls read the{' '}
+            {new Date(PINNED_RELEASE).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })}{' '}
+            data snapshot.
           </p>
-          <Source url={caseStudy.url}>Nexaminds’ EverestLabs design</Source>
-          <Connect />
+          <Source url={caseStudy.url}>EverestLabs case study</Source>
+          <details>
+            <summary>Client setup</summary>
+            <Connect />
+          </details>
         </div>
         <article className="receipt recording">
           <p className="tag">Claude Code · recorded · mock report</p>
@@ -298,11 +302,11 @@ export function Agents() {
         </article>
       </div>
       <details>
-        <summary>Call either tool yourself</summary>
+        <summary>Try the tools</summary>
         <TryIt />
       </details>
       <details>
-        <summary>Live call log</summary>
+        <summary>Call log</summary>
         <Log />
       </details>
     </>
@@ -317,11 +321,11 @@ function Turn({ t }: { t: (typeof session.turns)[number] }) {
       <p className="response">
         {t.answer
           .split(/(?<=\.)\s+/)
-          .slice(0, 2)
+          .slice(0, t.answer.startsWith('No.') ? 2 : 1)
           .join(' ')}
       </p>
       <details>
-        <summary>Full answer and tool calls</summary>
+        <summary>Full answer &amp; tool calls</summary>
         <pre>{t.answer}</pre>
         {!calls.length && <p className="fine">Claude used the previous answer.</p>}
         {calls.map((step, i) => (

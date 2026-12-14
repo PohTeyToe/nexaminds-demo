@@ -254,7 +254,7 @@ export function candidates(geo: string, sales: Sales, adjustment: Adjustment, mo
 }
 
 /** `value` and `tolerance_thousands` are read as written: a string keeps its trailing zeros. */
-export interface DifferenceQuery extends FigureQuery { value: number | string; tolerance_thousands?: number | string }
+export interface DifferenceQuery extends FigureQuery { explicitUnit?: boolean; value: number | string; tolerance_thousands?: number | string }
 
 /** Why does a number someone quotes differ from the trusted figure? One candidate table, one
  * rule (decide in causes.ts): a cause fits when the number is within its precision plus the
@@ -264,7 +264,9 @@ export function explainDifference(q: DifferenceQuery) {
   const trusted = lookup(q)
   const value = dec(q.value), tol = dec(q.tolerance_thousands ?? 0)
   const cands = candidates(trusted.geo, trusted.sales, trusted.adjustment, trusted.ref_date, value)
-  const { scored, fits, hit, ties } = decide(value, cands, tol)
+  // The number has already been converted if the caller wrote a unit.
+  const eligible = q.explicitUnit ? cands.filter(c => c.chip !== 'unit error') : cands
+  const { scored, fits, hit, ties } = decide(value, eligible, tol)
   const printed = new Map(printedFor(trusted.geo, trusted.sales, trusted.adjustment, trusted.ref_date).map(p => [p.hypothesis, p]))
   const p = hit && printed.get(hit.hypothesis)
   return {

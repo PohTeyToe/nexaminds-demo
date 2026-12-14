@@ -519,6 +519,11 @@ footer {
   height: 1em;
   container-type: inline-size;
 }
+@container (max-width: 105px) {
+  .scale i:nth-child(even) {
+    display: none;
+  }
+}
 .scale i {
   position: absolute;
   font-style: normal;
@@ -566,6 +571,7 @@ footer {
   overflow-wrap: anywhere;
 }
 .causes .off {
+  overflow-wrap: anywhere;
   font-family: var(--mono);
   font-size: 0.65rem;
   color: var(--ink-2);
@@ -885,4 +891,35 @@ fieldset {
   .route li {
     font-size: 11px;
   }
+}
+.own-form details {
+  margin-top: 0;
+}
+.own-form details summary {
+  font-size: 15px;
+}
+.own-out em {
+  overflow-wrap: anywhere;
+}
+
+.own-out .causes-head,
+.own-out .causes li {
+  grid-template-columns: minmax(0, 1fr) fit-content(72%);
+  row-gap: 0.25rem;
+}
+.own-out .track,
+.own-out .scale {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin-inline: 5px;
+}
+.own-out .causes-head .scale {
+  visibility: visible;
+}
+.own-out .causes-head {
+  padding-inline: 0.4rem;
+}
+.own-out .read,
+.own-out .verdict-line {
+  overflow-wrap: anywhere;
 }

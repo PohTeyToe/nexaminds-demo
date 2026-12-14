@@ -24,13 +24,13 @@ import { Causes, shortDiff } from './Causes'
 const months: string[] = []
 for (let m = LATEST_MONTH; m >= FIRST_MONTH; m = shiftMonth(m, 1)) months.push(m)
 const labels: Record<string, string> = {
-  workbook: 'Count online sales twice',
-  unadjusted: 'Skip seasonal adjustment',
-  stale: 'Use last month',
-  dollars: 'Write dollars',
-  first: 'Use the first release',
-  two: 'Mix two errors',
-  clean: 'Fix the report',
+  workbook: 'Double count',
+  unadjusted: 'Unadjusted sales',
+  stale: 'Last month',
+  dollars: 'Wrong units',
+  first: 'First release',
+  two: 'Two errors',
+  clean: 'Fix it',
 }
 
 export function Pipeline({ initial }: { initial: string }) {
@@ -52,7 +52,7 @@ export function Pipeline({ initial }: { initial: string }) {
             !call.ok
               ? 'Server unavailable. Showing the browser check.'
               : corroborates(call.result, result)
-                ? 'The server returned the same answer.'
+                ? 'Server agrees.'
                 : 'Server answer unverified. See the call log.'
           )
       })
@@ -71,9 +71,7 @@ export function Pipeline({ initial }: { initial: string }) {
     <>
       <div className="split lab">
         <div>
-          <p className="intro">
-            At EverestLabs, Claude leaves the math to a tool. Pick a retail mistake to see that approach in action.
-          </p>
+          <p className="intro">Pick a mistake.</p>
           <div className="presets" role="group" aria-label="Retail scenarios">
             {SCENARIOS.map((s) => (
               <button
@@ -89,7 +87,7 @@ export function Pipeline({ initial }: { initial: string }) {
             ))}
           </div>
           <details>
-            <summary>Change each stage yourself</summary>
+            <summary>Edit stages</summary>
             <div className="grid">
               <label>
                 Place
@@ -131,16 +129,16 @@ export function Pipeline({ initial }: { initial: string }) {
             </div>
             {typed !== null && <button onClick={() => setTyped(null)}>Undo typing</button>}
             <p className="fine">
-              Online sales are available for Canada. To try the first print, pick “Use the first release” above.
+              Online sales are available for Canada. To try the first print, pick “First release” above.
             </p>
             <button onClick={() => change(claim, CLEAN)}>Reset stages</button>
           </details>
         </div>
         <div className="receipt ticket" aria-live="polite">
           <p className="tag">
-            Mock report · {claim.geo} · {monthName(claim.month)}
+            {claim.geo} · {monthName(claim.month)}
           </p>
-          <p className="fine">Total retail sales · seasonally adjusted · CAD thousands</p>
+          <p className="fine">Adjusted retail sales · CAD thousands</p>
           {!result ? (
             <p role="alert">Enter a number in thousands.</p>
           ) : (
@@ -175,13 +173,17 @@ export function Pipeline({ initial }: { initial: string }) {
                   </li>
                 ))}
               </ol>
+              {result.explained_by?.startsWith('total plus e-commerce') && !unsettled(result) && (
+                <p>Online sales counted twice.</p>
+              )}
               <h3 className={unsettled(result) || result.chip !== 'match' ? 'miss' : 'ok'}>{verdict(result)}</h3>
-              <p>{result.sentence}</p>
+
               <p className="fine">
                 {server || 'Asking the read-only server…'} <a href="#agents">View tools</a>
               </p>
               <details>
-                <summary>How the numbers compare</summary>
+                <summary>Show calculations</summary>
+                <p>{result.sentence}</p>
                 <p className="fine">
                   The tool gets only the cell and its label. It tests each explanation against the source.
                 </p>

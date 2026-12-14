@@ -2,10 +2,8 @@
 // No run-SQL tool: callers name a figure, the server decides how to find it.
 import { McpServer } from '@modelcontextprotocol/server'
 import * as z from 'zod/v4'
-import { grouped, sub, DECIMAL_TEXT } from './exact.js'
-
-// Inputs a person could type: plain digits up to a trillion thousand. Bounding them keeps every exact difference representable when it is returned as a JSON number.
-const MAX_VALUE = 1e12
+import { grouped, plain, sub } from './exact.js'
+import { MAX_INPUT_LENGTH, MAX_VALUE, parseRetail } from './parse.js'
 import { COVERAGE, FigureError, LATEST_MONTH, RELEASE_STATUSES, explainDifference, getRetailFigure, type Adjustment, type Sales } from './retail.js'
 
 export const SERVER_NAME = 'figure-check'
@@ -13,7 +11,7 @@ export const SERVER_NAME = 'figure-check'
 export const INSTRUCTIONS = `This server answers questions about Canadian retail sales from one trusted source: ${COVERAGE}
 Rules when answering with it:
 1. Quote a figure only with the unit, adjustment and release status the tool returns. Say "provisional" when it is. No month is final.
-2. Values are in thousands of dollars. 75311406 means $75.3 billion.
+2. Bare numbers are CAD thousands. Keep any stated units in the value string. 75311406 means $75.3 billion.
 3. When someone's number differs from the official one, call explain_difference before guessing why.
 4. Cite the source the tool returns (table, vector, and The Daily sentence when there is one).
 5. If the data does not cover the question, say so. Do not fill gaps from memory.`
@@ -107,7 +105,7 @@ export function createServer() {
     {
       title: 'Explain why a number differs from the official figure',
       description:
-        'Given a value someone quotes (in CAD thousands) and the figure it claims to be, test every known cause against one rule: ' +
+        'Given a quoted amount (default CAD thousands) and the figure it claims to be, test every known cause against one rule: ' +
         'the official figure, the other seasonal adjustment, e-commerce added on top of a total that already contains it, an earlier or later month filed under this one, ' +
         'every figure The Daily printed for it (a rounded headline, or the first-published value before a revision), ' +
         'and the number written in dollars, millions or billions where thousands were declared. Each cause carries the precision its value is known to. ' +
@@ -116,9 +114,8 @@ export function createServer() {
       inputSchema: z.object({
         value: z.union([
           z.number().finite().gte(-MAX_VALUE).lte(MAX_VALUE),
-          z.string().max(24).regex(DECIMAL_TEXT).refine((t) => !/e/i.test(t) && Math.abs(Number(t)) <= MAX_VALUE, 'Write the value as plain digits (at most 24 characters, no exponent, up to 1,000,000,000,000 thousand).'),
-        ]).describe('The quoted value in CAD thousands, exactly as written (e.g. 80993895 for a cell that says 80,993,895). ' +
-          'Its precision is read from the decimals written; pass it as a string ("75311.000") to keep trailing zeros.'),
+          z.string().max(MAX_INPUT_LENGTH),
+        ]).describe('Bare numbers are CAD thousands. Keep any stated dollar sign, CAD or scale word, for example "$75.3 billion". Send a string to keep trailing zeros.'),
         geo: geoIn,
         sales: salesIn,
         adjustment: adjustmentIn,
@@ -148,12 +145,26 @@ export function createServer() {
     },
     async ({ value, geo, sales, adjustment, month, tolerance_thousands }) => {
       try {
-        const r = explainDifference({ value, geo, sales: SALES[sales], adjustment: ADJ[adjustment ?? 'seasonally_adjusted'], month: monthOr(month), tolerance_thousands })
+        const parsed = parseRetail(typeof value === 'string' ? value : plain(value))
+        if ('error' in parsed) throw new FigureError(parsed.error)
+        // The machine format for unlabelled values remains a plain decimal string.
+        if (typeof value === 'string' && !parsed.unit && /[,\s]/.test(value.trim()))
+          throw new FigureError('Send bare CAD thousands as plain digits.')
+        const r = explainDifference({
+          value: parsed.value,
+          explicitUnit: !!parsed.unit,
+          geo,
+          sales: SALES[sales],
+          adjustment: ADJ[adjustment ?? 'seasonally_adjusted'],
+          month: monthOr(month),
+          tolerance_thousands: tolerance_thousands ?? parsed.tolerance,
+        })
         const text = [
           `Chip: ${r.chip}${r.explained_by ? ` (${r.explained_by}; fits ${r.fit === 'exact' ? 'exactly' : r.fit})` : ''}.`,
           r.sentence,
           ...(r.caveat ? [`Caveat: ${r.caveat}`] : []),
-          `Quoted ${grouped(value)} vs official ${grouped(r.trusted.value)} CAD thousands (difference ${grouped(sub(value, r.trusted.value))}).`,
+          parsed.unit ? `Read as ${grouped(parsed.value)} CAD thousands.` : 'Assumed CAD thousands.',
+          `Quoted ${grouped(parsed.value)} vs official ${grouped(r.trusted.value)} CAD thousands (difference ${grouped(sub(parsed.value, r.trusted.value))}).`,
           '',
           'Official figure:',
           figureText(r.trusted),

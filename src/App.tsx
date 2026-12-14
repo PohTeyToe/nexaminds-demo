@@ -27,7 +27,7 @@ export default function App() {
   return (
     <>
       <a className="skip" href="#pipeline">
-        Skip to retail lab
+        Skip to lab
       </a>
       <div
         className="sky"
@@ -76,23 +76,19 @@ export default function App() {
         />
       </div>
       <main>
-        <Section id="pipeline" tag="Retail lab · mock report" title="Where did the total go wrong?">
+        <Section id="pipeline" tag="Mock report" title="Trace the mistake.">
           <Pipeline key={choice.version} initial={choice.id} />
         </Section>
-        <Section id="yours" tag="Your turn" title="Does your number hold up?">
+        <Section id="yours" tag="Your turn" title="Check a figure.">
           <OwnFigure />
         </Section>
-        <Section
-          id="reconcile"
-          tag="Reconcile · mock workbook"
-          title={<>Trace all {figures.length} figures to the source.</>}
-        >
+        <Section id="reconcile" tag="Mock workbook" title={<>Trace {figures.length} figures.</>}>
           <Reconcile />
         </Section>
-        <Section id="profile" tag="Evidence · recorded runs" title="Check Claude’s work.">
+        <Section id="profile" tag="Recorded evidence" title="Check Claude’s work.">
           <Evidence />
         </Section>
-        <Section id="agents" tag="For agents · MCP" title="Ask the same tools from Claude.">
+        <Section id="agents" tag="MCP" title="Connect Claude.">
           <Agents />
         </Section>
       </main>
@@ -103,17 +99,14 @@ export default function App() {
               <img src="/favicon.svg" alt="" />
               Figure Check
             </a>
-            <Source url={REPO}>Source on GitHub</Source>
+            <Source url={REPO}>GitHub</Source>
           </div>
-          <p>
-            Independent demo by Abdallah Safi for Nexaminds. No affiliation. The retail workbook and its errors are
-            mock. Claude’s replies were recorded offline.
-          </p>
+          <p>By Abdallah Safi. No Databricks, Spark or Azure.</p>
           <details>
-            <summary>Sources, licence and stack</summary>
+            <summary>Sources & stack</summary>
             <p>
               Python, pandas, DuckDB and the open-source deltalake package prepare the data. React runs the check, and
-              a read-only MCP endpoint serves agents. No Databricks, Spark or Azure.
+              a read-only MCP endpoint serves agents.
             </p>
             <p>{headline.attribution}</p>
             <div className="links">

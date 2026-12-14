@@ -1,48 +1,79 @@
-// Reads a figure the way people write it: "$75.3 billion", "75.3B", "75,311,406", "75311.4 million".
-import { dec, plain, shift } from './exact.js'
+import { abs, cmp, dec, grouped, plain, shift } from './exact.js'
 
-const UNITS: [RegExp, number, string][] = [
+export const MAX_VALUE = 1_000_000_000_000
+export const MAX_INPUT_LENGTH = 96
+export type Measure = 'dollars' | 'percent' | 'other'
+export interface Parsed {
+  /** Exact decimal in the series' published scale, including any trailing zeros. */
+  value: string
+  /** Half the last digit when a coarser scale was given, in published units. */
+  tolerance: string
+  /** Null only for a bare number. Never infer a second scale after conversion. */
+  unit: string | null
+}
+
+const SCALES: [RegExp, number, string][] = [
   [/^(b|bn|bil|billions?)$/i, 9, 'billion'],
   [/^(m|mn|mil|millions?)$/i, 6, 'million'],
   [/^(k|thousands?)$/i, 3, 'thousand'],
 ]
+const BAD_UNIT = { error: 'Use one scale, such as thousands, millions or billions.' }
+const BAD_NUMBER = { error: 'Enter a number with a decimal point or groups of three digits.' }
+// A single sign, optionally before the currency. Grouping must be consistent.
+const AMOUNT =
+  /^([+-]?)\s*(\$|CAD\s*\$?)?\s*([+-]?)((?:\d{1,3}(?:,\d{3})+|\d{1,3}(?:\s\d{3})+|\d+)(?:\.\d+)?|\.\d+)\s*([a-z%\s]*)$/i
 
-export interface Parsed {
-  /** The number in the declared unit, exact. */
-  value: string
-  /** Half a unit of the last digit written, in the declared unit, when a coarser unit word was used; else 0. */
-  tolerance: string
-  /** The unit word read, if any. */
-  unit: string | null
+/** A dollar sign or CAD alone means single dollars. A bare number is already
+ * in the published scale. Only convert a dimension the series can have. */
+export function parseFigure(text: string, declared = 3, measure: Measure = 'dollars'): Parsed | { error: string } {
+  if (text.length > MAX_INPUT_LENGTH) return { error: 'Enter a shorter amount.' }
+  const parts = text.trim().match(AMOUNT)
+  if (!parts || (parts[1] && parts[3])) return BAD_NUMBER
+  const [, sign, prefix, innerSign, amount, suffix] = parts
+  const digits = (sign || innerSign) + amount.replace(/[,\s]/g, '')
+  if (digits.length > 24) return { error: 'Use at most 24 characters for the number.' }
+
+  const words = suffix.trim().split(/\s+/).filter(Boolean)
+  let unit: string | null = null
+  let scale = declared
+  if (words.some((w) => /^(%|percent|percentage)$/i.test(w))) {
+    if (measure === 'dollars') return { error: 'Enter a dollar amount, not a percentage.' }
+    if (measure !== 'percent') return { error: 'This series does not use percentages.' }
+    if (prefix || words.length !== 1) return { error: 'Enter just a percentage.' }
+    unit = 'percent'
+    scale = 0
+  } else {
+    const currency = /^(cad|dollars?)$/i.test(words.at(-1) ?? '') ? words.pop() : undefined
+    if (prefix || currency) {
+      if (measure !== 'dollars') return { error: 'This series does not use dollars.' }
+      if (prefix?.toLowerCase().startsWith('cad') && currency?.toLowerCase() === 'cad') return BAD_UNIT
+      scale = 0
+      unit = 'dollars'
+    }
+    if (words.length) {
+      if (measure === 'percent') return { error: 'Enter a percentage.' }
+      const size = SCALES.find(([pattern]) => pattern.test(words[0]))
+      if (!size || words.length !== 1) return BAD_UNIT
+      scale = size[1]
+      unit = size[2]
+    }
+  }
+
+  const by = scale - declared
+  const number = dec(digits)
+  const value = shift(number, by)
+  if (cmp(abs(value), MAX_VALUE) > 0) {
+    const label = measure === 'dollars' && declared === 3 ? 'CAD thousands' : 'in the published units'
+    return { error: `Use an amount up to ${grouped(MAX_VALUE)} ${label}.` }
+  }
+  const tolerance = by > 0 ? plain(shift({ n: 5n, scale: number.scale + 1 }, by)) : '0'
+  return { value: plain(value), tolerance, unit }
 }
 
-/** `declared` is the series' scalar factor (3 for thousands). */
-export function parseFigure(text: string, declared = 3): Parsed | { error: string } {
-  const t = text.trim().replace(/^\$\s*/, '').replace(/\s*(CAD|dollars?|%)$/i, '')
-  const m = t.match(/^([+-]?[\d,\s]*\.?\d+)\s*([a-z]*)$/i)
-  if (!m) return { error: 'Write a number, with an optional unit: 75.3 billion, 75311.4 million or 75,311,406.' }
-  if (/[,\s]/.test(m[1]) && !cellDigits(m[1])) return {error:'Use a decimal point and groups of three digits.'}
-  const digits = m[1].replace(/[,\s]/g, '')
-  if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(digits) || digits.replace(/\D/g, '').length > 18) return { error: 'That number is too long or not a number.' }
-  if (!m[2]) return { value: plain(dec(digits)), tolerance: '0', unit: null }
-  const u = UNITS.find(([re]) => re.test(m[2]))
-  if (!u) return { error: `"${m[2]}" is not a unit I read. Use thousand, million or billion.` }
-  const by = u[1] - declared
-  const value = plain(shift(digits, by))
-  const half = by > 0 ? plain(shift({ n: 5n, scale: dec(digits).scale + 1 }, by)) : '0'
-  return { value, tolerance: half, unit: u[2] }
-}
+export const parseRetail = (text: string) => parseFigure(text, 3, 'dollars')
 
-// A bare report cell has no unit suffix. Discard only valid thousands separators.
-// In particular a decimal comma or an extra separator cannot create a match.
+// A pipeline cell is already labelled in thousands and only accepts digits.
 export function cellDigits(text: string): string | null {
-  const value = text.trim()
-  if (!/^[+-]?(?:\d+|\d{1,3}(?:[,\s]\d{3})+)(?:\.\d+)?$/.test(value)) return null
-  const digits = value.replace(/[,\s]/g, '')
-  return digits.length <= 24 && Math.abs(Number(digits)) <= 1e12 ? digits : null
-}
-
-export function parseRetail(text: string): Parsed | { error: string } {
-  if (text.includes('%')) return { error: 'Retail sales need a dollar amount.' }
-  return parseFigure(text)
+  const parsed = parseRetail(text)
+  return 'error' in parsed || parsed.unit ? null : parsed.value
 }
