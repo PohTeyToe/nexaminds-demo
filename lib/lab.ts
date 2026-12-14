@@ -1,4 +1,4 @@
-// The pipeline on the first screen. Five stages read real rows from the bundled Statistics
+// The retail lab. Five stages read real rows from the bundled Statistics
 // Canada table and write one report cell. The checker (explainDifference, the same code the
 // MCP tool runs) receives only that cell and the label it claims, never the stage settings.
 import { explainDifference, findRow, getRetailFigure, shiftMonth, FIRST_MONTH, LATEST_MONTH, type Adjustment } from './retail.js'

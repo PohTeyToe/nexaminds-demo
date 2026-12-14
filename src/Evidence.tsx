@@ -1,208 +1,316 @@
-import { ACTIONS, contract, figures, headline, pipelineTests, revision, session, testResults, testsVerdicts } from './data'
-import { ChipTag, Tally, n, signed } from './ui'
-import type { Chip } from './data'
+import { useState } from 'react'
+import { PINNED_RELEASE, monthName } from '../lib/retail'
+import {
+  MODEL,
+  extraction,
+  figures,
+  headline,
+  mapping,
+  mappingVerdicts,
+  revision,
+  testResults,
+  tableUrl,
+} from './data'
+import { Arrow, Source, n } from './ui'
 
-// The tool's own answer to a pasted first-published number, as returned in the recorded Claude session.
-const PASTED = 74_567_000
-const pastedCall = session.turns.flatMap(t => t.steps as { kind: string; tool?: string; input?: { value?: number }; result?: string }[])
-  .find(s => s.tool === 'explain_difference' && s.input?.value === PASTED)
-const pastedAnswer = pastedCall?.result ? (JSON.parse(pastedCall.result) as { chip: Chip; sentence: string }) : null
+const tabs = ['Profile', 'Extraction', 'Revision', 'Tests'] as const
+type Tab = (typeof tabs)[number]
+const s = mappingVerdicts.summary
+const observation = mappingVerdicts.observation_checks[0]
+const flagged = mappingVerdicts.lines
+  .flatMap((l) => l.cells)
+  .filter((c) => c.check_found && !c.guided)
+  .map((c) => ({ ...c, figure: figures.find((f) => f.figure_id === c.figure_id)! }))
+  .sort((a, b) => Number(a.agreement !== 'missed') - Number(b.agreement !== 'missed'))
 
-export function Revision() {
-  const h = revision.headline
-  const aug = revision.by_geography
-  const notFirst = revision.not_first_published[0]
+function Profile() {
+  const [sample, choose] = useState(flagged.find((c) => c.check_found === 'timing')!)
+  const [index, setIndex] = useState(0)
+  const line = mappingVerdicts.lines[index]
+  const mistakes = figures.filter((f) => f.chip !== 'match').length
   return (
-    <>
-      <div className="ledger wide-amt">
-        <div className="ledger-row">
-          <span className="who">August, as first published<small>The Daily, {h.first_published.release}, Table 1, "{h.first_published.column}"; the text said ${h.first_published.text_value_billions} billion</small></span>
-          <span className="amt"><big>{n(h.first_published.millions)}</big><small>million</small></span>
-        </div>
-        <div className="ledger-row">
-          <span className="who">August, in the 2026-11-20 table<small>Delta v{h.today.delta_version}, csv line {h.today.csv_line}, vector {h.today.vector}. The 2026-11-20 Table 1 shows it as "{h.today.nov_table1_column}".</small></span>
-          <span className="amt"><big>{n(h.today.thousands / 1000)}</big><small>million (exact: {n(h.today.thousands)} thousand)</small></span>
-        </div>
-        <div className="ledger-row total">
-          <span className="who">Revision<small>Good to about half a million: the first value is printed to the million.</small></span>
-          <span className="amt"><big className="miss">{signed(h.revision_millions, 1)}</big><small>million, {signed(h.revision_pct, 1)}%</small></span>
-        </div>
-      </div>
-
-      {pastedAnswer && (
-        <div className="note plain mt-2">
-          <span className="label">Pasted the pre-revision number? The tool answers (recorded)</span>
-          <p><code>explain_difference({PASTED}, Canada, total, 2026-08)</code> <ChipTag chip={pastedAnswer.chip} /></p>
-          <p className="mt-1">{pastedAnswer.sentence}</p>
-        </div>
-      )}
-
-      <div className="prose mt-2">
+    <div className="split">
+      <div>
+        <h3>What slipped past Claude?</h3>
         <p>
-          The headline moved from $74.6 billion to $74.7 billion. August e-commerce went from "$5.6 billion" to $5.7 billion. The Daily prints it
-          only in billions, but rounding alone shows the revision: $5.6 billion stands for $5.55 to $5.65 billion, and the 2026-11-20 table has
-          5,692,241 thousand.
+          Claude profiled the mock sheet and proposed a mapping. It found{' '}
+          <b>
+            {s.cells_caught} of {s.cells_wrong_scored}
+          </b>{' '}
+          errors without hints, with <b>{s.cells_false_alarm} false alarms</b>.
         </p>
-        <p>
-          Status comes from the source's own flags: September is <b>preliminary</b> (p; the tools call it provisional), August <b>revised</b> (r), earlier months unflagged and
-          <b> subject to revision</b>. Nothing is called final: The Daily says seasonally adjusted data remain subject to revision.
-          {notFirst && <> July in the October release is flagged r, so it is not treated as first published.</>}
+        <div className="switches" role="group" aria-label="Unguided cells">
+          {flagged.map((c) => (
+            <button
+              key={c.figure_id}
+              aria-pressed={sample === c}
+              aria-label={c.figure_id + ' ' + c.agreement}
+              title={c.figure_id}
+              onClick={() => choose(c)}
+              className={c.agreement === 'missed' ? 'miss' : 'ok'}
+            >
+              {c.agreement === 'missed' ? '×' : '✓'}
+              <small>{c.cell}</small>
+            </button>
+          ))}
+        </div>
+        <p className="fine">× Missed · ✓ Found</p>
+        <p className="fine">
+          Code flagged all {mistakes} wrong cells, including the {s.cells_missed} Claude missed. The prompt gave away{' '}
+          {s.cells_guided} double counts.
         </p>
-      </div>
-
-      <details className="mt-2">
-        <summary>August revision by province and territory</summary>
-        <div className="table-wrap">
-          <table className="data stack cards">
-            <thead><tr><th>Geography</th><th className="num">First published</th><th className="num">2026-11-20 table</th><th className="num">Revision</th><th className="num">%</th></tr></thead>
-            <tbody>
-              {aug.map(g => (
-                <tr key={g.geo}>
-                  <td>{g.geo}</td>
-                  <td data-k="First published" className="num">{n(g.first_published_millions)}</td>
-                  <td data-k="2026-11-20 table" className="num">{g.today_millions.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</td>
-                  <td data-k="Revision" className="num">{g.revised ? signed(g.revision_millions, 1) : 'same within rounding'}</td>
-                  <td data-k="%" className="num">{g.revised ? signed(g.revision_pct, 2) : null}</td>
-                </tr>
+        <details>
+          <summary>Claude’s wrong conclusion about the territories</summary>
+          <p>
+            <q>{observation.claude_observation}</q>
+          </p>
+          <p>
+            In thousands, the territories total {n(observation.trusted_territories_total)}. Quebec’s stale figure
+            explains {n(Math.abs(observation.gap_explained_by[0].difference_thousands))} of the {n(observation.gap)}{' '}
+            gap, with {n(Math.abs(observation.unexplained_remainder_thousands))} of rounding.
+          </p>
+        </details>
+        <details>
+          <summary>Recorded profile and mapping</summary>
+          <label>
+            Column
+            <select value={index} onChange={(e) => setIndex(+e.target.value)}>
+              {mappingVerdicts.lines.map((l, i) => (
+                <option value={i} key={l.id}>
+                  {l.sheet}!{l.column} · {l.header}
+                </option>
               ))}
-            </tbody>
-          </table>
-        </div>
-        <p className="small muted mt-1">CAD millions, seasonally adjusted. First published in the 2026-10-23 release, to the million; the other column is the table as released 2026-11-20. A revision is claimed only when the two differ by more than the half million the first value is rounded to.</p>
-      </details>
-    </>
+            </select>
+          </label>
+          <p>
+            {line.claude_load
+              ? line.claude_target.sales + ' · ' + line.claude_target.adjustment
+              : 'Skip this derived column'}
+          </p>
+          <p>
+            {line.verdict} · {line.reason}
+          </p>
+          <p className="fine">
+            The original prompt called earlier months final. Claude repeated that mistake. Statistics Canada can
+            revise them.
+          </p>
+          <details>
+            <summary>{MODEL} · prompt and reply</summary>
+            <pre>{mapping.prompt}</pre>
+            <pre>{mapping.raw_output}</pre>
+          </details>
+        </details>
+      </div>
+      <div className="receipt proof" aria-live="polite" key={sample.figure_id}>
+        <p className="tag">Recorded profile · {sample.figure_id}</p>
+        <h3>
+          {sample.figure.trace.workbook_cell.row_label} · {sample.agreement}
+        </h3>
+        <p>{sample.claude_note || 'Claude raised no flag here.'}</p>
+        <aside>
+          <b>Code check</b>
+          <p>{sample.figure.sentence}</p>
+        </aside>
+      </div>
+    </div>
   )
 }
 
-const checkDesc = new Map([...contract.checks, ...contract.claude_tests_kept].map(c => [c.test, c.description]))
-const chipOf = new Map(figures.map(f => [f.figure_id, f.chip]))
+function Extraction() {
+  const [index, set] = useState(0)
+  const [filter, select] = useState('')
+  const rows = extraction.figures.filter((f) => !filter || filter === f.status)
+  const row = rows[index]
+  const summary = extraction.summary
+  const printed = row.checks.sentence_in_release && row.checks.unit_fits_measure && row.checks.number_in_sentence
+  const dates = [...new Set(extraction.figures.map((f) => f.release_date))]
+  return (
+    <div className="split">
+      <div>
+        <h3>Read the original line</h3>
+        <p>
+          Claude pulled {summary.extracted} figures from {dates.length} releases.{' '}
+          <b>
+            {summary.faithful_to_text} of {summary.extracted}
+          </b>{' '}
+          matched the release text, with {summary.fail} failures.
+        </p>
+        <label>
+          Compare with the {PINNED_RELEASE} table
+          <select
+            value={filter}
+            onChange={(e) => {
+              select(e.target.value)
+              set(0)
+            }}
+          >
+            <option value="">All figures</option>
+            {[...new Set(extraction.figures.map((f) => f.status))].map((status) => (
+              <option key={status}>{status}</option>
+            ))}
+          </select>
+        </label>
+        <input
+          aria-label="Release figure"
+          type="range"
+          min="0"
+          max={rows.length - 1}
+          value={index}
+          onChange={(e) => set(+e.target.value)}
+        />
+        <div className="pager">
+          <button aria-label="Previous figure" onClick={() => set((index + rows.length - 1) % rows.length)}>
+            <Arrow />
+          </button>
+          <b>
+            {index + 1} of {rows.length}
+          </b>
+          <button aria-label="Next figure" onClick={() => set((index + 1) % rows.length)}>
+            <Arrow />
+          </button>
+        </div>
+      </div>
+      <article className="receipt" key={row.release_date + index + filter}>
+        <p className="tag">The Daily · {row.release_date}</p>
+        <h3>
+          {row.geo} · {row.value} {row.unit}
+        </h3>
+        <p>
+          <q>{row.source_sentence}</q>
+        </p>
+        <aside>
+          <b>{printed ? 'Verbatim source and number verified' : 'Unverified'}</b>
+          <p>
+            {row.status} · {row.why}
+          </p>
+        </aside>
+      </article>
+    </div>
+  )
+}
 
-export function Tests() {
-  const s = testResults.summary
-  const mutants = Object.entries(testResults.mutants) as [string, string][]
-  const caughtBy = s.mutant_caught_by as Record<string, string[]>
-  const failing = s.workbook_failing_cells as Record<string, string[]>
-  const uncaught = s.mutants_uncaught.map(id => testResults.mutants[id as keyof typeof testResults.mutants])
-  const kept = testsVerdicts.tests.filter(t => t.verdict === 'kept')
-  const dropped = testsVerdicts.tests.filter(t => t.verdict !== 'kept')
+function Revision() {
+  const [at, set] = useState(0)
+  const [first, toggle] = useState(true)
+  const row = revision.by_geography[at]
+  const initial = revision.headline.first_published
+  return (
+    <div className="split">
+      <div>
+        <h3>One month, two releases</h3>
+        <p>Flip between releases to see what changed for {monthName(row.ref_date)}.</p>
+        <label>
+          Place
+          <select value={at} onChange={(e) => set(+e.target.value)}>
+            {revision.by_geography.map((r, i) => (
+              <option key={r.geo} value={i}>
+                {r.geo}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="mode">
+          <button aria-pressed={first} onClick={() => toggle(true)}>
+            First print
+          </button>
+          <button aria-pressed={!first} onClick={() => toggle(false)}>
+            Revised
+          </button>
+        </div>
+      </div>
+      <div className="receipt flip" key={row.geo + first}>
+        <Source url={first ? initial.source : tableUrl}>
+          {row.geo} · {first ? initial.release : PINNED_RELEASE}
+          {!first && ' · CSV'}
+        </Source>
+        <strong className="amount">${n(first ? row.first_published_millions : row.today_millions)} million</strong>
+        <p>
+          {row.revised ? (
+            <>
+              {row.revision_millions > 0 ? 'Up' : 'Down'} about $
+              {Math.abs(row.revision_millions).toLocaleString('en-US', { maximumFractionDigits: 1 })} million.
+            </>
+          ) : (
+            'The difference fits within rounding.'
+          )}
+        </p>
+        <p className="fine">
+          First print rounded to the nearest million. Revised CSV line {row.trace_today.csv_line}.
+        </p>
+      </div>
+    </div>
+  )
+}
+
+const faults = Object.entries(testResults.mutants)
+function Tests() {
+  const [fault, pick] = useState(headline.tests.seeded_faults_uncaught.value[0])
+  const caught: Record<string, string[]> = testResults.summary.mutant_caught_by
+  const tests = caught[fault]
+  return (
+    <div className="split">
+      <div>
+        <h3>Can a typo get through?</h3>
+        <p>
+          The {headline.tests.generated_tests.display} generated data tests caught{' '}
+          <b>{headline.tests.seeded_faults_caught.display}</b> seeded faults. Pick one to see which rule fired.
+        </p>
+        <div className="switches" role="group" aria-label="Seeded faults">
+          {faults.map(([id, label]) => (
+            <button
+              key={id}
+              title={label}
+              aria-label={label}
+              aria-pressed={fault === id}
+              onClick={() => pick(id)}
+              className={caught[id]?.length ? 'ok' : 'miss'}
+            >
+              {caught[id]?.length ? '✓' : '×'}
+            </button>
+          ))}
+        </div>
+        <p className="fine">× Missed · ✓ Caught</p>
+        <p className="fine">Recorded test run · trusted data · {headline.tests.trusted.display}</p>
+      </div>
+      <article key={fault} className="receipt">
+        <p className="tag">Seeded fault · mock</p>
+        <h3>{faults.find(([id]) => id === fault)![1]}</h3>
+        <aside>
+          <b className={tests?.length ? 'ok' : 'miss'}>{tests?.length ? 'Caught' : 'No test caught it'}</b>
+          {tests?.length ? (
+            tests.map((t) => <p key={t}>{t.replace(/^test_/, '').replaceAll('_', ' ')}</p>)
+          ) : (
+            <p>
+              The small digit swap stays inside the test tolerance. The exact workbook check would still flag a
+              difference.
+            </p>
+          )}
+        </aside>
+      </article>
+    </div>
+  )
+}
+
+export function Evidence() {
+  const [tab, choose] = useState<Tab>('Profile')
   return (
     <>
-      <Tally items={[
-        { k: 'generated tests', v: s.tests },
-        { k: 'trusted table passes', v: `${s.trusted.passed} of ${s.tests}` },
-        { k: 'tests the workbook fails', v: s.workbook_failed_tests.length, miss: true },
-        { k: 'seeded faults caught', v: `${s.mutants_caught} of ${s.mutants_total}` },
-        { k: 'pipeline tests', v: `${pipelineTests.counts.passed} passed` },
-      ]} />
-      {uncaught.length > 0 && (
-        <p className="prose"><b>The one miss:</b> {uncaught.join('; ')}. A 9-thousand-dollar typo passes every rule; the exact reconciliation still flags it.</p>
-      )}
-      <p className="prose mt-1">
-        One file, <code>{contract.contract_file}</code>, holds grain, keys, units, allowed values and column descriptions. Code turns it into one pytest
-        test per rule and the docs table, then runs them on the trusted table, the workbook and {s.mutants_total} seeded faults.
-      </p>
-
-      <details>
-      <summary>The {s.workbook_failed_tests.length} named tests the workbook fails, and the cells each flags</summary>
-      <div className="table-wrap">
-        <table className="data stack">
-          <thead><tr><th>Test</th><th>What it checks</th><th>Workbook cells it flags</th></tr></thead>
-          <tbody>
-            {s.workbook_failed_tests.map(t => {
-              const right = failing[t].filter(c => chipOf.get(c) === 'match')
-              return (
-                <tr key={t}>
-                  <td data-k="Test"><code>{t}</code>{t.startsWith('test_claude_') && <span className="tag">from Claude</span>}</td>
-                  <td data-k="Checks" className="why">{checkDesc.get(t)}</td>
-                  <td data-k="Flags" className="small">
-                    <code className="miss">{failing[t].join(', ')}</code>
-                    {right.length > 0 && t === 'test_one_row_per_grain' && (
-                      <div className="why mt-half">{right.join(', ')} are right: column D also claims total retail sales for the same months, so each pair collides.</div>
-                    )}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+      <div className="mode" role="group" aria-label="Evidence">
+        {tabs.map((t) => (
+          <button key={t} aria-pressed={tab === t} onClick={() => choose(t)}>
+            {t}
+          </button>
+        ))}
       </div>
-      <p className="small muted mt-1 prose">{s.workbook_as_declared.skipped} tests skip on the workbook: 12 need source columns a spreadsheet does not have, and the parts-sum test needs all 13 provinces and territories in one month.</p>
-      </details>
-
-      <h3 className="sub">Claude's proposed tests: {testsVerdicts.summary.kept} kept, {testsVerdicts.summary.dropped} dropped</h3>
-      {kept.map(t => (
-        <p className="prose" key={t.name}><code>{t.name}</code>. {t.reason}</p>
-      ))}
-      <details>
-        <summary>The {dropped.length} dropped, with reasons</summary>
-        <p className="prose small muted">{testsVerdicts.note}</p>
-        <div className="table-wrap mt-1">
-          <table className="data stack">
-            <thead><tr><th>Proposed test</th><th>Reason</th></tr></thead>
-            <tbody>
-              {dropped.map(t => (
-                <tr key={t.name}>
-                  <td data-k="Test"><code>{t.name}</code><div className="why small">{t.description}</div></td>
-                  <td data-k="Reason" className="why">{t.reason}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
-      <details>
-        <summary>The {mutants.length} seeded faults and which tests catch each</summary>
-        <div className="table-wrap">
-          <table className="data stack">
-            <thead><tr><th>Fault seeded into the trusted table</th><th>Caught by</th></tr></thead>
-            <tbody>
-              {mutants.map(([id, desc]) => {
-                const by = caughtBy[id] ?? []
-                return (
-                  <tr key={id} className={by.length ? undefined : 'is-miss'}>
-                    <td data-k="Fault">{desc}</td>
-                    <td data-k="Caught by">{by.length ? <code className="small">{by.join(', ')}</code> : <b>No test catches it.</b>}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      </details>
-      <details>
-        <summary>The docs page generated from the contract ({contract.columns.length} columns)</summary>
-        <p className="prose small muted">{contract.grain.description} Units: {contract.units.value.meaning} {contract.time.release}</p>
-        <div className="table-wrap mt-1">
-          <table className="data stack">
-            <thead><tr><th>Column</th><th>Type</th><th>Allowed</th><th>Description</th></tr></thead>
-            <tbody>
-              {contract.columns.map(c => {
-                const col = c as typeof c & { allowed?: string[]; pattern?: string; min?: number }
-                return (
-                  <tr key={c.name}>
-                    <td data-k="Column"><code>{c.name}</code></td>
-                    <td data-k="Type">{c.type}</td>
-                    <td data-k="Allowed" className="small">{col.allowed ? col.allowed.join(', ') : col.pattern ? <code>{col.pattern}</code> : col.min !== undefined ? `min ${col.min}` : 'any'}</td>
-                    <td data-k="Description" className="why">{c.description}</td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      </details>
-      <details>
-        <summary>The contract file (YAML)</summary>
-        <pre className="code">{contract.contract_yaml}</pre>
-      </details>
-      <details>
-        <summary>The pipeline's own {pipelineTests.counts.passed} tests</summary>
-        <ul className="small">{pipelineTests.tests.map(t => <li key={t.test}><code>{t.test}</code> {t.outcome}</li>)}</ul>
-      </details>
-      <p className="mt-2 small">
-        CI: <a href={ACTIONS} target="_blank" rel="noreferrer">GitHub Actions</a> runs the generated data tests (and checks their outcomes equal the committed
-        results), the pipeline tests, the site's tests and the build on every push. {headline.tests.pipeline_tests.display} when the data was built.
-      </p>
+      {tab === 'Profile' ? (
+        <Profile />
+      ) : tab === 'Extraction' ? (
+        <Extraction />
+      ) : tab === 'Revision' ? (
+        <Revision />
+      ) : (
+        <Tests />
+      )}
     </>
   )
 }

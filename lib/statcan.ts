@@ -31,8 +31,9 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promi
 }
 
 interface Wrapped<T> { status: string; object: T }
-interface Info { responseStatusCode: number; productId: number; SeriesTitleEn: string; scalarFactorCode: number; decimals: number; frequencyCode: number }
-interface Data { productId: number; vectorDataPoint: { refPer: string; value: number | null; decimals: number; releaseTime: string; frequencyCode: number }[] }
+interface Identity { responseStatusCode: number; productId: number; vectorId: number; coordinate: string }
+interface Info extends Identity { SeriesTitleEn: string; scalarFactorCode: number; decimals: number; frequencyCode: number }
+interface Data extends Identity { vectorDataPoint: { refPer: string; scalarFactorCode: number; value: number | null; decimals: number; releaseTime: string; frequencyCode: number }[] }
 
 /** A series and its latest `n` points, live. Monthly series are keyed by YYYY-MM; any other
  * frequency keeps StatCan's full reference date, so two days never share a key. */
@@ -43,11 +44,17 @@ export async function fetchSeries(vector: number, n = 40, signal?: AbortSignal):
   ])
   if (info?.status !== 'SUCCESS' || data?.status !== 'SUCCESS') throw new Error(`Statistics Canada has no vector v${vector}.`)
   const i = info.object, d = data.object
-  if (i.responseStatusCode !== 0 || !i.SeriesTitleEn) throw new Error(`Statistics Canada has no vector v${vector}.`)
+  if (i.responseStatusCode !== 0 || d.responseStatusCode !== 0 || !i.SeriesTitleEn ||
+      i.vectorId !== vector || d.vectorId !== vector || !i.productId || d.productId !== i.productId ||
+      !i.coordinate || d.coordinate !== i.coordinate)
+    throw new Error(`Statistics Canada did not confirm the requested vector v${vector}.`)
   const monthly = i.frequencyCode === MONTHLY
   const points = d.vectorDataPoint.filter(p => p.value !== null).map(p => ({
     period: monthly ? p.refPer.slice(0, 7) : p.refPer, value: (p.value as number).toFixed(p.decimals), release: p.releaseTime.replace('T', ' '),
   }))
+  if (d.vectorDataPoint.some(p=>p.value !== null && (!Number.isFinite(p.value) || p.scalarFactorCode !== i.scalarFactorCode || p.frequencyCode !== i.frequencyCode || !p.releaseTime)) ||
+      new Set(points.map(p=>p.period)).size !== points.length)
+    throw new Error(`Unverified units or periods in v${vector}.`)
   if (!points.length) throw new Error(`v${vector} has no published values in its latest ${n} periods`)
   return { vector: `v${vector}`, title: i.SeriesTitleEn.replace(/;/g, ', '), table: tableId(i.productId), scalar: i.scalarFactorCode, decimals: i.decimals, monthly, points }
 }
