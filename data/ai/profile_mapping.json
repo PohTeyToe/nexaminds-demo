@@ -1,0 +1,348 @@
+{
+  "step": "profile_mapping",
+  "model_requested": "claude-sonnet-5-5",
+  "models_reported_by_cli": [
+    "claude-sonnet-5-5"
+  ],
+  "cli": "Claude Code CLI 2.1.345 (Claude Code)",
+  "cli_command": "claude -p --model claude-sonnet-5-5 --output-format json --tools \"\" --strict-mcp-config --no-session-persistence  (prompt on stdin, run from an empty temp folder)",
+  "run_utc": "2026-12-11T12:28:22Z",
+  "duration_ms": 32876,
+  "inputs": [
+    "pipeline/contract/retail_sales.yaml (checks section removed)",
+    "data/mock_workbook.xlsx (cell dump without the MOCK banner and Mock column)"
+  ],
+  "prompt": "You are profiling an unfamiliar spreadsheet that a business user sent in, and proposing how it maps onto a data contract. You only have the workbook dump and the contract below; you cannot see the source system. Be specific and say where you are unsure.\n\nTasks:\n1. Profile the workbook: for each sheet, what each column holds, its type, example values, and anything odd. State the grain you infer, the keys, the units and the time convention (what the month means, whether the latest month may be provisional).\n2. Propose a mapping from each workbook column (per sheet) to the contract. One mapping line per sheet column that holds figures. For each line give the contract coordinate the values belong to, the multiplier that converts the values to the contract unit (CAD thousands), whether the column should be loaded at all, and any cells you think are wrong or suspicious, with the reason.\n\nReturn ONLY one JSON object, no prose before or after, with exactly this shape:\n\n{\n  \"profile\": {\n    \"sheets\": [\n      {\"sheet\": \"...\", \"what_it_holds\": \"...\", \"columns\": [{\"column\": \"B\", \"header\": \"...\", \"type\": \"...\", \"examples\": [\"...\"], \"notes\": \"...\"}]}\n    ],\n    \"grain_columns\": [\"contract column names that together identify one row\"],\n    \"keys\": [\"contract column names forming the primary key\"],\n    \"unit_by_sheet\": {\"<sheet>\": \"thousands | dollars | ratio | unknown\"},\n    \"ref_date_by_sheet\": {\"<sheet>\": \"where the month comes from, e.g. 'row label in column A' or a fixed YYYY-MM\"},\n    \"time_convention\": \"...\",\n    \"observations\": [\"...\"]\n  },\n  \"mapping\": [\n    {\n      \"id\": \"M1\",\n      \"sheet\": \"...\",\n      \"column\": \"B\",\n      \"header\": \"...\",\n      \"load\": true,\n      \"target\": {\n        \"geo\": \"a contract geo value, or 'row label'\",\n        \"sales\": \"Total retail sales | Retail e-commerce sales | null if not loaded\",\n        \"adjustment\": \"Seasonally adjusted | Unadjusted\",\n        \"ref_date\": \"'row label' or a fixed YYYY-MM\",\n        \"multiplier_to_thousands\": 1\n      },\n      \"rationale\": \"...\",\n      \"suspect_cells\": [{\"cell\": \"B6\", \"issue\": \"definition | adjustment | unit | timing | other\", \"note\": \"...\"}]\n    }\n  ]\n}\n\nUse contract column names and contract allowed values exactly. Cell references are like \"B6\" (the sheet is given by the line). If a column is derived from other columns and should not be loaded, set \"load\": false and say why.\n\n=== CONTRACT (YAML) ===\ndataset: retail_sales_monthly\ntitle: Monthly retail trade sales, Canada, provinces and territories\nversion: 1\nowner: figure-check demo\nsource:\n  publisher: Statistics Canada\n  table: 20-10-0056-01\n  table_title: Monthly retail trade sales by province and territory\n  url: https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=2010005601\n  licence: Statistics Canada Open Licence (https://www.statcan.gc.ca/en/reference/licence)\n  attribution: Adapted from Statistics Canada, Table 20-10-0056-01 Monthly retail trade sales by province and territory, data\n    for 2024-01 to 2026-09 as released 2026-11-20. This does not constitute an endorsement by Statistics Canada of this product.\ngrain:\n  description: One row per reference month, geography, sales type and seasonal adjustment. Industry is fixed to Retail trade\n    [44-45].\n  columns:\n  - ref_date\n  - geo\n  - sales\n  - adjustment\nkeys:\n  primary:\n  - ref_date\n  - geo\n  - sales\n  - adjustment\n  source:\n  - vector\n  - ref_date\nunits:\n  value:\n    uom: Dollars\n    scalar_factor: thousands\n    meaning: Canadian dollars, current prices, in thousands. 75311406 means $75.3 billion.\n    plausible_canada_total_thousands:\n    - 20000000\n    - 200000000\ntime:\n  ref_date: Reference month (YYYY-MM), the month the sales happened. Not the release date.\n  release: The Daily publishes a month about seven weeks after it ends. In each release the latest month is preliminary and\n    the month before it is revised.\n  latest_month_status: provisional\ncolumns:\n- name: ref_date\n  type: string\n  description: Reference month, YYYY-MM.\n  pattern: ^\\d{4}-(0[1-9]|1[0-2])$\n  required: true\n- name: geo\n  type: string\n  description: Geography. Canada is the national total; the 13 provinces and territories sum to it.\n  required: true\n  allowed:\n  - Canada\n  - Newfoundland and Labrador\n  - Prince Edward Island\n  - Nova Scotia\n  - New Brunswick\n  - Quebec\n  - Ontario\n  - Manitoba\n  - Saskatchewan\n  - Alberta\n  - British Columbia\n  - Yukon\n  - Northwest Territories\n  - Nunavut\n- name: naics\n  type: string\n  description: Industry. This contract covers all retail trade only.\n  required: true\n  allowed:\n  - Retail trade [44-45]\n- name: sales\n  type: string\n  description: Total retail sales already includes e-commerce. Retail e-commerce sales is the online part of that total, by\n    Canadian-based retailers only; never add it to the total. E-commerce is published for Canada only.\n  required: true\n  allowed:\n  - Total retail sales\n  - Retail e-commerce sales\n- name: adjustment\n  type: string\n  description: Seasonally adjusted figures are the ones The Daily quotes. Unadjusted figures are raw monthly sales. Never\n    mix the two in one series.\n  required: true\n  allowed:\n  - Seasonally adjusted\n  - Unadjusted\n- name: uom\n  type: string\n  description: Unit of measure as published.\n  required: true\n  allowed:\n  - Dollars\n- name: scalar_factor\n  type: string\n  description: Multiplier on value. Thousands for this table.\n  required: true\n  allowed:\n  - thousands\n- name: value\n  type: integer\n  description: Sales in thousands of current Canadian dollars.\n  required: true\n  min: 0\n- name: vector\n  type: string\n  description: StatCan series identifier (one geo x industry x sales x adjustment).\n  required: true\n  pattern: ^v\\d+$\n- name: coordinate\n  type: string\n  description: StatCan member coordinate, geo.industry.sales.adjustment member ids.\n  required: true\n  pattern: ^\\d+\\.\\d+\\.\\d+\\.\\d+$\n- name: status\n  type: string\n  description: StatCan data quality code, A excellent to E use with caution. F means too unreliable to publish.\n  required: true\n  allowed:\n  - A\n  - B\n  - C\n  - D\n  - E\n- name: release_status\n  type: string\n  description: provisional for the latest month (marked p in The Daily's Table 1), revised for the month before it (marked\n    r), final for older months in this release (still open to StatCan's annual revision).\n  required: true\n  allowed:\n  - provisional\n  - revised\n  - final\n- name: csv_line\n  type: integer\n  description: 1-based line number of this row in the original 20100056.csv (line 1 is the header).\n  required: true\n  min: 2\n\n\n=== WORKBOOK DUMP (every non-empty cell; formulas shown as written) ===\n--- sheet Summary ---\nA2='Retail dashboard inputs'\nA3='Values in $ thousands unless noted.'\nA4='Figure' | B4='Value'\nA5='Canada retail sales, September 2026 ($ thousands)' | B5='=Canada!D10'\nA6='E-commerce share of retail sales, September 2026' | B6='=Canada!C10/Canada!D10'\n--- sheet Canada ---\nA2='Canada retail sales, April to September 2026'\nA3='Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.'\nA4='Month' | B4='Retail sales' | C4='E-commerce sales' | D4='Total retail sales (incl. e-commerce)'\nA5='2026-04' | B5=73018478 | C5=5187686 | D5='=B5+C5'\nA6='2026-05' | B6=79927499 | C6=5243242 | D6='=B6+C6'\nA7='2026-06' | B7=74334733 | C7=5713398 | D7='=B7+C7'\nA8='2026-07' | B8=77684078 | C8=5128262 | D8='=B8+C8'\nA9='2026-08' | B9=74714475 | C9=5692241 | D9='=B9+C9'\nA10='2026-09' | B10=75311406 | C10=5682489 | D10='=B10+C10'\n--- sheet Provinces_East ---\nA2='Retail sales by province, September 2026'\nA3='Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.'\nA4='Province' | B4='Retail sales'\nA5='Newfoundland and Labrador' | B5=1095827\nA6='Prince Edward Island' | B6=340284\nA7='Nova Scotia' | B7=2031702\nA8='New Brunswick' | B8=1678905\nA9='Quebec' | B9=16293287\nA10='Ontario' | B10=28717737\n--- sheet Provinces_West ---\nA2='Retail sales by province, September 2026'\nA3='Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.'\nA4='Province' | B4='Retail sales'\nA5='Manitoba' | B5=2483055000\nA6='Saskatchewan' | B6=2325854000\nA7='Alberta' | B7=9910425000\nA8='British Columbia' | B8=10025825000\n",
+  "raw_output": "{\n  \"profile\": {\n    \"sheets\": [\n      {\n        \"sheet\": \"Summary\",\n        \"what_it_holds\": \"Two dashboard figures, both formulas pointing at the Canada sheet: September 2026 'Canada retail sales' and the e-commerce share.\",\n        \"columns\": [\n          {\"column\": \"A\", \"header\": \"Figure\", \"type\": \"string\", \"examples\": [\"Canada retail sales, September 2026 ($ thousands)\", \"E-commerce share of retail sales, September 2026\"], \"notes\": \"Labels carry geo and month in free text.\"},\n          {\"column\": \"B\", \"header\": \"Value\", \"type\": \"formula (number)\", \"examples\": [\"=Canada!D10\", \"=Canada!C10/Canada!D10\"], \"notes\": \"B5 is a $ thousands amount, B6 is a ratio. Mixed units in one column. Both depend on Canada!D, which double counts e-commerce.\"}\n        ]\n      },\n      {\n        \"sheet\": \"Canada\",\n        \"what_it_holds\": \"Canada national monthly series, April to September 2026, labelled seasonally adjusted, $ thousands.\",\n        \"columns\": [\n          {\"column\": \"A\", \"header\": \"Month\", \"type\": \"string YYYY-MM\", \"examples\": [\"2026-04\", \"2026-09\"], \"notes\": \"Reference month as text. Matches the contract ref_date pattern.\"},\n          {\"column\": \"B\", \"header\": \"Retail sales\", \"type\": \"integer\", \"examples\": [\"73018478\", \"75311406\"], \"notes\": \"Header is ambiguous. The Sep value 75311406 equals the contract's example of total retail sales ($75.3 billion), so this is almost certainly Total retail sales, which already includes e-commerce. May (79.9M) jumps about 9% against neighbours, which is odd for a seasonally adjusted series.\"},\n          {\"column\": \"C\", \"header\": \"E-commerce sales\", \"type\": \"integer\", \"examples\": [\"5187686\", \"5682489\"], \"notes\": \"Online part of total retail, Canadian-based retailers. About 7% of B.\"},\n          {\"column\": \"D\", \"header\": \"Total retail sales (incl. e-commerce)\", \"type\": \"formula (number)\", \"examples\": [\"=B5+C5\", \"=B10+C10\"], \"notes\": \"Derived as B+C. Double counts e-commerce if B is already the total. Not a source figure.\"}\n        ]\n      },\n      {\n        \"sheet\": \"Provinces_East\",\n        \"what_it_holds\": \"September 2026 retail sales for six eastern provinces, labelled seasonally adjusted, $ thousands.\",\n        \"columns\": [\n          {\"column\": \"A\", \"header\": \"Province\", \"type\": \"string\", \"examples\": [\"Newfoundland and Labrador\", \"Ontario\"], \"notes\": \"Names match contract geo values exactly.\"},\n          {\"column\": \"B\", \"header\": \"Retail sales\", \"type\": \"integer\", \"examples\": [\"1095827\", \"28717737\"], \"notes\": \"Magnitudes are consistent with thousands. Sums to 50,157,742.\"}\n        ]\n      },\n      {\n        \"sheet\": \"Provinces_West\",\n        \"what_it_holds\": \"September 2026 retail sales for four western provinces. Header says $ thousands but values are in dollars.\",\n        \"columns\": [\n          {\"column\": \"A\", \"header\": \"Province\", \"type\": \"string\", \"examples\": [\"Manitoba\", \"British Columbia\"], \"notes\": \"Names match contract geo values.\"},\n          {\"column\": \"B\", \"header\": \"Retail sales\", \"type\": \"integer\", \"examples\": [\"2483055000\", \"10025825000\"], \"notes\": \"All four values are exactly 1000 times a plausible thousands figure (e.g. Manitoba 2,483,055 thousand). The sheet's unit note is wrong for this sheet. Dividing by 1000 gives 24,745,159 for the four, and east plus west is 74,902,901.\"}\n        ]\n      }\n    ],\n    \"grain_columns\": [\"ref_date\", \"geo\", \"sales\", \"adjustment\"],\n    \"keys\": [\"ref_date\", \"geo\", \"sales\", \"adjustment\"],\n    \"unit_by_sheet\": {\n      \"Summary\": \"unknown\",\n      \"Canada\": \"thousands\",\n      \"Provinces_East\": \"thousands\",\n      \"Provinces_West\": \"dollars\"\n    },\n    \"ref_date_by_sheet\": {\n      \"Summary\": \"fixed 2026-09 (from the label text in column A)\",\n      \"Canada\": \"row label in column A\",\n      \"Provinces_East\": \"fixed 2026-09 (from the title in A2)\",\n      \"Provinces_West\": \"fixed 2026-09 (from the title in A2)\"\n    },\n    \"time_convention\": \"Month is the reference month (YYYY-MM), the month the sales happened. 2026-09 is the latest month and should be loaded as provisional, 2026-08 as revised, earlier months as final. The workbook does not say which release it came from, so I assume the 2026-11-20 release named in the contract. Unsure.\",\n    \"observations\": [\n      \"Canada column B is almost certainly Total retail sales, not retail excluding e-commerce. Column D then adds e-commerce on top of a total that already contains it.\",\n      \"Because of that, Summary!B5 overstates Canada September sales (80,993,895 vs 75,311,406) and Summary!B6 understates the e-commerce share (about 7.0% vs about 7.5%).\",\n      \"Provinces_West is in dollars while its note says thousands. Provinces_East is in thousands.\",\n      \"Territories (Yukon, Northwest Territories, Nunavut) are missing. Canada minus the ten provinces leaves 408,505 thousand, which is a plausible territories total, so the provinces look consistent with the national figure once West is divided by 1000.\",\n      \"Provinces are September 2026 only. Canada covers April to September. Provinces have no e-commerce, which matches the contract (Canada only).\",\n      \"Adjustment is taken from the sheet notes (seasonally adjusted) and cannot be verified here. The May 2026 Canada jump (79.9M after 73.0M, then 74.3M) looks more like an unadjusted pattern, so I am less sure about it.\",\n      \"Several statistics are absent from the workbook and cannot be filled from it: vector, coordinate, status, csv_line. They must come from the source table.\"\n    ]\n  },\n  \"mapping\": [\n    {\n      \"id\": \"M1\",\n      \"sheet\": \"Canada\",\n      \"column\": \"B\",\n      \"header\": \"Retail sales\",\n      \"load\": true,\n      \"target\": {\n        \"geo\": \"Canada\",\n        \"sales\": \"Total retail sales\",\n        \"adjustment\": \"Seasonally adjusted\",\n        \"ref_date\": \"row label\",\n        \"multiplier_to_thousands\": 1\n      },\n      \"rationale\": \"Sep value 75311406 matches the contract's example for the Canada total. Total retail sales already includes e-commerce, so the header 'Retail sales' means the total. Sheet states $ thousands and seasonally adjusted.\",\n      \"suspect_cells\": [\n        {\"cell\": \"B6\", \"issue\": \"adjustment\", \"note\": \"79,927,499 is about 9% above April and June. Large for a seasonally adjusted series, may be an unadjusted figure. Low confidence.\"}\n      ]\n    },\n    {\n      \"id\": \"M2\",\n      \"sheet\": \"Canada\",\n      \"column\": \"C\",\n      \"header\": \"E-commerce sales\",\n      \"load\": true,\n      \"target\": {\n        \"geo\": \"Canada\",\n        \"sales\": \"Retail e-commerce sales\",\n        \"adjustment\": \"Seasonally adjusted\",\n        \"ref_date\": \"row label\",\n        \"multiplier_to_thousands\": 1\n      },\n      \"rationale\": \"Online part of retail, Canada only, in thousands. Stored as its own series, never added to the total.\",\n      \"suspect_cells\": []\n    },\n    {\n      \"id\": \"M3\",\n      \"sheet\": \"Canada\",\n      \"column\": \"D\",\n      \"header\": \"Total retail sales (incl. e-commerce)\",\n      \"load\": false,\n      \"target\": {\n        \"geo\": \"Canada\",\n        \"sales\": null,\n        \"adjustment\": \"Seasonally adjusted\",\n        \"ref_date\": \"row label\",\n        \"multiplier_to_thousands\": 1\n      },\n      \"rationale\": \"Derived formula B+C. Column B already includes e-commerce, so D double counts it and does not match any published series. Do not load.\",\n      \"suspect_cells\": [\n        {\"cell\": \"D5\", \"issue\": \"definition\", \"note\": \"=B5+C5 adds e-commerce to a total that already contains it.\"},\n        {\"cell\": \"D6\", \"issue\": \"definition\", \"note\": \"Same double count.\"},\n        {\"cell\": \"D7\", \"issue\": \"definition\", \"note\": \"Same double count.\"},\n        {\"cell\": \"D8\", \"issue\": \"definition\", \"note\": \"Same double count.\"},\n        {\"cell\": \"D9\", \"issue\": \"definition\", \"note\": \"Same double count.\"},\n        {\"cell\": \"D10\", \"issue\": \"definition\", \"note\": \"Same double count. Gives 80,993,895 instead of 75,311,406 for 2026-09.\"}\n      ]\n    },\n    {\n      \"id\": \"M4\",\n      \"sheet\": \"Provinces_East\",\n      \"column\": \"B\",\n      \"header\": \"Retail sales\",\n      \"load\": true,\n      \"target\": {\n        \"geo\": \"row label\",\n        \"sales\": \"Total retail sales\",\n        \"adjustment\": \"Seasonally adjusted\",\n        \"ref_date\": \"2026-09\",\n        \"multiplier_to_thousands\": 1\n      },\n      \"rationale\": \"Province name in column A gives geo. Values are in thousands, consistent with the sheet note and with Canada. Month comes from the title in A2.\",\n      \"suspect_cells\": []\n    },\n    {\n      \"id\": \"M5\",\n      \"sheet\": \"Provinces_West\",\n      \"column\": \"B\",\n      \"header\": \"Retail sales\",\n      \"load\": true,\n      \"target\": {\n        \"geo\": \"row label\",\n        \"sales\": \"Total retail sales\",\n        \"adjustment\": \"Seasonally adjusted\",\n        \"ref_date\": \"2026-09\",\n        \"multiplier_to_thousands\": 0.001\n      },\n      \"rationale\": \"Values are in dollars despite the '$ thousands' note, so divide by 1000. After conversion they fit the provincial shares of Canada and the east plus west total leaves a plausible territories remainder.\",\n      \"suspect_cells\": [\n        {\"cell\": \"B5\", \"issue\": \"unit\", \"note\": \"2,483,055,000 is in dollars, not thousands.\"},\n        {\"cell\": \"B6\", \"issue\": \"unit\", \"note\": \"2,325,854,000 is in dollars, not thousands.\"},\n        {\"cell\": \"B7\", \"issue\": \"unit\", \"note\": \"9,910,425,000 is in dollars, not thousands.\"},\n        {\"cell\": \"B8\", \"issue\": \"unit\", \"note\": \"10,025,825,000 is in dollars, not thousands.\"}\n      ]\n    },\n    {\n      \"id\": \"M6\",\n      \"sheet\": \"Summary\",\n      \"column\": \"B\",\n      \"header\": \"Value\",\n      \"load\": false,\n      \"target\": {\n        \"geo\": \"Canada\",\n        \"sales\": null,\n        \"adjustment\": \"Seasonally adjusted\",\n        \"ref_date\": \"2026-09\",\n        \"multiplier_to_thousands\": 1\n      },\n      \"rationale\": \"Both cells are formulas over Canada!D and C, so they are derived, mix an amount and a ratio, and inherit the double count. Do not load. The correct values come from Canada!B10 and Canada!C10/Canada!B10.\",\n      \"suspect_cells\": [\n        {\"cell\": \"B5\", \"issue\": \"definition\", \"note\": \"Points at Canada!D10, which double counts e-commerce. Should point at Canada!B10 (75,311,406).\"},\n        {\"cell\": \"B6\", \"issue\": \"definition\", \"note\": \"Divides by the double counted total. Share is about 7.5% of B10, not 7.0%.\"}\n      ]\n    }\n  ]\n}",
+  "parsed": {
+    "profile": {
+      "sheets": [
+        {
+          "sheet": "Summary",
+          "what_it_holds": "Two dashboard figures, both formulas pointing at the Canada sheet: September 2026 'Canada retail sales' and the e-commerce share.",
+          "columns": [
+            {
+              "column": "A",
+              "header": "Figure",
+              "type": "string",
+              "examples": [
+                "Canada retail sales, September 2026 ($ thousands)",
+                "E-commerce share of retail sales, September 2026"
+              ],
+              "notes": "Labels carry geo and month in free text."
+            },
+            {
+              "column": "B",
+              "header": "Value",
+              "type": "formula (number)",
+              "examples": [
+                "=Canada!D10",
+                "=Canada!C10/Canada!D10"
+              ],
+              "notes": "B5 is a $ thousands amount, B6 is a ratio. Mixed units in one column. Both depend on Canada!D, which double counts e-commerce."
+            }
+          ]
+        },
+        {
+          "sheet": "Canada",
+          "what_it_holds": "Canada national monthly series, April to September 2026, labelled seasonally adjusted, $ thousands.",
+          "columns": [
+            {
+              "column": "A",
+              "header": "Month",
+              "type": "string YYYY-MM",
+              "examples": [
+                "2026-04",
+                "2026-09"
+              ],
+              "notes": "Reference month as text. Matches the contract ref_date pattern."
+            },
+            {
+              "column": "B",
+              "header": "Retail sales",
+              "type": "integer",
+              "examples": [
+                "73018478",
+                "75311406"
+              ],
+              "notes": "Header is ambiguous. The Sep value 75311406 equals the contract's example of total retail sales ($75.3 billion), so this is almost certainly Total retail sales, which already includes e-commerce. May (79.9M) jumps about 9% against neighbours, which is odd for a seasonally adjusted series."
+            },
+            {
+              "column": "C",
+              "header": "E-commerce sales",
+              "type": "integer",
+              "examples": [
+                "5187686",
+                "5682489"
+              ],
+              "notes": "Online part of total retail, Canadian-based retailers. About 7% of B."
+            },
+            {
+              "column": "D",
+              "header": "Total retail sales (incl. e-commerce)",
+              "type": "formula (number)",
+              "examples": [
+                "=B5+C5",
+                "=B10+C10"
+              ],
+              "notes": "Derived as B+C. Double counts e-commerce if B is already the total. Not a source figure."
+            }
+          ]
+        },
+        {
+          "sheet": "Provinces_East",
+          "what_it_holds": "September 2026 retail sales for six eastern provinces, labelled seasonally adjusted, $ thousands.",
+          "columns": [
+            {
+              "column": "A",
+              "header": "Province",
+              "type": "string",
+              "examples": [
+                "Newfoundland and Labrador",
+                "Ontario"
+              ],
+              "notes": "Names match contract geo values exactly."
+            },
+            {
+              "column": "B",
+              "header": "Retail sales",
+              "type": "integer",
+              "examples": [
+                "1095827",
+                "28717737"
+              ],
+              "notes": "Magnitudes are consistent with thousands. Sums to 50,157,742."
+            }
+          ]
+        },
+        {
+          "sheet": "Provinces_West",
+          "what_it_holds": "September 2026 retail sales for four western provinces. Header says $ thousands but values are in dollars.",
+          "columns": [
+            {
+              "column": "A",
+              "header": "Province",
+              "type": "string",
+              "examples": [
+                "Manitoba",
+                "British Columbia"
+              ],
+              "notes": "Names match contract geo values."
+            },
+            {
+              "column": "B",
+              "header": "Retail sales",
+              "type": "integer",
+              "examples": [
+                "2483055000",
+                "10025825000"
+              ],
+              "notes": "All four values are exactly 1000 times a plausible thousands figure (e.g. Manitoba 2,483,055 thousand). The sheet's unit note is wrong for this sheet. Dividing by 1000 gives 24,745,159 for the four, and east plus west is 74,902,901."
+            }
+          ]
+        }
+      ],
+      "grain_columns": [
+        "ref_date",
+        "geo",
+        "sales",
+        "adjustment"
+      ],
+      "keys": [
+        "ref_date",
+        "geo",
+        "sales",
+        "adjustment"
+      ],
+      "unit_by_sheet": {
+        "Summary": "unknown",
+        "Canada": "thousands",
+        "Provinces_East": "thousands",
+        "Provinces_West": "dollars"
+      },
+      "ref_date_by_sheet": {
+        "Summary": "fixed 2026-09 (from the label text in column A)",
+        "Canada": "row label in column A",
+        "Provinces_East": "fixed 2026-09 (from the title in A2)",
+        "Provinces_West": "fixed 2026-09 (from the title in A2)"
+      },
+      "time_convention": "Month is the reference month (YYYY-MM), the month the sales happened. 2026-09 is the latest month and should be loaded as provisional, 2026-08 as revised, earlier months as final. The workbook does not say which release it came from, so I assume the 2026-11-20 release named in the contract. Unsure.",
+      "observations": [
+        "Canada column B is almost certainly Total retail sales, not retail excluding e-commerce. Column D then adds e-commerce on top of a total that already contains it.",
+        "Because of that, Summary!B5 overstates Canada September sales (80,993,895 vs 75,311,406) and Summary!B6 understates the e-commerce share (about 7.0% vs about 7.5%).",
+        "Provinces_West is in dollars while its note says thousands. Provinces_East is in thousands.",
+        "Territories (Yukon, Northwest Territories, Nunavut) are missing. Canada minus the ten provinces leaves 408,505 thousand, which is a plausible territories total, so the provinces look consistent with the national figure once West is divided by 1000.",
+        "Provinces are September 2026 only. Canada covers April to September. Provinces have no e-commerce, which matches the contract (Canada only).",
+        "Adjustment is taken from the sheet notes (seasonally adjusted) and cannot be verified here. The May 2026 Canada jump (79.9M after 73.0M, then 74.3M) looks more like an unadjusted pattern, so I am less sure about it.",
+        "Several statistics are absent from the workbook and cannot be filled from it: vector, coordinate, status, csv_line. They must come from the source table."
+      ]
+    },
+    "mapping": [
+      {
+        "id": "M1",
+        "sheet": "Canada",
+        "column": "B",
+        "header": "Retail sales",
+        "load": true,
+        "target": {
+          "geo": "Canada",
+          "sales": "Total retail sales",
+          "adjustment": "Seasonally adjusted",
+          "ref_date": "row label",
+          "multiplier_to_thousands": 1
+        },
+        "rationale": "Sep value 75311406 matches the contract's example for the Canada total. Total retail sales already includes e-commerce, so the header 'Retail sales' means the total. Sheet states $ thousands and seasonally adjusted.",
+        "suspect_cells": [
+          {
+            "cell": "B6",
+            "issue": "adjustment",
+            "note": "79,927,499 is about 9% above April and June. Large for a seasonally adjusted series, may be an unadjusted figure. Low confidence."
+          }
+        ]
+      },
+      {
+        "id": "M2",
+        "sheet": "Canada",
+        "column": "C",
+        "header": "E-commerce sales",
+        "load": true,
+        "target": {
+          "geo": "Canada",
+          "sales": "Retail e-commerce sales",
+          "adjustment": "Seasonally adjusted",
+          "ref_date": "row label",
+          "multiplier_to_thousands": 1
+        },
+        "rationale": "Online part of retail, Canada only, in thousands. Stored as its own series, never added to the total.",
+        "suspect_cells": []
+      },
+      {
+        "id": "M3",
+        "sheet": "Canada",
+        "column": "D",
+        "header": "Total retail sales (incl. e-commerce)",
+        "load": false,
+        "target": {
+          "geo": "Canada",
+          "sales": null,
+          "adjustment": "Seasonally adjusted",
+          "ref_date": "row label",
+          "multiplier_to_thousands": 1
+        },
+        "rationale": "Derived formula B+C. Column B already includes e-commerce, so D double counts it and does not match any published series. Do not load.",
+        "suspect_cells": [
+          {
+            "cell": "D5",
+            "issue": "definition",
+            "note": "=B5+C5 adds e-commerce to a total that already contains it."
+          },
+          {
+            "cell": "D6",
+            "issue": "definition",
+            "note": "Same double count."
+          },
+          {
+            "cell": "D7",
+            "issue": "definition",
+            "note": "Same double count."
+          },
+          {
+            "cell": "D8",
+            "issue": "definition",
+            "note": "Same double count."
+          },
+          {
+            "cell": "D9",
+            "issue": "definition",
+            "note": "Same double count."
+          },
+          {
+            "cell": "D10",
+            "issue": "definition",
+            "note": "Same double count. Gives 80,993,895 instead of 75,311,406 for 2026-09."
+          }
+        ]
+      },
+      {
+        "id": "M4",
+        "sheet": "Provinces_East",
+        "column": "B",
+        "header": "Retail sales",
+        "load": true,
+        "target": {
+          "geo": "row label",
+          "sales": "Total retail sales",
+          "adjustment": "Seasonally adjusted",
+          "ref_date": "2026-09",
+          "multiplier_to_thousands": 1
+        },
+        "rationale": "Province name in column A gives geo. Values are in thousands, consistent with the sheet note and with Canada. Month comes from the title in A2.",
+        "suspect_cells": []
+      },
+      {
+        "id": "M5",
+        "sheet": "Provinces_West",
+        "column": "B",
+        "header": "Retail sales",
+        "load": true,
+        "target": {
+          "geo": "row label",
+          "sales": "Total retail sales",
+          "adjustment": "Seasonally adjusted",
+          "ref_date": "2026-09",
+          "multiplier_to_thousands": 0.001
+        },
+        "rationale": "Values are in dollars despite the '$ thousands' note, so divide by 1000. After conversion they fit the provincial shares of Canada and the east plus west total leaves a plausible territories remainder.",
+        "suspect_cells": [
+          {
+            "cell": "B5",
+            "issue": "unit",
+            "note": "2,483,055,000 is in dollars, not thousands."
+          },
+          {
+            "cell": "B6",
+            "issue": "unit",
+            "note": "2,325,854,000 is in dollars, not thousands."
+          },
+          {
+            "cell": "B7",
+            "issue": "unit",
+            "note": "9,910,425,000 is in dollars, not thousands."
+          },
+          {
+            "cell": "B8",
+            "issue": "unit",
+            "note": "10,025,825,000 is in dollars, not thousands."
+          }
+        ]
+      },
+      {
+        "id": "M6",
+        "sheet": "Summary",
+        "column": "B",
+        "header": "Value",
+        "load": false,
+        "target": {
+          "geo": "Canada",
+          "sales": null,
+          "adjustment": "Seasonally adjusted",
+          "ref_date": "2026-09",
+          "multiplier_to_thousands": 1
+        },
+        "rationale": "Both cells are formulas over Canada!D and C, so they are derived, mix an amount and a ratio, and inherit the double count. Do not load. The correct values come from Canada!B10 and Canada!C10/Canada!B10.",
+        "suspect_cells": [
+          {
+            "cell": "B5",
+            "issue": "definition",
+            "note": "Points at Canada!D10, which double counts e-commerce. Should point at Canada!B10 (75,311,406)."
+          },
+          {
+            "cell": "B6",
+            "issue": "definition",
+            "note": "Divides by the double counted total. Share is about 7.5% of B10, not 7.0%."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,591 @@
+{
+  "mock": true,
+  "note": "MOCK: a made-up business workbook built from real Statistics Canada figures, with planted errors (see data/SOURCES.md).",
+  "files": {
+    "xlsx": "data/mock_workbook.xlsx",
+    "csv": "data/mock_workbook.csv"
+  },
+  "sheets": {
+    "Summary": {
+      "title": "Retail dashboard inputs",
+      "note": "Values in $ thousands unless noted."
+    },
+    "Canada": {
+      "title": "Canada retail sales, April to September 2026",
+      "note": "Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01."
+    },
+    "Provinces_East": {
+      "title": "Retail sales by province, September 2026",
+      "note": "Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01."
+    },
+    "Provinces_West": {
+      "title": "Retail sales by province, September 2026",
+      "note": "Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01."
+    }
+  },
+  "figures": [
+    {
+      "figure_id": "Canada!B5",
+      "sheet": "Canada",
+      "cell": "B5",
+      "row_label": "2026-04",
+      "column_label": "Retail sales",
+      "value": 73018478,
+      "formula": null,
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-04",
+        "unit": "thousands",
+        "sales": "Total retail sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!C5",
+      "sheet": "Canada",
+      "cell": "C5",
+      "row_label": "2026-04",
+      "column_label": "E-commerce sales",
+      "value": 5187686,
+      "formula": null,
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-04",
+        "unit": "thousands",
+        "sales": "Retail e-commerce sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!D5",
+      "sheet": "Canada",
+      "cell": "D5",
+      "row_label": "2026-04",
+      "column_label": "Total retail sales (incl. e-commerce)",
+      "value": 78206164,
+      "formula": "=B5+C5",
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-04",
+        "unit": "thousands",
+        "sales": "Total retail sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!B6",
+      "sheet": "Canada",
+      "cell": "B6",
+      "row_label": "2026-05",
+      "column_label": "Retail sales",
+      "value": 79927499,
+      "formula": null,
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-05",
+        "unit": "thousands",
+        "sales": "Total retail sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!C6",
+      "sheet": "Canada",
+      "cell": "C6",
+      "row_label": "2026-05",
+      "column_label": "E-commerce sales",
+      "value": 5243242,
+      "formula": null,
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-05",
+        "unit": "thousands",
+        "sales": "Retail e-commerce sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!D6",
+      "sheet": "Canada",
+      "cell": "D6",
+      "row_label": "2026-05",
+      "column_label": "Total retail sales (incl. e-commerce)",
+      "value": 85170741,
+      "formula": "=B6+C6",
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-05",
+        "unit": "thousands",
+        "sales": "Total retail sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!B7",
+      "sheet": "Canada",
+      "cell": "B7",
+      "row_label": "2026-06",
+      "column_label": "Retail sales",
+      "value": 74334733,
+      "formula": null,
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-06",
+        "unit": "thousands",
+        "sales": "Total retail sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!C7",
+      "sheet": "Canada",
+      "cell": "C7",
+      "row_label": "2026-06",
+      "column_label": "E-commerce sales",
+      "value": 5713398,
+      "formula": null,
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-06",
+        "unit": "thousands",
+        "sales": "Retail e-commerce sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!D7",
+      "sheet": "Canada",
+      "cell": "D7",
+      "row_label": "2026-06",
+      "column_label": "Total retail sales (incl. e-commerce)",
+      "value": 80048131,
+      "formula": "=B7+C7",
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-06",
+        "unit": "thousands",
+        "sales": "Total retail sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!B8",
+      "sheet": "Canada",
+      "cell": "B8",
+      "row_label": "2026-07",
+      "column_label": "Retail sales",
+      "value": 77684078,
+      "formula": null,
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-07",
+        "unit": "thousands",
+        "sales": "Total retail sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!C8",
+      "sheet": "Canada",
+      "cell": "C8",
+      "row_label": "2026-07",
+      "column_label": "E-commerce sales",
+      "value": 5128262,
+      "formula": null,
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-07",
+        "unit": "thousands",
+        "sales": "Retail e-commerce sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!D8",
+      "sheet": "Canada",
+      "cell": "D8",
+      "row_label": "2026-07",
+      "column_label": "Total retail sales (incl. e-commerce)",
+      "value": 82812340,
+      "formula": "=B8+C8",
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-07",
+        "unit": "thousands",
+        "sales": "Total retail sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!B9",
+      "sheet": "Canada",
+      "cell": "B9",
+      "row_label": "2026-08",
+      "column_label": "Retail sales",
+      "value": 74714475,
+      "formula": null,
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-08",
+        "unit": "thousands",
+        "sales": "Total retail sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!C9",
+      "sheet": "Canada",
+      "cell": "C9",
+      "row_label": "2026-08",
+      "column_label": "E-commerce sales",
+      "value": 5692241,
+      "formula": null,
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-08",
+        "unit": "thousands",
+        "sales": "Retail e-commerce sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!D9",
+      "sheet": "Canada",
+      "cell": "D9",
+      "row_label": "2026-08",
+      "column_label": "Total retail sales (incl. e-commerce)",
+      "value": 80406716,
+      "formula": "=B9+C9",
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-08",
+        "unit": "thousands",
+        "sales": "Total retail sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!B10",
+      "sheet": "Canada",
+      "cell": "B10",
+      "row_label": "2026-09",
+      "column_label": "Retail sales",
+      "value": 75311406,
+      "formula": null,
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "unit": "thousands",
+        "sales": "Total retail sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!C10",
+      "sheet": "Canada",
+      "cell": "C10",
+      "row_label": "2026-09",
+      "column_label": "E-commerce sales",
+      "value": 5682489,
+      "formula": null,
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "unit": "thousands",
+        "sales": "Retail e-commerce sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Canada!D10",
+      "sheet": "Canada",
+      "cell": "D10",
+      "row_label": "2026-09",
+      "column_label": "Total retail sales (incl. e-commerce)",
+      "value": 80993895,
+      "formula": "=B10+C10",
+      "claimed": {
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "unit": "thousands",
+        "sales": "Total retail sales"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Summary!B5",
+      "sheet": "Summary",
+      "cell": "B5",
+      "row_label": "Canada retail sales, September 2026 ($ thousands)",
+      "column_label": "Value",
+      "value": 80993895,
+      "formula": "=Canada!D10",
+      "claimed": {
+        "geo": "Canada",
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "unit": "thousands"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Summary!B6",
+      "sheet": "Summary",
+      "cell": "B6",
+      "row_label": "E-commerce share of retail sales, September 2026",
+      "column_label": "Value",
+      "value": 0.07015947313066004,
+      "formula": "=Canada!C10/Canada!D10",
+      "claimed": {
+        "measure": "ecommerce_share",
+        "geo": "Canada",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "unit": "ratio"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Provinces_East!B5",
+      "sheet": "Provinces_East",
+      "cell": "B5",
+      "row_label": "Newfoundland and Labrador",
+      "column_label": "Retail sales",
+      "value": 1095827,
+      "formula": null,
+      "claimed": {
+        "geo": "Newfoundland and Labrador",
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "unit": "thousands"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Provinces_East!B6",
+      "sheet": "Provinces_East",
+      "cell": "B6",
+      "row_label": "Prince Edward Island",
+      "column_label": "Retail sales",
+      "value": 340284,
+      "formula": null,
+      "claimed": {
+        "geo": "Prince Edward Island",
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "unit": "thousands"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Provinces_East!B7",
+      "sheet": "Provinces_East",
+      "cell": "B7",
+      "row_label": "Nova Scotia",
+      "column_label": "Retail sales",
+      "value": 2031702,
+      "formula": null,
+      "claimed": {
+        "geo": "Nova Scotia",
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "unit": "thousands"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Provinces_East!B8",
+      "sheet": "Provinces_East",
+      "cell": "B8",
+      "row_label": "New Brunswick",
+      "column_label": "Retail sales",
+      "value": 1678905,
+      "formula": null,
+      "claimed": {
+        "geo": "New Brunswick",
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "unit": "thousands"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Provinces_East!B9",
+      "sheet": "Provinces_East",
+      "cell": "B9",
+      "row_label": "Quebec",
+      "column_label": "Retail sales",
+      "value": 16293287,
+      "formula": null,
+      "claimed": {
+        "geo": "Quebec",
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "unit": "thousands"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Provinces_East!B10",
+      "sheet": "Provinces_East",
+      "cell": "B10",
+      "row_label": "Ontario",
+      "column_label": "Retail sales",
+      "value": 28717737,
+      "formula": null,
+      "claimed": {
+        "geo": "Ontario",
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "unit": "thousands"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Provinces_West!B5",
+      "sheet": "Provinces_West",
+      "cell": "B5",
+      "row_label": "Manitoba",
+      "column_label": "Retail sales",
+      "value": 2483055000,
+      "formula": null,
+      "claimed": {
+        "geo": "Manitoba",
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "unit": "thousands"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Provinces_West!B6",
+      "sheet": "Provinces_West",
+      "cell": "B6",
+      "row_label": "Saskatchewan",
+      "column_label": "Retail sales",
+      "value": 2325854000,
+      "formula": null,
+      "claimed": {
+        "geo": "Saskatchewan",
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "unit": "thousands"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Provinces_West!B7",
+      "sheet": "Provinces_West",
+      "cell": "B7",
+      "row_label": "Alberta",
+      "column_label": "Retail sales",
+      "value": 9910425000,
+      "formula": null,
+      "claimed": {
+        "geo": "Alberta",
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "unit": "thousands"
+      },
+      "mock": true
+    },
+    {
+      "figure_id": "Provinces_West!B8",
+      "sheet": "Provinces_West",
+      "cell": "B8",
+      "row_label": "British Columbia",
+      "column_label": "Retail sales",
+      "value": 10025825000,
+      "formula": null,
+      "claimed": {
+        "geo": "British Columbia",
+        "sales": "Total retail sales",
+        "adjustment": "Seasonally adjusted",
+        "ref_date": "2026-09",
+        "unit": "thousands"
+      },
+      "mock": true
+    }
+  ],
+  "planted_errors": [
+    {
+      "id": "P1_ecommerce_added_to_total",
+      "kind": "definition",
+      "description": "Column D 'Total retail sales (incl. e-commerce)' is =B+C: e-commerce added on top of total retail sales, which already contains it. The Summary headline and the e-commerce share both read from column D.",
+      "cells": [
+        "Canada!D5",
+        "Canada!D6",
+        "Canada!D7",
+        "Canada!D8",
+        "Canada!D9",
+        "Canada!D10",
+        "Summary!B5",
+        "Summary!B6"
+      ]
+    },
+    {
+      "id": "P2_adjusted_and_unadjusted_mixed",
+      "kind": "definition",
+      "description": "May and July 2026 on the Canada sheet were pasted from the unadjusted view; the sheet says seasonally adjusted and the other months are.",
+      "cells": [
+        "Canada!B6",
+        "Canada!C6",
+        "Canada!D6",
+        "Canada!B8",
+        "Canada!C8",
+        "Canada!D8"
+      ]
+    },
+    {
+      "id": "P3_dollars_not_thousands",
+      "kind": "unit",
+      "description": "Sheet Provinces_West holds values in dollars while its header says $ thousands (1000 times too large).",
+      "cells": [
+        "Provinces_West!B5",
+        "Provinces_West!B6",
+        "Provinces_West!B7",
+        "Provinces_West!B8"
+      ]
+    },
+    {
+      "id": "P4_stale_month",
+      "kind": "timing",
+      "description": "Quebec on sheet Provinces_East still holds its August 2026 value under a September 2026 header.",
+      "cells": [
+        "Provinces_East!B9"
+      ]
+    }
+  ],
+  "september_headline": {
+    "cell": "Summary!B5",
+    "value_thousands": 80993895
+  }
+}

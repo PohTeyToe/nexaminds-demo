@@ -1,0 +1,30 @@
+figure_id,ref_date,geo,naics,sales,adjustment,uom,scalar_factor,value,mock
+Canada!B5,2026-04,Canada,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,73018478,True
+Canada!C5,2026-04,Canada,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,5187686,True
+Canada!D5,2026-04,Canada,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,78206164,True
+Canada!B6,2026-05,Canada,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,79927499,True
+Canada!C6,2026-05,Canada,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,5243242,True
+Canada!D6,2026-05,Canada,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,85170741,True
+Canada!B7,2026-06,Canada,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,74334733,True
+Canada!C7,2026-06,Canada,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,5713398,True
+Canada!D7,2026-06,Canada,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,80048131,True
+Canada!B8,2026-07,Canada,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,77684078,True
+Canada!C8,2026-07,Canada,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,5128262,True
+Canada!D8,2026-07,Canada,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,82812340,True
+Canada!B9,2026-08,Canada,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,74714475,True
+Canada!C9,2026-08,Canada,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,5692241,True
+Canada!D9,2026-08,Canada,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,80406716,True
+Canada!B10,2026-09,Canada,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,75311406,True
+Canada!C10,2026-09,Canada,Retail trade [44-45],Retail e-commerce sales,Seasonally adjusted,Dollars,thousands,5682489,True
+Canada!D10,2026-09,Canada,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,80993895,True
+Summary!B5,2026-09,Canada,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,80993895,True
+Provinces_East!B5,2026-09,Newfoundland and Labrador,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,1095827,True
+Provinces_East!B6,2026-09,Prince Edward Island,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,340284,True
+Provinces_East!B7,2026-09,Nova Scotia,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,2031702,True
+Provinces_East!B8,2026-09,New Brunswick,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,1678905,True
+Provinces_East!B9,2026-09,Quebec,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,16293287,True
+Provinces_East!B10,2026-09,Ontario,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,28717737,True
+Provinces_West!B5,2026-09,Manitoba,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,2483055000,True
+Provinces_West!B6,2026-09,Saskatchewan,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,2325854000,True
+Provinces_West!B7,2026-09,Alberta,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,9910425000,True
+Provinces_West!B8,2026-09,British Columbia,Retail trade [44-45],Total retail sales,Seasonally adjusted,Dollars,thousands,10025825000,True

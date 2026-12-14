@@ -1,0 +1,31 @@
+sheet,cell,row_label,column_label,value,formula,sheet_title,sheet_note,mock
+Canada,B5,2026-04,Retail sales,73018478,,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,C5,2026-04,E-commerce sales,5187686,,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,D5,2026-04,Total retail sales (incl. e-commerce),78206164,=B5+C5,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,B6,2026-05,Retail sales,79927499,,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,C6,2026-05,E-commerce sales,5243242,,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,D6,2026-05,Total retail sales (incl. e-commerce),85170741,=B6+C6,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,B7,2026-06,Retail sales,74334733,,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,C7,2026-06,E-commerce sales,5713398,,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,D7,2026-06,Total retail sales (incl. e-commerce),80048131,=B7+C7,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,B8,2026-07,Retail sales,77684078,,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,C8,2026-07,E-commerce sales,5128262,,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,D8,2026-07,Total retail sales (incl. e-commerce),82812340,=B8+C8,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,B9,2026-08,Retail sales,74714475,,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,C9,2026-08,E-commerce sales,5692241,,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,D9,2026-08,Total retail sales (incl. e-commerce),80406716,=B9+C9,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,B10,2026-09,Retail sales,75311406,,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,C10,2026-09,E-commerce sales,5682489,,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Canada,D10,2026-09,Total retail sales (incl. e-commerce),80993895,=B10+C10,"Canada retail sales, April to September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Summary,B5,"Canada retail sales, September 2026 ($ thousands)",Value,80993895,=Canada!D10,Retail dashboard inputs,Values in $ thousands unless noted.,true
+Summary,B6,"E-commerce share of retail sales, September 2026",Value,0.07015947313066004,=Canada!C10/Canada!D10,Retail dashboard inputs,Values in $ thousands unless noted.,true
+Provinces_East,B5,Newfoundland and Labrador,Retail sales,1095827,,"Retail sales by province, September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Provinces_East,B6,Prince Edward Island,Retail sales,340284,,"Retail sales by province, September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Provinces_East,B7,Nova Scotia,Retail sales,2031702,,"Retail sales by province, September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Provinces_East,B8,New Brunswick,Retail sales,1678905,,"Retail sales by province, September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Provinces_East,B9,Quebec,Retail sales,16293287,,"Retail sales by province, September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Provinces_East,B10,Ontario,Retail sales,28717737,,"Retail sales by province, September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Provinces_West,B5,Manitoba,Retail sales,2483055000,,"Retail sales by province, September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Provinces_West,B6,Saskatchewan,Retail sales,2325854000,,"Retail sales by province, September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Provinces_West,B7,Alberta,Retail sales,9910425000,,"Retail sales by province, September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
+Provinces_West,B8,British Columbia,Retail sales,10025825000,,"Retail sales by province, September 2026","Seasonally adjusted, $ thousands. Source: Statistics Canada table 20-10-0056-01.",true
