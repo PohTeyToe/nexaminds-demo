@@ -1,4 +1,4 @@
-import { CLEAN, SCENARIOS, STAGES, check, runPipeline, stagesFor, type Check } from '../lib/lab.js'
+import { CLEAN, SCENARIOS, STAGES, check, runPipeline, tracedStages, type Check } from '../lib/lab.js'
 import { unsettled } from '../lib/retail.js'
 
 // Public examples, transcribed from the linked sections. Neither percentage is a
@@ -31,8 +31,9 @@ export function example(id: 'workbook' | 'stale') {
 export function verdict(result: Check) {
   if (unsettled(result)) return 'Several causes fit'
   if (!result.fit || result.chip === 'unexplained') return 'No single cause fits'
-  if (result.chip === 'match') return 'Matches Statistics Canada'
-  const stages = stagesFor(result.explained_by).map((id) => STAGES.findIndex((s) => s.id === id))
+  if (result.chip === 'rounded publication') return 'Rounded publication'
+  if (result.chip === 'match') return result.fit === 'exact' ? 'Matches Statistics Canada' : 'Within your rounding'
+  const stages = tracedStages(result).map((id) => STAGES.findIndex((s) => s.id === id))
   return stages.length
     ? `Traced to stage${stages.length > 1 ? 's' : ''} ${stages.map((i) => i + 1).join(' and ')}: ${stages.map((i) => STAGES[i].name).join(' and ')}`
     : result.chip
@@ -55,7 +56,8 @@ export function corroborates(reply: Record<string, unknown> | null, local: Check
     row.value === local.trusted.value &&
     row.source?.csv_line === local.trusted.source.csv_line &&
     row.source?.vector === local.trusted.source.vector &&
-    reply.chip === local.chip &&
+    reply.difference_thousands === local.difference_thousands &&
+    reply.chip === (unsettled(local) ? 'not settled' : local.chip) &&
     reply.fit === local.fit &&
     reply.explained_by === local.explained_by &&
     reply.sentence === local.sentence &&

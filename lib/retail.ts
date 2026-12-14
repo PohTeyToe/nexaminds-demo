@@ -5,7 +5,7 @@ import subsetJson from '../data/statcan_subset.json' with { type: 'json' }
 import contractJson from '../data/contract_docs.json' with { type: 'json' }
 import printedJson from '../data/printed_figures.json' with { type: 'json' }
 import { decide, grouped, money, moneyDiff, moneyPrecision, monthName, readingPrecision, sentence, type Candidate, type Chip, type Fit, type Scored } from './causes.js'
-import { dec, plain, round, shift, sub, toNumber, type Num } from './exact.js'
+import { cmp, dec, plain, round, shift, sub, toNumber, type Num } from './exact.js'
 
 export { money, monthName }
 
@@ -242,7 +242,7 @@ export function candidates(geo: string, sales: Sales, adjustment: Adjustment, mo
     else printed.set(p.hypothesis, { p, labels: [p.label] })
   }
   for (const [hypothesis, { p, labels }] of [...printed].sort(([a], [b]) => (a < b ? -1 : 1)))
-    out.push({ hypothesis, chip: p.chip, expected: dec(p.printed_thousands), precision: dec(p.precision_thousands), reads_input_as: 'thousands',
+    out.push({ hypothesis, publicationHalfUnit: p.half_unit_thousands, chip: p.chip, expected: dec(p.printed_thousands), precision: dec(p.precision_thousands), reads_input_as: 'thousands',
       source: labels.sort().join('; '), csv_lines: [] })
   if (same) {
     out.push({ hypothesis: 'dollars, not thousands', chip: 'unit error', expected: dec(same.value), precision: ZERO, reads_input_as: 'dollars', source: line(same), csv_lines: [same.csv_line] })
@@ -254,25 +254,37 @@ export function candidates(geo: string, sales: Sales, adjustment: Adjustment, mo
 }
 
 /** `value` and `tolerance_thousands` are read as written: a string keeps its trailing zeros. */
-export interface DifferenceQuery extends FigureQuery { explicitUnit?: boolean; value: number | string; tolerance_thousands?: number | string }
+export interface DifferenceQuery extends FigureQuery { explicitUnit?: boolean; rounding?: string; value: number | string; tolerance_thousands?: number | string }
 
-/** Why does a number someone quotes differ from the trusted figure? One candidate table, one
- * rule (decide in causes.ts): a cause fits when the number is within its precision plus the
- * tolerance; exact beats within precision beats within tolerance; then the smallest difference.
- * Every comparison is on exact decimals; numbers are rounded only to be shown. */
+/** Score the written claim against the table and possible explanations. Keep the
+ * normalized claim and each difference as decimal strings through JSON serialization. */
 export function explainDifference(q: DifferenceQuery) {
   const trusted = lookup(q)
   const value = dec(q.value), tol = dec(q.tolerance_thousands ?? 0)
   const cands = candidates(trusted.geo, trusted.sales, trusted.adjustment, trusted.ref_date, value)
   // The number has already been converted if the caller wrote a unit.
   const eligible = q.explicitUnit ? cands.filter(c => c.chip !== 'unit error') : cands
-  const { scored, fits, hit, ties } = decide(value, eligible, tol)
+  // Search the rest of this series only for exact values. Never turn a nearby
+  // figure from an unrelated place or date into a guessed cause.
+  if (!eligible.some(c => c.publicationHalfUnit === undefined && c.reads_input_as === 'thousands' && cmp(value, c.expected) === 0)) {
+    const lookupValue = toNumber(value)
+    for (const row of ROWS) {
+      if (row.sales !== trusted.sales || row.value !== lookupValue || cmp(value, row.value) !== 0) continue
+      eligible.push({
+        hypothesis: `other row: ${row.geo}'s ${monthName(row.ref_date)} ${row.adjustment.toLowerCase()} figure`,
+        chip: row.ref_date !== trusted.ref_date ? 'timing difference' : 'definition difference',
+        expected: dec(row.value), precision: dec(0), reads_input_as: 'thousands',
+        source: line(row), csv_lines: [row.csv_line],
+      })
+    }
+  }
+  const { scored, fits, hit, ties } = decide(value, eligible, tol, q.rounding)
   const printed = new Map(printedFor(trusted.geo, trusted.sales, trusted.adjustment, trusted.ref_date).map(p => [p.hypothesis, p]))
   const p = hit && printed.get(hit.hypothesis)
   return {
-    claimed: { geo: trusted.geo, sales: trusted.sales, adjustment: trusted.adjustment, month: trusted.ref_date, value: toNumber(value), unit: 'CAD thousands' as const },
+    claimed: { geo: trusted.geo, sales: trusted.sales, adjustment: trusted.adjustment, month: trusted.ref_date, value: plain(value), unit: 'CAD thousands' as const },
     trusted: getRetailFigure(q),
-    difference_thousands: toNumber(sub(value, trusted.value)),
+    difference_thousands: plain(sub(value, trusted.value)),
     chip: (hit?.chip ?? 'unexplained') as Chip,
     explained_by: hit?.hypothesis ?? null,
     fit: hit?.fit ?? null,
@@ -281,18 +293,21 @@ export function explainDifference(q: DifferenceQuery) {
     ties: ties.map(t => t.hypothesis),
     also_fit: fits.filter(c => c !== hit && !ties.includes(c)).map(c => c.hypothesis),
     sentence: sentence(trusted, value, trusted.value, hit, ties, fits.length - 1 - ties.length, tol, p?.explain),
-    candidates: scored.map(c => ({ ...c, expected: toNumber(c.expected), precision: toNumber(c.precision), difference: toNumber(c.difference) })),
+    candidates: scored.map(c => ({ ...c, expected: toNumber(c.expected), precision: toNumber(c.precision), difference: plain(c.difference) })),
     tolerance_thousands: toNumber(tol),
   }
 }
 
 /** What the answer rests on, when it is not an exact copy of an exact table value. */
 function caveat(hit: Scored, p: Printed | undefined, tol: Num): string | null {
+  if (hit.chip === 'rounded publication') return 'The printed value is rounded. The table is the reference for an exact comparison.'
   if (hit.fit === 'within tolerance')
     return `Fits only inside your tolerance of ${moneyDiff(tol)}: it is ${moneyDiff(hit.difference)} from the value this cause gives.`
   if (p) return p.revision_thousands === null
     ? `The Daily rounds this figure to ${p.shown}, good to ${moneyPrecision(p.half_unit_thousands)} either way.`
     : `The first value is known to ${moneyPrecision(p.revision_precision_thousands!)} either way, so the revision is good to that.`
+  if (hit.hypothesis === 'same coordinate' && hit.fit === 'within precision')
+    return `The amount as written allows ${moneyPrecision(hit.precision)} either way.`
   if (hit.fit === 'within precision')
     return `Read in ${hit.reads_input_as}, the number is good to ${moneyPrecision(hit.precision)} either way at the digits written.`
   return null
@@ -309,5 +324,6 @@ export const COVERAGE = `Statistics Canada table ${TABLE} (monthly retail trade 
  * needed the tolerance and others fit too, or when a cause of another kind fits as well. The same
  * figure printed in two releases is one answer, not two. */
 export const unsettled = (r: { chip: string; ties: string[]; fit: string | null; also_fit: string[]; candidates: { hypothesis: string; chip: string }[] }) =>
-  (r.fit === 'within tolerance' && r.also_fit.length > 0)
+  (r.ties.length > 0 && r.ties.some(t => t.startsWith('other row: ')))
+  || (r.fit === 'within tolerance' && r.also_fit.length > 0)
   || r.ties.some(t => r.candidates.find(c => c.hypothesis === t)?.chip !== r.chip)

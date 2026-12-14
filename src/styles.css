@@ -222,7 +222,6 @@ aside,
 .wide {
   grid-column: 1/-1;
 }
-.presets,
 .examples,
 .mode,
 .keys,
@@ -245,13 +244,6 @@ aside,
   font-size: 14px;
   padding: 8px 13px;
   min-height: 40px;
-}
-.presets button:last-child {
-  border-color: #30b78a;
-}
-.presets button:last-child:before {
-  content: '✓ ';
-  font-weight: 600;
 }
 #yours .own-form {
   margin: 0;
@@ -670,7 +662,6 @@ footer {
     gap: 6px;
   }
   .mode button,
-  .presets button,
   .keys button,
   .examples button {
     padding: 8px 12px;
@@ -717,56 +708,13 @@ footer {
     animation: none !important;
     transition: none !important;
   }
-  .pause.pause {
+  .halt.halt {
     display: none;
   }
 }
 fieldset {
   border: 0;
   padding: 0;
-}
-.ticket {
-  border-radius: 9px;
-  filter: drop-shadow(0 9px 22px #1338851b);
-  box-shadow: none;
-  padding-bottom: 24px;
-}
-.ticket:before {
-  top: -8px;
-  left: -9px;
-  right: -9px;
-  height: 14px;
-  border: 4px solid #b4c8de;
-  box-shadow: 0 -4px 0 #dde9f5;
-}
-.ticket:after {
-  content: '';
-  position: absolute;
-  top: calc(100% - 1px);
-  left: -1px;
-  right: -1px;
-  height: 14px;
-  background:
-    linear-gradient(135deg, white 50%, transparent 51%) 0 0/22px 22px,
-    linear-gradient(225deg, white 50%, transparent 51%) 0 0/22px 22px;
-}
-.stamp {
-  display: inline-flex;
-  align-items: center;
-  border: 2px solid currentColor;
-  border-radius: 8px;
-  padding: 4px 14px;
-  color: var(--navy);
-  font-size: 18px;
-  transform: rotate(-2deg);
-  animation: stamp 0.36s ease-out;
-  font-weight: 650;
-}
-@keyframes stamp {
-  from {
-    opacity: 0;
-    transform: rotate(-8deg) scale(1.25);
-  }
 }
 .own-out {
   align-self: center;
@@ -836,67 +784,11 @@ fieldset {
     grid-template-columns: 1fr;
   }
 }
-.route {
-  display: flex;
-  position: relative;
-  padding: 0;
-  list-style: none;
-  margin: 20px 0;
-  isolation: isolate;
-}
-.route:before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: 14px;
-  left: 10%;
-  right: 10%;
-  height: 2px;
-  background: var(--rule);
-  animation: bar 0.55s;
-  transform-origin: left;
-}
-.route li {
-  flex: 1;
-  text-align: center;
-  font-size: 13px;
-  color: var(--ink-3);
-}
-.route li span {
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  width: 30px;
-  height: 30px;
-  margin: 0 auto 6px;
-  background: #e4effb;
-  font-weight: 550;
-}
-.route .found {
-  font-weight: 600;
-  color: var(--miss);
-}
-.route .found span {
-  background: #ffbf75;
-  color: var(--ink);
-  animation: stamp 0.4s;
-}
 .switches small {
   display: block;
   font-size: 11px;
   line-height: 1;
   padding-bottom: 6px;
-}
-@media (max-width: 460px) {
-  .route li {
-    font-size: 11px;
-  }
-}
-.own-form details {
-  margin-top: 0;
-}
-.own-form details summary {
-  font-size: 15px;
 }
 .own-out em {
   overflow-wrap: anywhere;

@@ -20,7 +20,7 @@ from .daily_refs import grouped, money_diff, money_precision, month_name
 
 CHIPS = ["match", "definition difference", "timing difference", "unit error", "unexplained"]
 TRUSTED_HYPOTHESES = ("same coordinate", "e-commerce / total")   # the trusted figure itself, not a rounded print of it
-FITS = ("exact", "within precision", "within tolerance")
+FITS = ("exact", "within precision", "published only", "within tolerance")
 SHIFT = {"thousands": 0, "dollars": -3, "millions": 3, "billions": 6, "ratio": 0}
 
 
@@ -141,17 +141,23 @@ def fit(difference, precision, tolerance) -> str | None:
 
 
 def decide(value, rows: list[dict], tolerance=0) -> tuple[dict | None, list[dict], list[dict]]:
-    """The one rule. A candidate fits when |input - candidate| <= its precision + the
-    tolerance, compared as exact decimals. An exact fit beats a fit at the candidate's
-    precision, which beats a fit that needs the tolerance; among equals the smallest
-    difference wins, and candidates at the same difference are ties, all reported. Rows
-    come in table order (rank, hypothesis), which breaks a tie. Sets each row's exact
-    `difference` and `fit`; returns (hit, ties, fits). Mirrors decide() in lib/causes.ts."""
+    """Rank explanations of a workbook cell with exact decimal arithmetic.
+    A release can identify the published number but cannot widen the tolerance.
+    Break ties by table order and report all of them. Mirrors the bare-number
+    rules in lib/causes.ts. Returns (hit, ties, fits) and annotates each row."""
     v, tol = exact.dec(value), exact.dec(tolerance)
     for r in rows:
         r["expected"], r["precision"] = exact.dec(r["expected"]), exact.dec(r["precision"])
         r["difference"] = exact.sub(read(v, r["reads_input_as"]), r["expected"]).copy_abs()  # copy_abs: exact; builtin abs() rounds to 28 digits
-        r["fit"] = fit(r["difference"], r["precision"], tol)
+        # A printed number can explain the source, never widen the input tolerance.
+        if r.get("rank") == 5:
+            current = r["chip"] == "match"
+            table_fits = current and v == rows[0]["expected"]
+            r["fit"] = "published only" if not r["difference"] and not table_fits else None
+            if r["fit"] and current:
+                r["chip"] = "rounded publication"
+        else:
+            r["fit"] = fit(r["difference"], r["precision"], tol)
     fits = [r for r in rows if r["fit"]]
     if not fits:
         return None, [], []
@@ -202,6 +208,10 @@ def sentence(c: dict, value, trusted, hit: dict | None, ties: list[dict], others
     # The same figure printed twice is not a second cause; a tie with another chip is.
     tie = "".join(f" It fits {cause_phrase(t['hypothesis'])} equally well, so the cause is not settled." for t in ties if t["chip"] != hit["chip"])
     h = hit["hypothesis"]
+    if hit["chip"] == "rounded publication":
+        dollars = exact.grouped(exact.shift(exact.sub(value, trusted).copy_abs(), 3))
+        return (f"This equals the rounded published figure. It differs from the official amount of "
+                f"{grouped(trusted)} CAD thousands by ${dollars}.")
     if hit["fit"] == "within tolerance":
         same = h == "same coordinate"
         return (f"Not an exact match: it is {money_diff(hit['difference'])} from {cause_phrase(h)}"
@@ -243,7 +253,6 @@ def run(con: duckdb.DuckDBPyConnection, figures: list[dict], delta_info: dict, c
         for r in rows:
             for k in ("csv_lines", "vectors", "coordinates"):
                 r[k] = [x.item() if hasattr(x, "item") else x for x in list(r[k])]
-            del r["rank"]
             explain = r.pop("explain", None)
             explains[r["hypothesis"]] = explain if isinstance(explain, str) else None
         unit = "ratio" if is_ratio else "CAD thousands"
@@ -255,6 +264,7 @@ def run(con: duckdb.DuckDBPyConnection, figures: list[dict], delta_info: dict, c
         said = sentence(fig["claimed"], fig["value"], trusted, hit, ties, len(fits) - 1 - len(ties), tol,
                         explains.get(hit["hypothesis"]) if hit else None, unit)
         for r in rows:   # JSON numbers, from the exact values
+            del r["rank"]
             r.update(expected=float(r["expected"]), precision=float(r["precision"]), difference=float(r["difference"]))
         trace_rows = []   # (role, csv_line, vector, coordinate)
         for role, src in (("trusted figure", same), ("explains the workbook value", hit)):

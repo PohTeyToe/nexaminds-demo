@@ -21,12 +21,13 @@ const BAD_UNIT = { error: 'Use one scale, such as thousands, millions or billion
 const BAD_NUMBER = { error: 'Enter a number with a decimal point or groups of three digits.' }
 // A single sign, optionally before the currency. Grouping must be consistent.
 const AMOUNT =
-  /^([+-]?)\s*(\$|CAD\s*\$?)?\s*([+-]?)((?:\d{1,3}(?:,\d{3})+|\d{1,3}(?:\s\d{3})+|\d+)(?:\.\d+)?|\.\d+)\s*([a-z%\s]*)$/i
+  /^([+-]?)\s*(C?\$|CAD\s*\$?)?\s*([+-]?)((?:\d{1,3}(?:,\d{3})+|\d{1,3}(?:\s\d{3})+|\d+)(?:\.\d+)?|\.\d+)\s*([a-z%\s]*)$/i
 
 /** A dollar sign or CAD alone means single dollars. A bare number is already
  * in the published scale. Only convert a dimension the series can have. */
 export function parseFigure(text: string, declared = 3, measure: Measure = 'dollars'): Parsed | { error: string } {
   if (text.length > MAX_INPUT_LENGTH) return { error: 'Enter a shorter amount.' }
+  if (measure === 'dollars' && /US\s*\$|USD|€|£/i.test(text)) return { error: 'Enter a number in Canadian dollars.' }
   const parts = text.trim().match(AMOUNT)
   if (!parts || (parts[1] && parts[3])) return BAD_NUMBER
   const [, sign, prefix, innerSign, amount, suffix] = parts

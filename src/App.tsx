@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react'
 import { Agents } from './Agents'
 import { Evidence } from './Evidence'
 import { OwnFigure } from './OwnFigure'
-import { Pipeline } from './Pipeline'
 import { Reconcile } from './Reconcile'
 import { Tour } from './Tour'
-import { Arrow, Section, Source } from './ui'
+import { Section, Source } from './ui'
 import { figures, headline, REPO, tableUrl } from './data'
 import { caseStudy } from './briefing'
 import { TABLE } from '../lib/retail'
@@ -19,18 +18,19 @@ const releases = new Map(
 
 export default function App() {
   const [menu, setMenu] = useState(false)
-  const [choice, pick] = useState({ id: 'workbook', version: 0 })
+  const [plant, showPlant] = useState(false)
   useEffect(() => {
     const target = document.getElementById(location.hash.slice(1))
     if (target) target.scrollIntoView()
   }, [])
   return (
     <>
-      <a className="skip" href="#pipeline">
+      <a className="skip" href="#pipeline" onClick={() => showPlant(false)}>
         Skip to lab
       </a>
       <div
         className="sky"
+        id="tour"
         onKeyDown={(e) => {
           if (e.key === 'Escape') setMenu(false)
         }}
@@ -56,29 +56,36 @@ export default function App() {
             </svg>
           </button>
           <nav id="links" aria-label="Sections" className={menu ? 'expanded' : ''} onClick={() => setMenu(false)}>
-            <a href="#pipeline">Retail</a>
+            <a href="#yours">Your number</a>
             <a href="#reconcile">Workbook</a>
             <a href="#profile">Evidence</a>
             <a href="#agents">Agents</a>
           </nav>
-          <a className="cta" href="#yours" onClick={() => setMenu(false)}>
-            Check a figure{' '}
-            <i>
-              <Arrow />
-            </i>
-          </a>
+          <div className="switch-line" role="group" aria-label="Switch lines">
+            <button
+              aria-pressed={!plant}
+              onClick={() => {
+                showPlant(false)
+                setMenu(false)
+              }}
+            >
+              Retail
+            </button>
+            <button
+              aria-pressed={plant}
+              onClick={() => {
+                showPlant(true)
+                setMenu(false)
+              }}
+            >
+              EverestLabs
+            </button>
+          </div>
         </header>
-        <Tour
-          onPick={(id) => {
-            setMenu(false)
-            pick((c) => ({ id, version: c.version + 1 }))
-          }}
-        />
+        <p className="independence">Independent demo. Nexaminds and EverestLabs are not involved.</p>
+        <Tour plant={plant} />
       </div>
       <main>
-        <Section id="pipeline" tag="Mock report" title="Trace the mistake.">
-          <Pipeline key={choice.version} initial={choice.id} />
-        </Section>
         <Section id="yours" tag="Your turn" title="Check a figure.">
           <OwnFigure />
         </Section>

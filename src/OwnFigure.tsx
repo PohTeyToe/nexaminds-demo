@@ -1,10 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { grouped, money, monthName, moneyDiff } from '../lib/causes'
-import { shift } from '../lib/exact'
+import { cmp, shift } from '../lib/exact'
 import { firstPrint } from '../lib/lab'
 import {
   dailyRefs,
-  explainDifference,
   findRow,
   FIRST_MONTH,
   GEOS,
@@ -17,18 +16,9 @@ import {
 } from '../lib/retail'
 import { Causes } from './Causes'
 import { callTool } from './mcpClient'
-import { parseFigure, parseRetail } from '../lib/parse'
-import {
-  fetchSeries,
-  genericCheck,
-  genericChip,
-  genericPhrase,
-  genericSentence,
-  parseVector,
-  periodLabel,
-  scalarName,
-  type Series,
-} from '../lib/statcan'
+import { checkLiveText, checkRetailText } from '../lib/checker'
+import { parseRetail } from '../lib/parse'
+import { fetchSeries, genericPhrase, parseVector, periodLabel, scalarName, type Series } from '../lib/statcan'
 
 const MONTHS: string[] = []
 for (let m = LATEST_MONTH; m >= FIRST_MONTH; m = shiftMonth(m, 1)) MONTHS.push(m)
@@ -95,7 +85,7 @@ function useLive(vector: string | null, month: string | null, pinned: number | n
             state: 'error',
             message: `Statistics Canada's latest 40 months of ${vector} do not include ${month}.`,
           })
-        setLive({ state: 'ok', value: p.value, release: p.release, same: Number(p.value) === pinned })
+        setLive({ state: 'ok', value: p.value, release: p.release, same: cmp(p.value, pinned) === 0 })
       })
       .catch((e: Error) => {
         if (e.name !== 'AbortError') setLive({ state: 'error', message: e.message })
@@ -109,20 +99,10 @@ function Retail() {
   const [ask, setAsk] = useState<Ask>({ ...EXAMPLES[0], text: grouped(String(TOTAL.value)), month: LATEST_MONTH })
   const [done, setDone] = useState<Ask | null>(null)
   const preview = parseRetail(ask.text)
-  const parsed = done ? preview : null
+  const checked = done ? checkRetailText(done.text, done) : null
+  const parsed = checked && ('error' in checked ? checked : checked.parsed)
+  const result = checked && !('error' in checked) ? checked.result : null
   const row = done ? findRow(done.geo, done.sales, done.adjustment, done.month) : undefined
-  const result =
-    done && parsed && !('error' in parsed) && row
-      ? explainDifference({
-          value: parsed.value,
-          explicitUnit: !!parsed.unit,
-          geo: done.geo,
-          sales: done.sales,
-          adjustment: done.adjustment,
-          month: done.month,
-          tolerance_thousands: parsed.tolerance,
-        })
-      : null
   const live = useLive(result ? row!.vector : null, done?.month ?? null, row?.value ?? null)
 
   useEffect(() => {
@@ -130,7 +110,7 @@ function Retail() {
     void callTool(
       'explain_difference',
       {
-        value: parsed.unit ? done.text : parsed.value,
+        value: done.text,
         geo: done.geo,
         sales: done.sales === 'Total retail sales' ? 'total' : 'ecommerce',
         adjustment: done.adjustment === 'Seasonally adjusted' ? 'seasonally_adjusted' : 'unadjusted',
@@ -159,60 +139,48 @@ function Retail() {
             autoComplete="off"
           />
         </label>
-        <details className="wide">
-          <summary>
-            {ask.geo} · {monthName(ask.month)} · {ask.sales === 'Total retail sales' ? 'All retail' : 'Online'} ·{' '}
-            {ask.adjustment === 'Seasonally adjusted' ? 'Adjusted' : 'Unadjusted'}
-          </summary>
-          <div className="grid">
-            <label>
-              Province or territory
-              <select value={ask.geo} onChange={(e) => setAsk({ ...ask, geo: e.target.value })}>
-                {GEOS.map((g) => (
-                  <option key={g} disabled={ecomOnly && g !== 'Canada'}>
-                    {g}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Month
-              <select value={ask.month} onChange={(e) => setAsk({ ...ask, month: e.target.value })}>
-                {MONTHS.map((m) => (
-                  <option key={m} value={m}>
-                    {monthName(m)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Series
-              <select
-                value={ask.sales}
-                onChange={(e) =>
-                  setAsk({
-                    ...ask,
-                    sales: e.target.value as Sales,
-                    geo: e.target.value === 'Retail e-commerce sales' ? 'Canada' : ask.geo,
-                  })
-                }
-              >
-                <option value="Total retail sales">All retail</option>
-                <option value="Retail e-commerce sales">Online (Canada)</option>
-              </select>
-            </label>
-            <label>
-              Seasonal changes
-              <select
-                value={ask.adjustment}
-                onChange={(e) => setAsk({ ...ask, adjustment: e.target.value as Adjustment })}
-              >
-                <option value="Seasonally adjusted">Adjusted</option>
-                <option>Unadjusted</option>
-              </select>
-            </label>
-          </div>
-        </details>
+        <label>
+          Province or territory
+          <select value={ask.geo} onChange={(e) => setAsk({ ...ask, geo: e.target.value })}>
+            {GEOS.map((g) => (
+              <option key={g} value={g} label={g} disabled={ecomOnly && g !== 'Canada'} />
+            ))}
+          </select>
+        </label>
+        <label>
+          Month
+          <select value={ask.month} onChange={(e) => setAsk({ ...ask, month: e.target.value })}>
+            {MONTHS.map((m) => (
+              <option key={m} value={m} label={monthName(m)} />
+            ))}
+          </select>
+        </label>
+        <label>
+          Series
+          <select
+            value={ask.sales}
+            onChange={(e) =>
+              setAsk({
+                ...ask,
+                sales: e.target.value as Sales,
+                geo: e.target.value === 'Retail e-commerce sales' ? 'Canada' : ask.geo,
+              })
+            }
+          >
+            <option value="Total retail sales">All retail</option>
+            <option value="Retail e-commerce sales">Online (Canada)</option>
+          </select>
+        </label>
+        <label>
+          Seasonal changes
+          <select
+            value={ask.adjustment}
+            onChange={(e) => setAsk({ ...ask, adjustment: e.target.value as Adjustment })}
+          >
+            <option value="Seasonally adjusted">Adjusted</option>
+            <option>Unadjusted</option>
+          </select>
+        </label>
         <button className="go wide" type="submit">
           Check
         </button>
@@ -241,8 +209,7 @@ function Retail() {
               <em>{'error' in preview ? 'Check the amount' : `${grouped(shift(preview.value, 3))} CAD`}</em>
             </h3>
             <p className="fine">
-              Bare numbers mean CAD thousands. Checking sends your figure to this demo’s server and looks up the
-              series at Statistics Canada.
+              Bare numbers mean CAD thousands. This server checks your figure against Statistics Canada.
             </p>
           </>
         )}
@@ -262,7 +229,7 @@ function Retail() {
               .
             </p>
             <p
-              className={`verdict-line v-${unsettled(result) ? 'unx' : result.chip === 'match' ? 'ok' : result.chip === 'unexplained' ? 'unx' : 'miss'}`}
+              className={`verdict-line v-${unsettled(result) ? 'unx' : result.chip === 'match' ? 'ok' : result.chip === 'unexplained' || result.chip === 'rounded publication' ? 'unx' : 'miss'}`}
             >
               <strong>{unsettled(result) ? 'not settled' : result.chip}</strong> {result.sentence}
             </p>
@@ -316,20 +283,7 @@ function AnyVector() {
   const [loadErr, setLoadErr] = useState('')
   const [period, setPeriod] = useState('')
   const [text, setText] = useState('')
-  const [out, setOut] = useState<
-    | {
-        reading: string
-        sentence: string
-        chip: string
-        rows: ReturnType<typeof genericCheck>['candidates']
-        winner: string | null
-        key: string
-        tol: string
-      }
-    | { error: string }
-    | null
-  >(null)
-
+  const [out, setOut] = useState<ReturnType<typeof checkLiveText> | null>(null)
   useEffect(() => {
     const id = parseVector(vector)
     setSeries(null)
@@ -361,23 +315,8 @@ function AnyVector() {
   const submit = (e: FormEvent) => {
     e.preventDefault()
     if (!series) return
-    const p = parseFigure(text, series.scalar, series.measure)
-    if ('error' in p) return setOut({ error: p.error })
-    // Fewer decimals than the series prints: good to half the last digit written.
-    const written = text.match(/\.(\d+)/)?.[1].length ?? 0
-    const tol = !p.unit && written < series.decimals ? (0.5 * 10 ** -written).toString() : p.tolerance
     try {
-      const r = genericCheck(series, period, p.value, tol, !!p.unit)
-      const chip = r.ties.length || r.near.length ? 'not settled' : genericChip(r)
-      setOut({
-        reading: p.unit ? `Read as ${grouped(p.value)} ${unit}.` : `Assumed ${unit} · ${grouped(p.value)}.`,
-        sentence: genericSentence(series, period, p.value, r),
-        chip,
-        rows: r.candidates,
-        winner: r.ties.length || r.near.length ? null : (r.hit?.hypothesis ?? null),
-        key: `${vector}|${period}|${text}`,
-        tol,
-      })
+      setOut(checkLiveText(text, series, period))
     } catch (err) {
       setOut({ error: (err as Error).message })
     }
@@ -468,9 +407,13 @@ function AnyVector() {
         )}
         {out && !('error' in out) && (
           <>
-            <p className="read fine">{out.reading}</p>
+            <p className="read fine">
+              {out.parsed.unit
+                ? `Read as ${grouped(out.parsed.value)} ${unit}.`
+                : `Assumed ${unit} · ${grouped(out.parsed.value)}.`}
+            </p>
             <p
-              className={`verdict-line v-${out.chip === 'match' ? 'ok' : out.chip === 'unexplained' || out.chip === 'not settled' ? 'unx' : 'miss'}`}
+              className={`verdict-line v-${out.chip === 'match' ? 'ok' : out.chip === 'unexplained' || out.chip === 'not settled' || out.chip === 'rounded publication' ? 'unx' : 'miss'}`}
             >
               <strong>{out.chip}</strong> {out.sentence}
             </p>
@@ -478,11 +421,12 @@ function AnyVector() {
               <summary>Compare possible causes</summary>
               <Causes
                 rows={out.rows}
+                exactUnits={out.retail ? 'CAD thousands' : undefined}
                 winner={out.winner}
-                runKey={out.key}
+                runKey={`${vector}|${period}|${text}`}
                 limit={4}
-                phrase={(h) => genericPhrase(series ?? { monthly: true }, h)}
-                tolerance={Number(out.tol) > 0 ? out.tol : undefined}
+                phrase={out.retail ? undefined : (h) => genericPhrase(series ?? { monthly: true }, h)}
+                tolerance={Number(out.tol) > 0 ? (out.retail ? moneyDiff(out.tol) : out.tol) : undefined}
                 toBase={10 ** (series?.scalar ?? 0)}
                 labels={series && series.scalar >= 3 ? ['0', '1K', '1M', '1B'] : ['0']}
               />

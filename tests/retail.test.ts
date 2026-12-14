@@ -131,8 +131,8 @@ describe('explain_difference: one candidate table, one rule', () => {
   it.each(levels.map(f => [f.figure_id, f] as const))('builds the same candidate table, answer and sentence as the DuckDB reconciliation for %s', (_id, f) => {
     const c = claimed.get(f.figure_id)!
     const r = explainDifference({ value: f.workbook_value, geo: c.geo!, sales: c.sales as Sales, adjustment: c.adjustment as Adjustment, month: c.ref_date })
-    const pick = (x: { hypothesis: string; chip: string; expected: number; precision: number; reads_input_as: string; source: string; difference: number; fit: string | null }) =>
-      [x.hypothesis, x.chip, x.expected, x.precision, x.reads_input_as, x.source, x.difference, x.fit]
+    const pick = (x: { hypothesis: string; chip: string; expected: number; precision: number; reads_input_as: string; source: string; difference: number | string; fit: string | null }) =>
+      [x.hypothesis, x.chip, x.expected, x.precision, x.reads_input_as, x.source, Number(x.difference), x.fit]
     expect(r.candidates.map(pick)).toEqual(f.candidates.map(pick))
     expect([r.chip, r.explained_by, r.fit, r.ties, r.sentence]).toEqual([f.chip, f.explained_by, f.fit, f.ties, f.sentence])
     expect(r.trusted.value).toBe(f.trusted_value)
@@ -146,11 +146,11 @@ describe('explain_difference: one candidate table, one rule', () => {
     [80827694, 'Canada', '2026-09', TOTAL, 'definition difference', 'total plus e-commerce, unadjusted', 'exact'],
     [16293287, 'Quebec', '2026-09', TOTAL, 'timing difference', 'earlier month: 2026-08', 'exact'],
     [16431182, 'Quebec', '2026-08', TOTAL, 'timing difference', 'later month: 2026-09', 'exact'],
-    [75300000, 'Canada', '2026-09', TOTAL, 'match', 'rounded figure printed in The Daily 2026-11-20 ($75.3 billion)', 'exact'],
-    [75311000, 'Canada', '2026-09', TOTAL, 'match', 'rounded figure printed in The Daily 2026-11-20 (75,311 million)', 'exact'],
-    [74567000, 'Canada', '2026-08', TOTAL, 'timing difference', 'first-published figure in The Daily 2026-10-23 (74,567 million), revised since', 'within precision'],
-    [74600000, 'Canada', '2026-08', TOTAL, 'timing difference', 'first-published figure in The Daily 2026-10-23 ($74.6 billion), revised since', 'exact'],
-    [5600000, 'Canada', '2026-08', 'Retail e-commerce sales', 'timing difference', 'first-published figure in The Daily 2026-10-23 ($5.6 billion), revised since', 'within precision'],
+    [75300000, 'Canada', '2026-09', TOTAL, 'rounded publication', 'rounded figure printed in The Daily 2026-11-20 ($75.3 billion)', 'published only'],
+    [75311000, 'Canada', '2026-09', TOTAL, 'rounded publication', 'rounded figure printed in The Daily 2026-11-20 (75,311 million)', 'published only'],
+    [74567000, 'Canada', '2026-08', TOTAL, 'timing difference', 'first-published figure in The Daily 2026-10-23 (74,567 million), revised since', 'published only'],
+    [74600000, 'Canada', '2026-08', TOTAL, 'timing difference', 'first-published figure in The Daily 2026-10-23 ($74.6 billion), revised since', 'published only'],
+    [5600000, 'Canada', '2026-08', 'Retail e-commerce sales', 'timing difference', 'first-published figure in The Daily 2026-10-23 ($5.6 billion), revised since', 'published only'],
     [75311406000, 'Canada', '2026-09', TOTAL, 'unit error', 'dollars, not thousands', 'exact'],
     [75311, 'Canada', '2026-09', TOTAL, 'unit error', 'millions, not thousands', 'within precision'],
     [75.3, 'Canada', '2026-09', TOTAL, 'unit error', 'billions, not thousands', 'within precision'],
@@ -210,6 +210,11 @@ describe('explain_difference: one candidate table, one rule', () => {
         for (const c of scored) {
           const off = toThousands(units(value), c.reads_input_as) - units(exactText(c.expected))
           const raw = off < 0n ? -off : off
+          if (c.publicationHalfUnit !== undefined) {
+            const currentFits = c.chip === 'match' && units(value) === units(String(row.value))
+            expect(c.fit).toBe(raw === 0n && !currentFits ? 'published only' : null)
+            continue
+          }
           expect(c.fit !== null, `${value} ${tol} ${c.hypothesis}`).toBe(raw <= units(exactText(c.precision)) + units(tol))
           expect(c.fit === 'exact', `${value} ${c.hypothesis}`).toBe(raw === 0n && c.precision.n === 0n)
         }
@@ -235,7 +240,7 @@ describe('explain_difference: one candidate table, one rule', () => {
 
   it('reports ties and does not call the same figure printed twice unsettled', () => {
     const r = ask(86000, 'Northwest Territories', '2026-08')
-    expect([r.chip, r.fit, r.ties]).toEqual(['match', 'exact', ['rounded figure printed in The Daily 2026-11-20 (86 million)']])
+    expect([r.chip, r.fit, r.ties]).toEqual(['rounded publication', 'published only', ['rounded figure printed in The Daily 2026-11-20 (86 million)']])
     expect(r.sentence).not.toMatch(/not settled/)
     expect(unsettled(r)).toBe(false)
   })
@@ -256,7 +261,7 @@ describe('explain_difference: round 2 and round 3 repros', () => {
 
   it('74,567,000 for 2026-08 with a 200,000 tolerance: first published, revised +$147.5 million', () => {
     const r = ask(74_567_000, 'Canada', '2026-08', TOTAL, 200_000)
-    expect([r.chip, r.explained_by, r.fit]).toEqual(['timing difference', 'first-published figure in The Daily 2026-10-23 (74,567 million), revised since', 'within precision'])
+    expect([r.chip, r.explained_by, r.fit]).toEqual(['timing difference', 'first-published figure in The Daily 2026-10-23 (74,567 million), revised since', 'published only'])
     expect(r.sentence).toMatch(/^This is August 2026 as first published on 2026-10-23 \(74,567 million\)\. Revised since by \+\$147\.5 million \(74,714,475 minus 74,567,000 thousand\), give or take \$0\.5 million\. Use \$74\.7 billion/)
     expect(r.caveat).toBe('The first value is known to $0.5 million either way, so the revision is good to that.')
   })
@@ -269,10 +274,10 @@ describe('explain_difference: round 2 and round 3 repros', () => {
     expect(r.sentence).not.toMatch(/agrees at that precision/)
   })
 
-  it('a rounded print within a small tolerance is still not exact', () => {
+  it('cannot borrow a publication’s rounding or use tolerance around its printed value', () => {
     const r = ask(75_300_004, 'Canada', '2026-09', TOTAL, 10)
-    expect([r.chip, r.explained_by, r.fit]).toEqual(['match', 'rounded figure printed in The Daily 2026-11-20 ($75.3 billion)', 'within tolerance'])
-    expect(r.sentence).toMatch(/^Not an exact match: it is \$4,000 from the rounded figure The Daily printed on 2026-11-20/)
+    expect([r.chip, r.explained_by, r.fit]).toEqual(['unexplained', null, null])
+    expect(r.sentence).toContain('11,402 thousand')
   })
 
   it('NWT August: 86 million first published against 86,119 thousand is the same within rounding, not a revision', () => {
@@ -305,7 +310,7 @@ describe('explain_difference: round 2 and round 3 repros', () => {
 
   it('explains the $5.7B headline gap as e-commerce added on top', () => {
     const r = ask(80993895, 'Canada', '2026-09')
-    expect(r.difference_thousands).toBe(5682489)
+    expect(r.difference_thousands).toBe('5682489')
     expect(r.sentence).toMatch(/adds it a second time/)
   })
 })
@@ -324,16 +329,16 @@ describe('explain_difference: round 4 repros (exact decimals)', () => {
 
   it('1. 75311.00001 is typed to 0.005 thousand when read as millions, so it misses by 405.99 thousand', () => {
     const r = ask(75311.00001, 'Canada', '2026-09')
-    expect(cand(r, 'millions, not thousands')).toMatchObject({ precision: 0.005, difference: 405.99, fit: null })
+    expect(cand(r, 'millions, not thousands')).toMatchObject({ precision: 0.005, difference: '405.99', fit: null })
     expect([r.chip, r.explained_by, r.fit]).toEqual(['unexplained', null, null])
     // Trailing zeros count when the number arrives as written.
-    expect(cand(ask('75311.000', 'Canada', '2026-09'), 'millions, not thousands')).toMatchObject({ precision: 0.5, difference: 406, fit: null })
+    expect(cand(ask('75311.000', 'Canada', '2026-09'), 'millions, not thousands')).toMatchObject({ precision: 0.5, difference: '406', fit: null })
   })
 
   it('2. 75311406.0000001 is not an exact match, and a 0.0078125 difference is compared unrounded', () => {
     const r = ask(75311406.0000001, 'Canada', '2026-09')
     expect([r.chip, r.fit]).toEqual(['unexplained', null])
-    expect(r.difference_thousands).toBe(1e-7)
+    expect(r.difference_thousands).toBe('0.0000001')
     expect(r.sentence).toMatch(/^Differs from Statistics Canada by less than \$0\.01: 75,311,406\.0000001 against 75,311,406 thousand\./)
     const at = (tol: number) => ask(75311406.0078125, 'Canada', '2026-09', TOTAL, tol)
     expect(at(0.0078125).fit).toBe('within tolerance')
@@ -366,4 +371,21 @@ describe('explain_difference: round 4 repros (exact decimals)', () => {
 it('formats money the way The Daily does', () => {
   expect(money(75311406)).toBe('$75.3 billion')
   expect(money(340284)).toBe('$340.3 million')
+})
+
+describe('mislabelled retail rows', () => {
+  it.each([
+    ['16293287', "Quebec's August 2026 seasonally adjusted figure"],
+    ['16431182', "Quebec's September 2026 seasonally adjusted figure"],
+    ['16824977', "Quebec's August 2026 unadjusted figure"],
+  ])('locates %s if Canada was left selected', (value, words) => {
+    const r = ask(value, 'Canada', '2026-09')
+    expect(r.sentence).toContain(words)
+    expect(r.chip).not.toBe('match')
+    expect(r.chip).not.toBe('unexplained')
+    expect(r.trusted.geo).toBe('Canada')
+  })
+  it('does not infer a place from a rounded nearby value', () => {
+    expect(ask('16293287.00000000001', 'Canada', '2026-09').chip).toBe('unexplained')
+  })
 })

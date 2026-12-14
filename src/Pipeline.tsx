@@ -1,46 +1,100 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   CLEAN,
-  SCENARIOS,
   STAGES,
   blocked,
-  check,
   checkArgs,
   runPipeline,
   settle,
-  stagesFor,
+  tracedStages,
+  type Check,
   type Claim,
   type Knobs,
 } from '../lib/lab'
+import { checkRetailText } from '../lib/checker'
 import { FIRST_MONTH, GEOS, LATEST_MONTH, PINNED_RELEASE, TABLE, shiftMonth, unsettled } from '../lib/retail'
-import { monthName, grouped } from '../lib/causes'
-import { cellDigits } from '../lib/parse'
+import { cmp } from '../lib/exact'
+import { grouped, monthName } from '../lib/causes'
 import { callTool } from './mcpClient'
-import { corroborates, preset, verdict } from './briefing'
-import { tableUrl } from './data'
-import { Source, n } from './ui'
+import { caseStudy, corroborates, preset, verdict } from './briefing'
+import { figures, mappingVerdicts, tableUrl } from './data'
+import { Source, billions, n } from './ui'
 import { Causes, shortDiff } from './Causes'
+import { Rail } from './Line'
 
 const months: string[] = []
 for (let m = LATEST_MONTH; m >= FIRST_MONTH; m = shiftMonth(m, 1)) months.push(m)
-const labels: Record<string, string> = {
-  workbook: 'Double count',
-  unadjusted: 'Unadjusted sales',
-  stale: 'Last month',
-  dollars: 'Wrong units',
-  first: 'First release',
-  two: 'Two errors',
-  clean: 'Fix it',
+const faults = {
+  release: ['first', 'First print'],
+  series: ['workbook', 'Double count'],
+  adjustment: ['unadjusted', 'Skip adjustment'],
+  period: ['stale', 'Last month'],
+  unit: ['dollars', 'Wrong units'],
+}
+const review = mappingVerdicts.summary
+const evaluations = mappingVerdicts.lines.flatMap((line) => line.cells)
+function evidenceFor(r: Check) {
+  const row = figures.find(
+    (f) =>
+      f.unit === 'CAD thousands' &&
+      f.trusted_value === r.trusted.value &&
+      f.workbook_value !== null &&
+      cmp(f.workbook_value, r.claimed.value) === 0 &&
+      f.explained_by === r.explained_by
+  )
+  const review = row && evaluations.find((c) => c.figure_id === row.figure_id)
+  if (review?.guided) return 'Claude had a hint'
+  if (review?.agreement === 'missed') return 'Claude missed this'
+  return null
 }
 
-export function Pipeline({ initial }: { initial: string }) {
-  const [state, setState] = useState(() => preset(initial))
+function diagnosis(r: Check) {
+  const h = r.explained_by ?? ''
+  if (unsettled(r)) return ['Several causes fit', r.sentence]
+  const gap = Number(r.difference_thousands)
+  const amount = shortDiff(gap) + (gap > 0 ? ' too high' : ' too low')
+  if (h === 'total plus e-commerce, seasonally adjusted')
+    return [
+      amount,
+      `The ${billions(r.trusted.value)} total includes online sales. Counting them twice gives ${billions(Number(r.claimed.value))}.`,
+    ]
+  if (h.startsWith('other adjustment'))
+    return [amount, 'This is the unadjusted total. The report calls for seasonally adjusted sales.']
+  if (h.startsWith('other row: ')) return ['Wrong label', r.sentence]
+  if (h.includes(' month: '))
+    return [
+      amount,
+      `This is ${r.trusted.geo}’s ${monthName(h.split(': ')[1])} figure under the ${monthName(r.trusted.month)} label.`,
+    ]
+  if (r.chip === 'unit error')
+    return ['Wrong units', `The figure is in ${h.split(',')[0]}. The report expects CAD thousands.`]
+  if (r.chip === 'rounded publication') return ['Rounded publication', r.sentence]
+  if (h.endsWith('revised since'))
+    return [
+      'Earlier release',
+      `The original release printed ${grouped(r.claimed.value)} thousand. The table now shows ${n(r.trusted.value)} thousand.`,
+    ]
+  if (r.chip === 'match')
+    return [verdict(r), r.fit === 'exact' ? 'The report and the selected table entry agree.' : r.sentence]
+  if (!r.fit)
+    return ['Unexplained', `The selected figure is ${n(r.trusted.value)} CAD thousands. No single cause fits.`]
+  return [verdict(r), r.sentence]
+}
+
+export function Pipeline({ pause }: { pause: ReactNode }) {
+  const [state, setState] = useState(() => preset('workbook'))
   const { claim, knobs, id } = state
   const [typed, setTyped] = useState<string | null>(null)
   const [server, setServer] = useState('')
+  const [replay, setReplay] = useState(0)
+  const input = useRef<HTMLInputElement>(null)
   const run = runPipeline(claim, knobs)
-  const cell = typed === null ? run.cell : (cellDigits(typed) ?? '')
-  const result = useMemo(() => (cell ? check(claim, cell) : null), [claim, cell])
+  const cell = typed ?? grouped(run.cell)
+  const check = useMemo(
+    () => checkRetailText(cell, { ...claim, sales: 'Total retail sales', adjustment: 'Seasonally adjusted' }),
+    [claim, cell]
+  )
+  const result = 'error' in check ? null : check.result
   useEffect(() => {
     setServer('')
     if (!result) return
@@ -62,51 +116,133 @@ export function Pipeline({ initial }: { initial: string }) {
       clearTimeout(t)
     }
   }, [claim, cell, result])
-  const traced = result?.fit && !unsettled(result) ? stagesFor(result.explained_by) : []
-  const change = (claim: Claim, knobs: Knobs) => {
-    setTyped(null)
+
+  const traced = result?.fit && !unsettled(result) ? tracedStages(result) : []
+  const stop = STAGES.findIndex((s) => traced.includes(s.id))
+  const status = stop >= 0 ? 'fault' : result?.chip === 'match' && !unsettled(result) ? 'clear' : 'unknown'
+  const evidence = result && result.fit === 'exact' ? evidenceFor(result) : null
+  const [title, reason] = 'error' in check ? ['Check the number', check.error] : diagnosis(check.result)
+  const change = (claim: Claim, knobs: Knobs, keepValue = false) => {
+    if (!keepValue) setTyped(null)
     setState({ claim, knobs: settle(claim, knobs), id: '' })
+    setReplay((i) => i + 1)
   }
+  const pick = (key: string) => {
+    setTyped(null)
+    setState(preset(key))
+    setReplay((i) => i + 1)
+  }
+  const edit = (text: string) => {
+    setTyped(text)
+    setReplay((i) => i + 1)
+  }
+  const value = 'error' in check ? '?' : grouped(check.parsed.value)
   return (
-    <>
-      <div className="split lab">
+    <section className="lab" id="pipeline" aria-label="Retail checker">
+      <div className="wrap lab-head">
         <div>
-          <p className="intro">Pick a mistake.</p>
-          <div className="presets" role="group" aria-label="Retail scenarios">
-            {SCENARIOS.map((s) => (
-              <button
-                key={s.id}
-                aria-pressed={id === s.id && typed === null}
-                onClick={() => {
-                  setTyped(null)
-                  setState(preset(s.id))
-                }}
-              >
-                {labels[s.id]}
-              </button>
-            ))}
+          <div className="context">
+            <a className="finding" href="#profile">
+              Recorded review · mock sheet <span>↘</span>
+            </a>
+            <Source url={caseStudy.url}>Nexaminds’ tool design</Source>
           </div>
+          <h1>
+            Code caught <em>{review.cells_missed} errors</em> Claude missed.
+          </h1>
+        </div>
+        <div className={'diagnosis ' + status} aria-live="polite" aria-atomic="true">
+          <div>
+            <span className="signal" />
+            <b>{stop >= 0 ? `Stage ${stop + 1} · ${STAGES[stop].name}` : 'Result'}</b>
+            {evidence && <a href="#profile">{evidence}</a>}
+          </div>
+          <h2>{title}</h2>
+          <p>{reason}</p>
+        </div>
+      </div>
+      <div className="wrap console">
+        <label>
+          Geography
+          <select value={claim.geo} onChange={(e) => change({ ...claim, geo: e.target.value }, knobs, true)}>
+            {GEOS.map((g) => (
+              <option key={g} label={g} value={g} />
+            ))}
+          </select>
+        </label>
+        <label>
+          Month
+          <select value={claim.month} onChange={(e) => change({ ...claim, month: e.target.value }, knobs, true)}>
+            {months.map((m) => (
+              <option key={m} label={monthName(m)} value={m} />
+            ))}
+          </select>
+        </label>
+        <label className="entry">
+          Report · CAD thousands
+          <input
+            aria-label="Report figure"
+            ref={input}
+            spellCheck={false}
+            autoComplete="off"
+            value={cell}
+            onFocus={(e) => e.target.select()}
+            onChange={(e) => edit(e.target.value)}
+          />
+          <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="m3 13 10-10 4 4L7 17l-5 1Zm8-8 4 4" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          </svg>
+        </label>
+        <div className="reference">
+          Statistics Canada <strong>{n(result?.trusted.value ?? runPipeline(claim, CLEAN).reads[0].value)}</strong>
+        </div>
+        {typed !== null && !('error' in check) && (
+          <small>{check.parsed.unit ? `Read as ${value} CAD thousands.` : 'Assumed CAD thousands.'}</small>
+        )}
+      </div>
+      <div className="wrap rail-tools">
+        <b>Break a stage</b>
+        <button aria-pressed={id === 'two' && typed === null} onClick={() => pick('two')}>
+          Two errors
+        </button>
+        <button onClick={() => change(claim, CLEAN)}>Fix it</button>
+        {typed !== null && <button onClick={() => setTyped(null)}>Undo</button>}
+        {pause}
+      </div>
+      <Rail
+        stop={stop < 0 ? (status === 'clear' ? 4 : 2) : stop}
+        figure={value}
+        replay={replay}
+        state={status}
+        onStage={(i) => pick(faults[STAGES[i].id][0])}
+        onEdit={() => {
+          input.current?.focus()
+          input.current?.select()
+        }}
+      />
+      <div className="stations" role="group" aria-label="Break a stage">
+        {STAGES.map((s, i) => {
+          const [scenario, action] = faults[s.id]
+          const detected = traced.includes(s.id)
+          return (
+            <button
+              key={s.id}
+              onClick={() => pick(scenario)}
+              aria-pressed={detected}
+              aria-label={`${i + 1}. ${s.name}: ${action}`}
+            >
+              <span>{i + 1}</span>
+              <b>{s.name}</b>
+              <small>{action}</small>
+            </button>
+          )
+        })}
+      </div>
+      <div className="wrap below-line">
+        <div className="modes">
           <details>
             <summary>Edit stages</summary>
             <div className="grid">
-              <label>
-                Place
-                <select value={claim.geo} onChange={(e) => change({ ...claim, geo: e.target.value }, knobs)}>
-                  {GEOS.map((g) => (
-                    <option key={g}>{g}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Month
-                <select value={claim.month} onChange={(e) => change({ ...claim, month: e.target.value }, knobs)}>
-                  {months.map((m) => (
-                    <option value={m} key={m}>
-                      {monthName(m)}
-                    </option>
-                  ))}
-                </select>
-              </label>
               {STAGES.map((s, i) => (
                 <label key={s.id}>
                   {i + 1}. {s.name}
@@ -122,70 +258,21 @@ export function Pipeline({ initial }: { initial: string }) {
                   </select>
                 </label>
               ))}
-              <label>
-                Cell in CAD thousands
-                <input value={typed ?? run.cell} inputMode="decimal" onChange={(e) => setTyped(e.target.value)} />
-              </label>
             </div>
-            {typed !== null && <button onClick={() => setTyped(null)}>Undo typing</button>}
             <p className="fine">
-              Online sales are available for Canada. To try the first print, pick “First release” above.
+              Online sales are available for Canada. First print uses an earlier release of the adjusted total.
             </p>
             <button onClick={() => change(claim, CLEAN)}>Reset stages</button>
           </details>
-        </div>
-        <div className="receipt ticket" aria-live="polite">
-          <p className="tag">
-            {claim.geo} · {monthName(claim.month)}
-          </p>
-          <p className="fine">Adjusted retail sales · CAD thousands</p>
-          {!result ? (
-            <p role="alert">Enter a number in thousands.</p>
-          ) : (
-            <>
-              <div key={cell + claim.geo} className="ticket-values">
-                <div>
-                  <span>Report</span>
-                  <strong>{grouped(cell)}</strong>
-                </div>
-                <div>
-                  <span>Statistics Canada</span>
-                  <strong>{n(result.trusted.value)}</strong>
-                </div>
-              </div>
-              <div className="stamp" key={JSON.stringify(result.claimed)}>
-                {unsettled(result)
-                  ? 'Check the label'
-                  : result.chip === 'match' && result.fit === 'exact' && result.difference_thousands === 0
-                    ? 'Exact match'
-                    : result.chip === 'unit error'
-                      ? 'Check units'
-                      : result.chip === 'match'
-                        ? 'Within rounding'
-                        : shortDiff(result.difference_thousands) +
-                          (result.difference_thousands > 0 ? ' over' : ' under')}
-              </div>
-              <ol className="route" aria-label="Where the check leads" key={cell}>
-                {STAGES.map((stage, i) => (
-                  <li key={stage.id} className={traced.includes(stage.id) ? 'found' : ''}>
-                    <span>{i + 1}</span>
-                    {stage.name}
-                  </li>
-                ))}
-              </ol>
-              {result.explained_by?.startsWith('total plus e-commerce') && !unsettled(result) && (
-                <p>Online sales counted twice.</p>
-              )}
-              <h3 className={unsettled(result) || result.chip !== 'match' ? 'miss' : 'ok'}>{verdict(result)}</h3>
-
-              <p className="fine">
-                {server || 'Asking the read-only server…'} <a href="#agents">View tools</a>
-              </p>
-              <details>
-                <summary>Show calculations</summary>
+          <details>
+            <summary>Show calculations</summary>
+            {result && (
+              <>
+                <h3>{verdict(result)}</h3>
                 <p>{result.sentence}</p>
                 <p className="fine">
-                  The tool gets only the cell and its label. It tests each explanation against the source.
+                  Only the value and label reach the checker. The target is seasonally adjusted retail sales in CAD
+                  thousands.
                 </p>
                 {typed === null &&
                   run.reads.map((r) => (
@@ -198,14 +285,18 @@ export function Pipeline({ initial }: { initial: string }) {
                   winner={unsettled(result) ? null : result.explained_by}
                   runKey={JSON.stringify(result.claimed)}
                 />
-              </details>
-            </>
-          )}
-          <Source url={tableUrl}>
-            Table {TABLE} · CSV · {PINNED_RELEASE}
-          </Source>
+                <Source url={tableUrl}>
+                  Table {TABLE} · CSV · {PINNED_RELEASE}
+                </Source>
+              </>
+            )}
+            {!result && <p>{reason}</p>}
+          </details>
         </div>
+        <a className="server" href="#agents">
+          {server || (result ? 'Checking…' : 'View tools')}
+        </a>
       </div>
-    </>
+    </section>
   )
 }

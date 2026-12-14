@@ -194,11 +194,11 @@ CAUSES = [
     (80993895, "Canada", "2026-09", "Total retail sales", "definition difference", "total plus e-commerce, seasonally adjusted", "exact"),
     (16293287, "Quebec", "2026-09", "Total retail sales", "timing difference", "earlier month: 2026-08", "exact"),
     (16431182, "Quebec", "2026-08", "Total retail sales", "timing difference", "later month: 2026-09", "exact"),
-    (75300000, "Canada", "2026-09", "Total retail sales", "match", "rounded figure printed in The Daily 2026-11-20 ($75.3 billion)", "exact"),
+    (75300000, "Canada", "2026-09", "Total retail sales", "rounded publication", "rounded figure printed in The Daily 2026-11-20 ($75.3 billion)", "published only"),
     (74567000, "Canada", "2026-08", "Total retail sales", "timing difference",
-     "first-published figure in The Daily 2026-10-23 (74,567 million), revised since", "within precision"),
+     "first-published figure in The Daily 2026-10-23 (74,567 million), revised since", "published only"),
     (74600000, "Canada", "2026-08", "Total retail sales", "timing difference",
-     "first-published figure in The Daily 2026-10-23 ($74.6 billion), revised since", "exact"),
+     "first-published figure in The Daily 2026-10-23 ($74.6 billion), revised since", "published only"),
     (75311406000, "Canada", "2026-09", "Total retail sales", "unit error", "dollars, not thousands", "exact"),
     (75311, "Canada", "2026-09", "Total retail sales", "unit error", "millions, not thousands", "within precision"),
     (75.3, "Canada", "2026-09", "Total retail sales", "unit error", "billions, not thousands", "within precision"),
@@ -257,6 +257,11 @@ def test_every_exact_table_value_matches_itself_and_nothing_fits_outside_its_pre
                     c["expected_exact"], c["precision_exact"] = exact.dec(c["expected"]), exact.dec(c["precision"])
                 reconcile.decide(value, rows, tol)
                 for c in rows:
+                    if c["rank"] == 5:
+                        same = Fraction(value) == Fraction(c["expected_exact"])
+                        covered = c["hypothesis"].startswith("rounded figure") and Fraction(value) == int(r.value)
+                        assert c["fit"] == ("published only" if same and not covered else None)
+                        continue
                     assert (c["fit"] is not None) == _raw_fits(value, c, Fraction(tol)), (value, tol, c["hypothesis"])
     for r in sample.itertuples():
         printed = {p["printed_thousands"] for p in daily_refs.printed_figures(table[(table.geo == r.geo) & (table.ref_date == r.ref_date)
@@ -282,7 +287,7 @@ def test_round_three_repros(table, out):
     assert r[75311406.1]["chip"] == "unexplained"
     assert "by $100: 75,311,406.1 against 75,311,406 thousand." in r[75311406.1]["sentence"]
     nwt = r[86000]
-    assert (nwt["chip"], nwt["fit"]) == ("match", "exact")
+    assert (nwt["chip"], nwt["fit"]) == ("rounded publication", "published only")
     assert nwt["ties"] == ["rounded figure printed in The Daily 2026-11-20 (86 million)"]   # the same figure, printed twice
     assert "not settled" not in nwt["sentence"]
 

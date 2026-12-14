@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react'
 import { headline, session } from './data'
 import { GEOS, LATEST_MONTH, monthName, PINNED_RELEASE } from '../lib/retail'
 
-import { parseRetail } from '../lib/parse'
 import { caseStudy } from './briefing'
 import { Source } from './ui'
 import { callTool, endpoint, useCalls, type Call } from './mcpClient'
@@ -25,15 +24,7 @@ function TryIt() {
     e.preventDefault()
     setErr('')
     const args: Record<string, unknown> = { geo, sales, adjustment, month }
-    if (tool === 'explain_difference') {
-      const parsed = parseRetail(value)
-      if ('error' in parsed) {
-        setOut(null)
-        setErr(parsed.error)
-        return
-      }
-      args.value = parsed.unit ? value : parsed.value
-    }
+    if (tool === 'explain_difference') args.value = value
     setOut(null)
     setBusy(true)
     try {

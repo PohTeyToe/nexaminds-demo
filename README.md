@@ -4,18 +4,26 @@ An independent retail demo by Abdallah Safi for the AI-Native Data Engineer role
 
 [Visit the demo](https://nexaminds-demo.vercel.app) · [Read the pipeline notes](pipeline/README.md) · [Inspect the data](data/SOURCES.md)
 
-## Why the mock report is $5.7B too high
+## Code caught 4 errors Claude missed
 
-The opening conveyor follows online orders into a mock Canadian retail report. September sales reach $81.0B because the sheet adds $5.7B in online sales to a $75.3B total that already includes them. The checker traces the mistake to the series selection. Switch to Last month to see a stale Quebec figure, or EverestLabs to see where the idea for the tools came from.
+In a [recorded review of a mock workbook](data/ai/profile_mapping_verdicts.json), Claude found five of the nine errors its prompt left undisclosed. The [reconciliation results](data/reconciliation.json) show all 17 wrong cells, including those four misses and eight double counts the prompt warned about. This comparison measures one review of this workbook.
 
-[Nexaminds’ case study](https://nexaminds.ai/blog/building-a-claude-integrated-mcp-server-for-industrial-operations) describes how Claude answers operators’ questions with specialized tools. EverestLabs’ systems define the metrics and calculate the answers. Nexaminds reports about 60% less time to get answers for common operational questions at EverestLabs. The bars illustrate that published ratio. This demo measures no plant performance.
+The opening conveyor is the checker. The scanner stops at **2 · Series** because the mock sheet adds 5,682,489 in e-commerce to a Canadian total of 75,311,406 that already includes it. Both are in CAD thousands for September 2026. That turns $75.3B into $81.0B. The **Claude had a hint** link separates this example from the four misses.
+
+Click **4 · Period** for a miss. Quebec’s August figure of 16,293,287 sits under September, when sales were 16,431,182. Select a different place or month, or type over the report amount. Entering `16,293,287` with Canada selected also identifies the Quebec row. The checker looks for exact alternative labels and reports ties.
+
+## Why the EverestLabs switch is here
+
+[Nexaminds’ case study](https://nexaminds.ai/blog/building-a-claude-integrated-mcp-server-for-industrial-operations) describes how Claude answers operators’ questions with specialized tools. The retail demo applies that design with two read-only tools. Code calculates the answers. Nexaminds reports about 60% less time to get answers for common operational questions at EverestLabs. The bars illustrate that published ratio. This demo measures no plant performance.
 
 The question about lost material, the weekly change in bottle and can volume, and the upstream cause come from [the public Navigator example](https://everestlabs.ai/products/navigator). The illustration and paraphrased answer are a walkthrough. This app has no plant connection or customer data. Neither company commissioned it.
 
 ## Try it
 
-- Pick a mistake, change one of the five stages, or type over the result. The checker only receives the final value and its claimed place, month, metric, adjustment and unit. It tests possible explanations against the source. Try stacking errors to see an unresolved result.
-- Enter your own figure. A bare number uses the published scale, CAD thousands for retail. A dollar sign, CAD or “dollars” alone means individual dollars. You can specify thousands, millions or billions. Both forms and the MCP checker convert the amount before applying the absolute limit of 1,000,000,000,000 published units. They reject incompatible units and only explore alternative scales for bare numbers. The browser compares against the pinned table and sends the retail figure and label to this site’s read-only MCP server. Only the series ID and period count go to Statistics Canada’s Web Data Service. The separate live series form accepts a public vector ID. An unavailable or inconsistent response cannot confirm a live match.
+- Click any of the five stations to change the report. **Edit stages** lets you combine errors. **Show calculations** opens the evidence. The checker receives just the amount and its claimed place, month, metric, adjustment and unit.
+- In **Your number**, enter a figure with a unit or use the series scale. For retail, `75 311 406` means CAD thousands. A dollar sign, C$, CAD or “dollars” alone means single dollars. You can specify thousands, millions or billions. Both forms and MCP reject incompatible units and values beyond ±1,000,000,000,000 published units after conversion.
+- Try `C$75.3B` for Canada in September 2026. It agrees at the precision written. The extra digit in `$75.30B` makes that a **rounded publication** result, $11,406,000 below the table. The printed figure never widens the visitor’s rounding range. Only the exact table value gets an exact match.
+- The browser checks the pinned data and sends the retail claim to the site’s MCP server. Only the vector ID and period count go to Statistics Canada. **Other live series** uses the same retail evidence when the live table, vector, calendar, units, period and value agree with the snapshot. For a revision or another series, it checks the live observations alone.
 - Select a workbook cell to inspect the Delta rows, DuckDB query, CSV lines and published text where available. In Evidence, compare Claude’s profile with the checks, page through the extractions, switch release dates and inspect each seeded fault.
 - Review the recorded conversation, send either tool a new request or connect a client. Identical requests share one call within a page session. The call log keeps the latest 30 calls.
 
@@ -25,7 +33,7 @@ The pinned source is [Statistics Canada table 20-10-0056-01](data/statcan_subset
 
 The workbook is a mock. Four planted problems affect 17 of 30 cells. The scenarios also include a real first-print revision and combinations of simulated errors. Claude Code ran offline during preparation. Saved prompts, replies and verdicts live in [data/ai](data/ai). No model runs during a visit.
 
-The prompt disclosed the rule against adding online sales twice. The score excludes those eight cells. Claude found five of the remaining nine with no false alarms. Reconciliation caught all four misses, including the old Quebec figure. The separate generated data tests caught 16 of 17 seeded faults. A small digit swap slipped through their tolerance.
+Claude raised no false alarms in the recorded review. The separate generated data tests caught 16 of 17 seeded faults. A small digit swap slipped through their tolerance.
 
 ## Build and test
 
@@ -60,7 +68,7 @@ The first command after installation compares the generated test run with the sa
 claude mcp add --transport http figure-check http://localhost:5000/mcp
 ```
 
-Live calls read the bundled November 20, 2026 snapshot. The read-only tools are `get_retail_figure` and `explain_difference`. There is no SQL tool. The first returns the metric, definition, release status and source. The second compares the claim to each candidate using exact decimal arithmetic. For example, pass `"$75,311,406,000"` or `75311406` for the same September total. Exact matches outrank rounding and tolerance fits. Ties and alternative explanations stay visible. The interface checks that the server identified the same claim, source row and conclusion before reporting agreement.
+Live calls read the bundled November 20, 2026 snapshot. The read-only tools are `get_retail_figure` and `explain_difference`. There is no SQL tool. The first returns the metric, definition, release status and source. The second compares the claim to each candidate using exact decimal arithmetic. For example, pass `"$75,311,406,000"` or `75311406` for the same September total. Send the amount as a string to preserve trailing zeros and long decimals. The response returns `claimed.value`, signed `difference_thousands` and each candidate’s absolute `difference` as decimal strings. An overprecise copy of a rounded release returns `chip: "rounded publication"` and `fit: "published only"`. Ties and alternative explanations stay visible. The interface checks that the server identified the same claim, source row and conclusion before reporting agreement.
 
 For a standalone process, `npm run mcp` uses port 5001. For a deployed client, use the site’s HTTPS origin followed by `/mcp`. The recorded session can be regenerated with `npm run record-session` using a configured Claude Code account.
 

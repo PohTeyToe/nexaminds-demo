@@ -1,7 +1,7 @@
 // The retail lab. Five stages read real rows from the bundled Statistics
 // Canada table and write one report cell. The checker (explainDifference, the same code the
 // MCP tool runs) receives only that cell and the label it claims, never the stage settings.
-import { explainDifference, findRow, getRetailFigure, shiftMonth, FIRST_MONTH, LATEST_MONTH, type Adjustment } from './retail.js'
+import { explainDifference, findRow, getRetailFigure, shiftMonth, ROWS, FIRST_MONTH, LATEST_MONTH, type Adjustment } from './retail.js'
 
 export type StageId = 'release' | 'series' | 'adjustment' | 'period' | 'unit'
 export interface Knobs { release: 'current' | 'first'; series: 'total' | 'plus_ecom'; adjustment: 'sa' | 'nsa'; lag: 0 | 1 | 2 | 3; unit: 'thousands' | 'dollars' | 'millions' | 'billions' }
@@ -124,3 +124,15 @@ export const SCENARIOS: Scenario[] = [
   { id: 'two', label: 'Two errors at once', claim: { geo: 'Canada', month: LATEST_MONTH }, knobs: { series: 'plus_ecom', lag: 1 } },
   { id: 'clean', label: 'Clean run', claim: { geo: 'Canada', month: LATEST_MONTH }, knobs: {} },
 ]
+
+/** A wrong place is a label issue outside the five pipeline transformations. */
+export function tracedStages(r: Check): StageId[] {
+  if (!r.explained_by?.startsWith('other row: ')) return stagesFor(r.explained_by)
+  const hit = r.candidates.find(c => c.hypothesis === r.explained_by)
+  const other = ROWS.find(row => row.csv_line === hit?.csv_lines[0])
+  if (!other) return []
+  const ids: StageId[] = []
+  if (other.adjustment !== r.claimed.adjustment) ids.push('adjustment')
+  if (other.ref_date !== r.claimed.month) ids.push('period')
+  return ids
+}

@@ -3,8 +3,9 @@
 import { McpServer } from '@modelcontextprotocol/server'
 import * as z from 'zod/v4'
 import { grouped, plain, sub } from './exact.js'
-import { MAX_INPUT_LENGTH, MAX_VALUE, parseRetail } from './parse.js'
-import { COVERAGE, FigureError, LATEST_MONTH, RELEASE_STATUSES, explainDifference, getRetailFigure, type Adjustment, type Sales } from './retail.js'
+import { checkRetailText } from './checker.js'
+import { MAX_INPUT_LENGTH, MAX_VALUE } from './parse.js'
+import { COVERAGE, FigureError, LATEST_MONTH, RELEASE_STATUSES, getRetailFigure, type Adjustment, type Sales } from './retail.js'
 
 export const SERVER_NAME = 'figure-check'
 
@@ -108,9 +109,9 @@ export function createServer() {
         'Given a quoted amount (default CAD thousands) and the figure it claims to be, test every known cause against one rule: ' +
         'the official figure, the other seasonal adjustment, e-commerce added on top of a total that already contains it, an earlier or later month filed under this one, ' +
         'every figure The Daily printed for it (a rounded headline, or the first-published value before a revision), ' +
-        'and the number written in dollars, millions or billions where thousands were declared. Each cause carries the precision its value is known to. ' +
-        'Returns a chip (match, definition difference, timing difference, unit error or unexplained), the cause, how it fits ' +
-        '(exact, within precision or within tolerance) with a caveat, any ties, the official figure and one plain sentence a business user can act on.',
+        'and the number written in dollars, millions or billions where thousands were declared. The digits you send control rounding. The tool also looks for exact values under other places and dates. ' +
+        'Returns a chip (match, definition difference, timing difference, unit error, rounded publication, not settled or unexplained), the cause, how it fits ' +
+        '(exact, within precision, within tolerance or published only) with a caveat, any ties, the official figure and one plain sentence a business user can act on.',
       inputSchema: z.object({
         value: z.union([
           z.number().finite().gte(-MAX_VALUE).lte(MAX_VALUE),
@@ -121,15 +122,15 @@ export function createServer() {
         adjustment: adjustmentIn,
         month: monthIn,
         tolerance_thousands: z.number().min(0).max(1_000_000).optional()
-          .describe('How far off, in CAD thousands, still counts as the same number, on top of each cause\'s own precision. Default 0. An exact fit beats a fit at a cause\'s precision, which beats one that needs the tolerance. A rounded headline typed as printed (74600000 for "$74.6 billion") or written in billions (75.3) is recognised without a tolerance.'),
+          .describe('Optional comparison tolerance in CAD thousands. By default only the scale and digits you send determine the tolerance. A published rounding is never an exact table match.'),
       }),
       outputSchema: z.object({
-        claimed: z.object({ geo: z.string(), sales: z.string(), adjustment: z.string(), month: z.string(), value: z.number(), unit: z.literal('CAD thousands') }),
+        claimed: z.object({ geo: z.string(), sales: z.string(), adjustment: z.string(), month: z.string(), value: z.string(), unit: z.literal('CAD thousands') }),
         trusted: figureOut,
-        difference_thousands: z.number(),
-        chip: z.enum(['match', 'definition difference', 'timing difference', 'unit error', 'unexplained']),
+        difference_thousands: z.string(),
+        chip: z.enum(['match', 'definition difference', 'timing difference', 'unit error', 'rounded publication', 'not settled', 'unexplained']),
         explained_by: z.string().nullable(),
-        fit: z.enum(['exact', 'within precision', 'within tolerance']).nullable(),
+        fit: z.enum(['exact', 'within precision', 'within tolerance', 'published only']).nullable(),
         precision_thousands: z.number().nullable(),
         caveat: z.string().nullable(),
         ties: z.array(z.string()),
@@ -137,7 +138,7 @@ export function createServer() {
         sentence: z.string(),
         candidates: z.array(z.object({
           hypothesis: z.string(), chip: z.string(), expected: z.number(), precision: z.number(), reads_input_as: z.string(),
-          source: z.string(), csv_lines: z.array(z.number()), difference: z.number(), fit: z.string().nullable(),
+          source: z.string(), csv_lines: z.array(z.number()), difference: z.string(), fit: z.string().nullable(),
         })),
         tolerance_thousands: z.number(),
       }),
@@ -145,22 +146,13 @@ export function createServer() {
     },
     async ({ value, geo, sales, adjustment, month, tolerance_thousands }) => {
       try {
-        const parsed = parseRetail(typeof value === 'string' ? value : plain(value))
-        if ('error' in parsed) throw new FigureError(parsed.error)
-        // The machine format for unlabelled values remains a plain decimal string.
-        if (typeof value === 'string' && !parsed.unit && /[,\s]/.test(value.trim()))
-          throw new FigureError('Send bare CAD thousands as plain digits.')
-        const r = explainDifference({
-          value: parsed.value,
-          explicitUnit: !!parsed.unit,
-          geo,
-          sales: SALES[sales],
-          adjustment: ADJ[adjustment ?? 'seasonally_adjusted'],
-          month: monthOr(month),
-          tolerance_thousands: tolerance_thousands ?? parsed.tolerance,
-        })
+        const check = checkRetailText(typeof value === 'string' ? value : plain(value), {
+          geo, sales: SALES[sales], adjustment: ADJ[adjustment ?? 'seasonally_adjusted'], month: monthOr(month),
+        }, tolerance_thousands)
+        if ('error' in check) throw new FigureError(check.error)
+        const { parsed, result: r, chip } = check
         const text = [
-          `Chip: ${r.chip}${r.explained_by ? ` (${r.explained_by}; fits ${r.fit === 'exact' ? 'exactly' : r.fit})` : ''}.`,
+          `Chip: ${chip}${r.explained_by ? ` (${r.explained_by}; ${r.fit === 'published only' ? 'published only' : 'fits ' + (r.fit === 'exact' ? 'exactly' : r.fit)})` : ''}.`,
           r.sentence,
           ...(r.caveat ? [`Caveat: ${r.caveat}`] : []),
           parsed.unit ? `Read as ${grouped(parsed.value)} CAD thousands.` : 'Assumed CAD thousands.',
@@ -169,7 +161,7 @@ export function createServer() {
           'Official figure:',
           figureText(r.trusted),
         ].join('\n')
-        return { content: [{ type: 'text', text }], structuredContent: r }
+        return { content: [{ type: 'text', text }], structuredContent: { ...r, chip } }
       } catch (e) {
         return fail(e)
       }

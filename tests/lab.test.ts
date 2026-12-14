@@ -1,10 +1,11 @@
+import { singleDollars, scales, invalid, atLimit, tooBig } from './amounts.js'
 // The first screen's pipeline and the visitor's-own-number path. The checker is given only the
 // report cell and the label it claims; these tests hold it to finding the planted stage from that.
 import { describe, expect, it } from 'vitest'
 import { CLEAN, SCENARIOS, STAGES, blocked, check, checkArgs, runPipeline, settle, stagesFor, type Knobs } from '../lib/lab.js'
 import { parseFigure } from '../lib/parse.js'
 import { genericCheck, genericChip, genericSentence, measureFor, parseVector, type Series } from '../lib/statcan.js'
-import { explainDifference } from '../lib/retail.js'
+import { checkRetailText } from '../lib/checker.js'
 
 const SEP = { geo: 'Canada', month: '2026-09' }
 
@@ -96,20 +97,13 @@ describe('parseFigure', () => {
   it('takes a trailing percent sign for a rate', () => {
     expect(parseFigure('6.5%', 0, 'percent')).toEqual({ value: '6.5', tolerance: '0', unit: 'percent' })
   })
-  it.each(['75,311,406 dollars', '$75,311,406', 'CAD 75311406', '75 311 406 CAD', 'CAD $75,311,406'])(
+  it.each(singleDollars)(
     'converts %s from dollars without rounding',
     (text) => {
       expect(parseFigure(text)).toEqual({ value: '75311.406', tolerance: '0', unit: 'dollars' })
     }
   )
-  it.each([
-    ['75,311,406 thousands', '75311406', '0', 'thousand'],
-    ['$75,311,406 thousand', '75311406', '0', 'thousand'],
-    ['75,311.406 million dollars', '75311406', '0.5', 'million'],
-    ['$75.311406 billion', '75311406', '0.5', 'billion'],
-    ['75.30 billion CAD', '75300000', '5000', 'billion'],
-    ['-$3.05', '-0.00305', '0', 'dollars'],
-  ])('preserves the scale and digits of %s', (text, value, tolerance, unit) => {
+  it.each(scales)('preserves the scale and digits of %s', (text, value, tolerance, unit) => {
     expect(parseFigure(text)).toEqual({ value, tolerance, unit })
   })
   it('converts to the scale of the series, independent of its dimension', () => {
@@ -121,20 +115,18 @@ describe('parseFigure', () => {
     for (const text of ['$6.5', '6.5 dollars', '6.5 million', '6.5% CAD', '$6.5%'])
       expect(parseFigure(text, 0, 'percent')).toHaveProperty('error')
   })
-  it.each(['75311406%', '75 percent', '$75%', '75 million billion', '75 thousand %', '75 CAD CAD',
-    '75 dollars million', '$73 parsecs', '75,31,1406', '75,311 406', '-$-75', '75 USD', '75%%'])(
+  it.each(invalid)(
     'rejects incompatible, mixed or invalid input %s', text => expect(parseFigure(text)).toHaveProperty('error')
   )
   it('bounds the exact absolute value after conversion, including sub-cent excess', () => {
-    for (const text of ['1,000,000,000,000', '-1,000,000,000,000', '$1,000,000,000,000,000', '1000000 billion'])
+    for (const text of atLimit)
       expect(parseFigure(text)).not.toHaveProperty('error')
-    for (const text of ['999999999999999999', '-1000000000000.00000001', '$1,000,000,000,000,000.01', '1000001 billion'])
+    for (const text of tooBig)
       expect(parseFigure(text)).toEqual({ error: 'Use an amount up to 1,000,000,000,000 CAD thousands.' })
   })
   it('a rounded headline typed with its unit is recognised', () => {
-    const p = parseFigure('$75.3 billion') as { value: string; tolerance: string }
-    const r = explainDifference({ value: p.value, geo: 'Canada', sales: 'Total retail sales', adjustment: 'Seasonally adjusted', month: '2026-09', tolerance_thousands: p.tolerance })
-    expect(r.chip).toBe('match')
+    const r = checkRetailText('$75.3 billion', {...SEP, sales: 'Total retail sales', adjustment: 'Seasonally adjusted'})
+    expect(r).toMatchObject({chip:'match',result:{fit:'within precision',explained_by:'same coordinate'}})
   })
 })
 

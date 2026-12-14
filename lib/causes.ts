@@ -13,8 +13,8 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 /** "2026-08" -> "August 2026". */
 export const monthName = (ym: string) => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`
 
-export type Chip = 'match' | 'definition difference' | 'timing difference' | 'unit error' | 'unexplained'
-export type Fit = 'exact' | 'within precision' | 'within tolerance'
+export type Chip = 'match' | 'definition difference' | 'timing difference' | 'unit error' | 'rounded publication' | 'unexplained'
+export type Fit = 'exact' | 'within precision' | 'within tolerance' | 'published only'
 
 /** How the quoted number is read before it is compared: as declared (thousands), or as
  * dollars, millions or billions written where thousands were declared. */
@@ -22,6 +22,7 @@ export type Reading = 'thousands' | 'dollars' | 'millions' | 'billions'
 
 /** One possible explanation of a quoted number. */
 export interface Candidate {
+  publicationHalfUnit?: number
   hypothesis: string
   chip: Exclude<Chip, 'unexplained'>
   /** The value this cause would produce, in exact CAD thousands. */
@@ -59,16 +60,32 @@ export function fit(difference: Num, precision: Num, tolerance: Num): Fit | null
   return null
 }
 
-const FITS: Fit[] = ['exact', 'within precision', 'within tolerance']
+const FITS: Fit[] = ['exact', 'within precision', 'published only', 'within tolerance']
 
-/** The one rule. A candidate fits when |input - candidate| <= its precision + the tolerance,
- * compared as exact decimals. An exact fit beats a fit at the candidate's precision, which
- * beats a fit that needs the tolerance; among equals the smallest difference wins, and
- * candidates at the same difference are ties, all reported. Candidates come in table order,
- * which breaks a tie. Mirrors decide() in pipeline/figcheck/reconcile.py. */
-export function decide(value: Num, cands: Candidate[], tolerance: Num) {
+/** Compare exact decimals. The writer's last digit controls rounding. A release can
+ * explain a printed amount but cannot supply extra tolerance. Among equally good
+ * fits, prefer the smallest difference and keep all ties in table order. */
+export function decide(value: Num, cands: Candidate[], tolerance: Num, rounding: Num = 0) {
+  const official = cands.find(c => c.hypothesis === 'same coordinate')
+  const gap = official && abs(sub(value, official.expected))
+  // A precise copy of a rounded headline is only evidence of what was printed,
+  // even if the table happens to be nearby (e.g. $1.10B copied from $1.1B).
+  const copied = gap && !isZero(gap) && cands.some(c =>
+    c.chip === 'match' && c.publicationHalfUnit !== undefined &&
+    cmp(value, c.expected) === 0 && cmp(rounding, c.publicationHalfUnit) < 0)
   const scored: Scored[] = cands.map(c => {
     const difference = abs(sub(read(value, c.reads_input_as), c.expected))
+    if (c.publicationHalfUnit !== undefined) {
+      const current = c.chip === 'match'
+      if (isZero(difference) && (!current || copied))
+        return { ...c, chip: current ? 'rounded publication' : c.chip, difference, fit: 'published only' }
+      return { ...c, difference, fit: null }
+    }
+    if (c === official && !isZero(difference)) {
+      if (copied) return { ...c, difference, fit: null }
+      if (cmp(difference, rounding) <= 0)
+        return { ...c, difference, precision: dec(rounding), fit: 'within precision' }
+    }
     return { ...c, difference, fit: fit(difference, c.precision, tolerance) }
   })
   const fits = scored.filter(c => c.fit)
@@ -108,6 +125,7 @@ export function moneyPrecision(thousands: Num): string {
 export function causePhrase(hypothesis: string): string {
   const h = hypothesis
   let m: RegExpMatchArray | null
+  if (h.startsWith('other row: ')) return h.slice('other row: '.length)
   if (h === 'same coordinate') return "Statistics Canada's figure"
   if (h === 'e-commerce / total') return 'the real e-commerce share'
   if (h === 'e-commerce / (total plus e-commerce)') return 'e-commerce divided by a total that counts it twice'
@@ -137,6 +155,14 @@ export function sentence(c: Claim, value: Num, trusted: Num, hit: Scored | undef
   // The same figure printed twice is not a second cause; a tie with another chip is.
   const tie = ties.filter(x => x.chip !== hit.chip).map(x => ` It fits ${causePhrase(x.hypothesis)} equally well, so the cause is not settled.`).join('')
   const h = hit.hypothesis
+  if (hit.chip === 'rounded publication') {
+    const dollars = grouped(shift(abs(sub(value, trusted)), 3)).replace(/\.0+$/, '')
+    return `This equals the rounded published figure. It differs from the official amount of ${grouped(trusted)} CAD thousands by $${dollars}.`
+  }
+  if (h.startsWith('other row: ')) {
+    const rows = [hit, ...ties].map(t => causePhrase(t.hypothesis))
+    return `This is ${rows.join(' or ')}. The selected figure is ${grouped(trusted)} CAD thousands.`
+  }
   if (hit.fit === 'within tolerance') {
     const same = h === 'same coordinate'
     return `Not an exact match: it is ${moneyDiff(hit.difference)} from ${causePhrase(h)}` +
@@ -145,6 +171,8 @@ export function sentence(c: Claim, value: Num, trusted: Num, hit: Scored | undef
       tie + (same ? '' : ` Statistics Canada's figure is ${moneyLong(trusted)}.`)
   }
   if (explain) return `${explain} ${hit.chip === 'match' ? 'The exact value is' : 'Use'} ${moneyLong(trusted)}.${tie}`
+  if (h === 'same coordinate' && hit.fit === 'within precision')
+    return `The official figure, ${grouped(trusted)} CAD thousands, agrees at the precision you wrote.`
   if (h === 'same coordinate') return `Matches Statistics Canada exactly.${tie}`
   if (h.startsWith('other adjustment')) {
     const [is, claims] = c.adjustment === 'Seasonally adjusted' ? ['unadjusted', 'seasonally adjusted'] : ['seasonally adjusted', 'unadjusted']

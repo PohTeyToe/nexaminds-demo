@@ -3,6 +3,9 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { handleNode } from '../lib/http.js'
+import { allAmounts, rounded } from './amounts.js'
+import { checkRetailText, checkLiveText } from '../lib/checker.js'
+import { type Series } from '../lib/statcan.js'
 
 let server: Server
 let url = ''
@@ -71,11 +74,11 @@ describe('MCP endpoint', () => {
   it('reads the value as written: a string keeps its trailing zeros, and the text never rounds the difference away', async () => {
     const typed = await call('explain_difference', { value: '75311.000', geo: 'Canada', sales: 'total' })
     const m = typed.result.structuredContent.candidates.find((c: any) => c.hypothesis === 'millions, not thousands')
-    expect([typed.result.structuredContent.chip, m.precision, m.difference]).toEqual(['unexplained', 0.5, 406])
+    expect([typed.result.structuredContent.chip, m.precision, m.difference]).toEqual(['unexplained', 0.5, '406'])
     const tiny = await call('explain_difference', { value: 75311406.0000001, geo: 'Canada', sales: 'total' })
     expect(tiny.result.structuredContent.chip).toBe('unexplained')
     expect(tiny.result.content[0].text).toMatch(/Quoted 75,311,406\.0000001 vs official 75,311,406 CAD thousands \(difference 0\.0000001\)/)
-    const bad = await call('explain_difference', { value: '75,311', geo: 'Canada', sales: 'total' })
+    const bad = await call('explain_difference', { value: '75,31', geo: 'Canada', sales: 'total' })
     expect(bad.result.isError ?? !!bad.error).toBe(true)
   })
 
@@ -84,7 +87,7 @@ describe('MCP endpoint', () => {
     async value => {
       const { result } = await call('explain_difference', { value, geo: 'Canada', sales: 'total', month: '2026-09' })
       expect(result.structuredContent).toMatchObject({
-        chip: 'unexplained', claimed: { value: 75311.406, unit: 'CAD thousands' },
+        chip: 'unexplained', claimed: { value: '75311.406', unit: 'CAD thousands' },
       })
       expect(result.content[0].text).toContain('Read as 75,311.406 CAD thousands.')
     }
@@ -92,7 +95,8 @@ describe('MCP endpoint', () => {
   it.each(['$75,311,406,000', '75311406 thousand', 'CAD 75311.406 million', '$75.311406 billion'])(
     'returns the same official value for %s', async value => {
       const { result } = await call('explain_difference', { value, geo: 'Canada', sales: 'total' })
-      expect(result.structuredContent).toMatchObject({ chip: 'match', fit: 'exact', claimed: { value: 75311406 } })
+      expect(result.structuredContent).toMatchObject({ chip: 'match', fit: 'exact' })
+      expect(result.structuredContent.claimed.value).toMatch(/^75311406(?:\.000)?$/)
     }
   )
   it('explains the assumed scale and enforces the same bound on strings and numbers', async () => {
@@ -148,4 +152,81 @@ describe('MCP endpoint', () => {
     const ok = await call('explain_difference', { value: '75311406.1', geo: 'Canada', sales: 'total' })
     expect(ok.result.isError ?? false).toBe(false)
   })
+})
+
+describe('the two visitor forms and MCP agree on the verified September vector', () => {
+  const query = {
+    geo: 'Canada',
+    sales: 'Total retail sales',
+    adjustment: 'Seasonally adjusted',
+    month: '2026-09',
+  } as const
+  const series: Series = {
+    title: 'Retail sales',
+    table: '20-10-0056-01',
+    vector: 'v1446859483',
+    measure: 'dollars',
+    monthly: true,
+    scalar: 3,
+    decimals: 0,
+    points: [{ period: query.month, value: '75311406', release: '2026-11-20 08:30' }],
+  }
+
+  it.each(allAmounts)('preserves the verdict and precision for "%s"', async (value) => {
+    const retail = checkRetailText(value, query)
+    const live = checkLiveText(value, series, query.month)
+    const { result: mcp } = await call('explain_difference', {
+      value,
+      geo: query.geo,
+      sales: 'total',
+      month: query.month,
+    })
+    if ('error' in retail) {
+      expect(live).toEqual(retail)
+      expect(mcp.isError).toBe(true)
+      expect(mcp.content[0].text).toBe(retail.error)
+      return
+    }
+    const { chip, result: r, parsed } = retail
+    const expected = { chip, fit: r.fit, sentence: r.sentence }
+    expect(live).toMatchObject({ ...expected, parsed })
+    expect(mcp.structuredContent).toMatchObject({
+      ...expected,
+      claimed: { value: parsed.value },
+      difference_thousands: r.difference_thousands,
+    })
+    if (rounded.includes(value)) {
+      expect(chip).toBe('rounded publication')
+      expect(r.fit).toBe('published only')
+      expect(r.sentence).toContain(value === '$75.311000000B' ? '$406,000' : '$11,406,000')
+      expect(r.candidates.some((c) => c.fit === 'exact')).toBe(false)
+    }
+    if (value === 'C$75.3B') expect(expected).toMatchObject({ chip: 'match', fit: 'within precision' })
+    if (/^75\s311\s406$/.test(value)) expect(expected).toMatchObject({ chip: 'match', fit: 'exact' })
+    if (value === '999999999999.9999999') {
+      expect(mcp.structuredContent.claimed.value).toBe(value)
+      expect(mcp.structuredContent.difference_thousands).toBe('999924688593.9999999')
+      expect(mcp.structuredContent.candidates[0].difference).toBe('999924688593.9999999')
+    }
+  })
+  it('uses a live revision in place of the saved retail value', () => {
+    const revised = { ...series, points: [{ ...series.points[0], value: '75311500' }] }
+    expect(checkLiveText('75311406', revised, query.month)).toMatchObject({ chip: 'unexplained', retail: false })
+    expect(checkLiveText('75311500', revised, query.month)).toMatchObject({ chip: 'match', retail: false })
+  })
+})
+
+it('keeps a more precise copy of a provincial headline neutral even inside its own rounding range', async () => {
+  // The table says 1,095,827 thousand. Both spellings are within $5M,
+  // but only the first uses the $1.1 billion headline's published precision.
+  const query = { geo: 'Newfoundland and Labrador', month: '2026-09', sales: 'total' }
+  const coarse = await call('explain_difference', { ...query, value: '$1.1B' })
+  expect(coarse.result.structuredContent).toMatchObject({ chip: 'match', fit: 'within precision' })
+  const finer = await call('explain_difference', { ...query, value: '$1.10B' })
+  expect(finer.result.structuredContent).toMatchObject({
+    chip: 'rounded publication',
+    fit: 'published only',
+    difference_thousands: '4173',
+  })
+  expect(finer.result.structuredContent.sentence).toContain('$4,173,000')
 })
