@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { corroborates, example, verdict } from '../src/briefing.js'
+import { corroborates, example, openingCase, verdict } from '../src/briefing.js'
 import headline from '../data/headline.json' with { type: 'json' }
 import workbook from '../data/reconciliation.json' with { type: 'json' }
 import { fetchSeries } from '../lib/statcan.js'
 import { cellDigits, parseRetail } from '../lib/parse.js'
 import { check } from '../lib/lab.js'
+import { gapSummary } from '../lib/causes.js'
+import review from '../data/ai/profile_mapping_verdicts.json' with { type: 'json' }
 
 describe('From the line to the workbook', () => {
   it.each([
@@ -19,6 +21,12 @@ describe('From the line to the workbook', () => {
     expect(verdict(story.result)).toBe(stage)
     expect(story.result.fit).toBe('exact')
     expect(story.result.explained_by).toBe(cell.explained_by)
+  })
+  it('opens on a recorded miss and distinguishes the guided double count', () => {
+    const cells = review.lines.flatMap(line => line.cells)
+    expect(cells.find(c => c.figure_id === 'Provinces_East!B9')).toMatchObject({ agreement: 'missed', guided: false })
+    expect(cells.find(c => c.figure_id === 'Summary!B5')).toMatchObject({ agreement: 'caught', guided: true })
+    expect(example(openingCase)).toMatchObject({ gap: -137895, claim: { geo: 'Quebec', month: '2026-09' } })
   })
   it('only the online component fills the exact gap', () => {
     const { gap } = example('workbook')
@@ -103,5 +111,18 @@ describe('Live Statistics Canada data', () => {
     { vectorDataPoint: [{ ...point, frequencyCode: 1 }] },
   ])('rejects a wrong identity, duplicated period or mismatched unit/calendar (%#)', async (patch) => {
     await expect(reports(patch)).rejects.toThrow()
+  })
+})
+
+describe('unexplained dollar amounts', () => {
+  it.each([
+    ['16000000', '16431182', 3, '$431,182,000 (2.62%) too low.'],
+    ['17000000', '16431182', 3, '$568,818,000 (3.46%) too high.'],
+    ['75311406.0000001', '75311406', 3, '$0.0001 (under 0.01%) too high.'],
+    ['999999999999.9999999', '75311406', 3, '$999,924,688,593,999.9999 (1,327,720.12%) too high.'],
+    ['1.995', '2', 0, '$0.005 (0.25%) too low.'],
+    ['12', '0', 0, '$12 too high. The official figure is zero.'],
+  ] as const)('shows the gap for %s relative to %s', (value, official, scale, words) => {
+    expect(gapSummary(value, official, scale)).toBe(words)
   })
 })

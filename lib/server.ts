@@ -153,6 +153,7 @@ export function createServer() {
         const { parsed, result: r, chip } = check
         const text = [
           `Chip: ${chip}${r.explained_by ? ` (${r.explained_by}; ${r.fit === 'published only' ? 'published only' : 'fits ' + (r.fit === 'exact' ? 'exactly' : r.fit)})` : ''}.`,
+          ...(check.gap ? [check.gap] : []),
           r.sentence,
           ...(r.caveat ? [`Caveat: ${r.caveat}`] : []),
           parsed.unit ? `Read as ${grouped(parsed.value)} CAD thousands.` : 'Assumed CAD thousands.',

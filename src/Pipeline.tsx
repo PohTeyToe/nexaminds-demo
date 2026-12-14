@@ -16,7 +16,7 @@ import { FIRST_MONTH, GEOS, LATEST_MONTH, PINNED_RELEASE, TABLE, shiftMonth, uns
 import { cmp } from '../lib/exact'
 import { grouped, monthName } from '../lib/causes'
 import { callTool } from './mcpClient'
-import { caseStudy, corroborates, preset, verdict } from './briefing'
+import { caseStudy, corroborates, example, openingCase, preset, verdict } from './briefing'
 import { figures, mappingVerdicts, tableUrl } from './data'
 import { Source, billions, n } from './ui'
 import { Causes, shortDiff } from './Causes'
@@ -31,24 +31,28 @@ const faults = {
   period: ['stale', 'Last month'],
   unit: ['dollars', 'Wrong units'],
 }
+const opening = example(openingCase)
 const review = mappingVerdicts.summary
+const wrongCells = figures.filter((f) => f.chip !== 'match').length
 const evaluations = mappingVerdicts.lines.flatMap((line) => line.cells)
 function evidenceFor(r: Check) {
   const row = figures.find(
     (f) =>
       f.unit === 'CAD thousands' &&
+      f.trace.transform.claimed_coordinate.geo === r.claimed.geo &&
+      f.trace.transform.claimed_coordinate.ref_date === r.claimed.month &&
       f.trusted_value === r.trusted.value &&
       f.workbook_value !== null &&
       cmp(f.workbook_value, r.claimed.value) === 0 &&
       f.explained_by === r.explained_by
   )
-  const review = row && evaluations.find((c) => c.figure_id === row.figure_id)
-  if (review?.guided) return 'Claude had a hint'
-  if (review?.agreement === 'missed') return 'Claude missed this'
+  const cell = row && evaluations.find((c) => c.figure_id === row.figure_id)
+  if (cell?.guided && cell.agreement === 'caught') return 'Claude caught this one, with a hint'
+  if (cell?.agreement === 'missed') return `One of ${review.cells_missed} Claude missed`
   return null
 }
 
-function diagnosis(r: Check) {
+function diagnosis(r: Check, unexplainedGap: string | null) {
   const h = r.explained_by ?? ''
   if (unsettled(r)) return ['Several causes fit', r.sentence]
   const gap = Number(r.difference_thousands)
@@ -64,7 +68,7 @@ function diagnosis(r: Check) {
   if (h.includes(' month: '))
     return [
       amount,
-      `This is ${r.trusted.geo}’s ${monthName(h.split(': ')[1])} figure under the ${monthName(r.trusted.month)} label.`,
+      `${r.trusted.geo}’s ${monthName(h.split(': ')[1])} sales are in the ${monthName(r.trusted.month)} cell.`,
     ]
   if (r.chip === 'unit error')
     return ['Wrong units', `The figure is in ${h.split(',')[0]}. The report expects CAD thousands.`]
@@ -76,13 +80,12 @@ function diagnosis(r: Check) {
     ]
   if (r.chip === 'match')
     return [verdict(r), r.fit === 'exact' ? 'The report and the selected table entry agree.' : r.sentence]
-  if (!r.fit)
-    return ['Unexplained', `The selected figure is ${n(r.trusted.value)} CAD thousands. No single cause fits.`]
+  if (unexplainedGap) return ['Unexplained', unexplainedGap]
   return [verdict(r), r.sentence]
 }
 
 export function Pipeline({ pause }: { pause: ReactNode }) {
-  const [state, setState] = useState(() => preset('workbook'))
+  const [state, setState] = useState(() => preset(openingCase))
   const { claim, knobs, id } = state
   const [typed, setTyped] = useState<string | null>(null)
   const [server, setServer] = useState('')
@@ -121,7 +124,7 @@ export function Pipeline({ pause }: { pause: ReactNode }) {
   const stop = STAGES.findIndex((s) => traced.includes(s.id))
   const status = stop >= 0 ? 'fault' : result?.chip === 'match' && !unsettled(result) ? 'clear' : 'unknown'
   const evidence = result && result.fit === 'exact' ? evidenceFor(result) : null
-  const [title, reason] = 'error' in check ? ['Check the number', check.error] : diagnosis(check.result)
+  const [title, reason] = 'error' in check ? ['Check the number', check.error] : diagnosis(check.result, check.gap)
   const change = (claim: Claim, knobs: Knobs, keepValue = false) => {
     if (!keepValue) setTyped(null)
     setState({ claim, knobs: settle(claim, knobs), id: '' })
@@ -148,8 +151,12 @@ export function Pipeline({ pause }: { pause: ReactNode }) {
             <Source url={caseStudy.url}>Nexaminds’ tool design</Source>
           </div>
           <h1>
-            Code caught <em>{review.cells_missed} errors</em> Claude missed.
+            Claude missed {opening.claim.geo}’s <em>{shortDiff(opening.gap)} error.</em> Code caught it.
           </h1>
+          <p className="review-counts">
+            Without hints, Claude missed {review.cells_missed} of {review.cells_wrong_scored} errors.{' '}
+            {review.cells_false_alarm} false alarms. Code flagged all {wrongCells}.
+          </p>
         </div>
         <div className={'diagnosis ' + status} aria-live="polite" aria-atomic="true">
           <div>

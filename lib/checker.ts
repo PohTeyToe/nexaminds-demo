@@ -1,3 +1,4 @@
+import { gapSummary } from './causes.js'
 import { cmp, dec, plain, shift } from './exact.js'
 import { parseFigure, parseRetail } from './parse.js'
 import { explainDifference, ROWS, TABLE, unsettled, type FigureQuery } from './retail.js'
@@ -15,7 +16,8 @@ export function checkRetailText(text: string, query: FigureQuery, tolerance?: nu
     tolerance_thousands: tolerance ?? parsed.tolerance,
   })
   const chip = unsettled(result) ? ('not settled' as const) : result.chip
-  return { parsed, result, chip }
+  const gap = chip === 'unexplained' ? gapSummary(parsed.value, result.trusted.value) : null
+  return { parsed, result, chip, gap }
 }
 
 export function checkLiveText(text: string, series: Series, period: string) {
@@ -27,10 +29,11 @@ export function checkLiveText(text: string, series: Series, period: string) {
     if (row && cmp(row.value, point.value) === 0) {
       const check = checkRetailText(text, { ...row, month: period })
       if ('error' in check) return check
-      const { parsed, result, chip } = check
+      const { parsed, result, chip, gap } = check
       return {
         parsed,
         chip,
+        gap,
         sentence: result.sentence,
         fit: result.fit,
         rows: result.candidates,
@@ -50,6 +53,8 @@ export function checkLiveText(text: string, series: Series, period: string) {
   return {
     parsed,
     chip,
+    gap: chip === 'unexplained' && series.measure === 'dollars'
+      ? gapSummary(parsed.value, result.point.value, series.scalar) : null,
     sentence: genericSentence(series, period, parsed.value, result),
     fit: result.hit?.fit ?? null,
     rows: result.candidates,

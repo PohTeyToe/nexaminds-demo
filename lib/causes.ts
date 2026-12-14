@@ -68,11 +68,10 @@ const FITS: Fit[] = ['exact', 'within precision', 'published only', 'within tole
 export function decide(value: Num, cands: Candidate[], tolerance: Num, rounding: Num = 0) {
   const official = cands.find(c => c.hypothesis === 'same coordinate')
   const gap = official && abs(sub(value, official.expected))
-  // A precise copy of a rounded headline is only evidence of what was printed,
-  // even if the table happens to be nearby (e.g. $1.10B copied from $1.1B).
-  const copied = gap && !isZero(gap) && cands.some(c =>
-    c.chip === 'match' && c.publicationHalfUnit !== undefined &&
-    cmp(value, c.expected) === 0 && cmp(rounding, c.publicationHalfUnit) < 0)
+  // The release explains an otherwise unmatched copy. Only the precision
+  // of the amount entered can establish agreement with the table.
+  const copied = gap && cmp(gap, rounding) > 0 && cands.some(c =>
+    c.chip === 'match' && c.publicationHalfUnit !== undefined && cmp(value, c.expected) === 0)
   const scored: Scored[] = cands.map(c => {
     const difference = abs(sub(read(value, c.reads_input_as), c.expected))
     if (c.publicationHalfUnit !== undefined) {
@@ -110,6 +109,21 @@ export function moneyDiff(thousands: Num): string {
   if (cmp(dollars, '0.01') < 0) return 'less than $0.01'
   if (cmp(dollars, 1_000_000) < 0) return `$${grouped(dollars)}`
   return `${money(k)} (${grouped(k)} thousand)`
+}
+
+/** Show an unexplained dollar gap relative to the official figure. Round only
+ * the percentage, to the nearest hundredth. A zero baseline has no percentage. */
+export function gapSummary(value: Num, official: Num, scale = 3): string {
+  const delta = sub(value, official)
+  const amount = grouped(shift(abs(delta), scale)).replace(/\.0+$/, '')
+  const direction = delta.n < 0n ? 'too low' : 'too high'
+  const base = abs(official)
+  if (isZero(base)) return `$${amount} ${direction}. The official figure is zero.`
+  const numerator = abs(delta).n * 10n ** BigInt(base.scale + 4)
+  const denominator = base.n * 10n ** BigInt(delta.scale)
+  const hundredths = (numerator + denominator / 2n) / denominator
+  const percent = hundredths ? grouped({ n: hundredths, scale: 2 }) + '%' : 'under 0.01%'
+  return `$${amount} (${percent}) ${direction}.`
 }
 
 /** How far either way a value is good to. The level format when it says the amount exactly

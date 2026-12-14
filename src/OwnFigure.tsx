@@ -102,6 +102,7 @@ function Retail() {
   const checked = done ? checkRetailText(done.text, done) : null
   const parsed = checked && ('error' in checked ? checked : checked.parsed)
   const result = checked && !('error' in checked) ? checked.result : null
+  const gap = checked && !('error' in checked) ? checked.gap : null
   const row = done ? findRow(done.geo, done.sales, done.adjustment, done.month) : undefined
   const live = useLive(result ? row!.vector : null, done?.month ?? null, row?.value ?? null)
 
@@ -231,10 +232,11 @@ function Retail() {
             <p
               className={`verdict-line v-${unsettled(result) ? 'unx' : result.chip === 'match' ? 'ok' : result.chip === 'unexplained' || result.chip === 'rounded publication' ? 'unx' : 'miss'}`}
             >
-              <strong>{unsettled(result) ? 'not settled' : result.chip}</strong> {result.sentence}
+              <strong>{unsettled(result) ? 'not settled' : result.chip}</strong> {gap ?? result.sentence}
             </p>
             <details>
               <summary>Compare possible causes</summary>
+              {gap && <p>{result.sentence}</p>}
               <Causes
                 rows={result.candidates}
                 winner={unsettled(result) ? null : result.explained_by}
@@ -415,10 +417,11 @@ function AnyVector() {
             <p
               className={`verdict-line v-${out.chip === 'match' ? 'ok' : out.chip === 'unexplained' || out.chip === 'not settled' || out.chip === 'rounded publication' ? 'unx' : 'miss'}`}
             >
-              <strong>{out.chip}</strong> {out.sentence}
+              <strong>{out.chip}</strong> {out.gap ?? out.sentence}
             </p>
             <details>
               <summary>Compare possible causes</summary>
+              {out.gap && <p>{out.sentence}</p>}
               <Causes
                 rows={out.rows}
                 exactUnits={out.retail ? 'CAD thousands' : undefined}

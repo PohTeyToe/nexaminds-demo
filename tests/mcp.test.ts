@@ -189,7 +189,11 @@ describe('the two visitor forms and MCP agree on the verified September vector',
     }
     const { chip, result: r, parsed } = retail
     const expected = { chip, fit: r.fit, sentence: r.sentence }
-    expect(live).toMatchObject({ ...expected, parsed })
+    expect(live).toMatchObject({ ...expected, parsed, gap: retail.gap })
+    if (chip === 'unexplained') {
+      expect(retail.gap).toMatch(/%\) too (high|low)\./)
+      expect(mcp.content[0].text).toContain(retail.gap)
+    }
     expect(mcp.structuredContent).toMatchObject({
       ...expected,
       claimed: { value: parsed.value },
@@ -216,17 +220,52 @@ describe('the two visitor forms and MCP agree on the verified September vector',
   })
 })
 
-it('keeps a more precise copy of a provincial headline neutral even inside its own rounding range', async () => {
-  // The table says 1,095,827 thousand. Both spellings are within $5M,
-  // but only the first uses the $1.1 billion headline's published precision.
-  const query = { geo: 'Newfoundland and Labrador', month: '2026-09', sales: 'total' }
-  const coarse = await call('explain_difference', { ...query, value: '$1.1B' })
-  expect(coarse.result.structuredContent).toMatchObject({ chip: 'match', fit: 'within precision' })
-  const finer = await call('explain_difference', { ...query, value: '$1.10B' })
-  expect(finer.result.structuredContent).toMatchObject({
-    chip: 'rounded publication',
-    fit: 'published only',
-    difference_thousands: '4173',
+// Each series has a published amount that also agrees one digit beyond print.
+// Check that digit, both neighbours and a copy with more precision than the data supports.
+const provinces = [
+  {
+    geo: 'Newfoundland and Labrador', month: '2026-09', vector: 'v1446859543', official: '1095827',
+    inside: ['1.1B', '1.10B', '$1.10B', '1.096B', '1.0958B'], outside: ['1.09B', '1.11B'], copy: '1.100B',
+  },
+  {
+    geo: 'Nova Scotia', month: '2026-08', vector: 'v1446859605', official: '2005047',
+    inside: ['2005M', '2005.0M', '2005.05M', '2005.0470M'], outside: ['2004.9M', '2005.1M'], copy: '2005.00M',
+  },
+  {
+    geo: 'Manitoba', month: '2026-08', vector: 'v1446859881', official: '2522967',
+    inside: ['2523M', '2523.0M', '2522.97M', '2522.9670M'], outside: ['2522.9M', '2523.1M'], copy: '2523.00M',
+  },
+]
+
+describe.each(provinces)('rounding in $geo', ({ geo, month, vector, official, inside, outside, copy }) => {
+  const query = { geo, month, sales: 'Total retail sales', adjustment: 'Seasonally adjusted' } as const
+  const series: Series = {
+    title: geo, table: '20-10-0056-01', vector, measure: 'dollars', monthly: true, scalar: 3, decimals: 0,
+    points: [{ period: month, value: official, release: '2026-11-20 08:30' }],
+  }
+  it.each([...inside, ...outside, copy])('checks the written precision of %s against the table', async value => {
+    const local = checkRetailText(value, query)
+    if ('error' in local) throw new Error(local.error)
+    const { chip, result: r } = local
+    const { result: mcp } = await call('explain_difference', { geo, month, sales: 'total', value })
+    const verdict = { chip, fit: r.fit, sentence: r.sentence }
+    expect(checkLiveText(value, series, month)).toMatchObject({ ...verdict, retail: true })
+    expect(mcp.structuredContent).toMatchObject(verdict)
+    if (value === copy) {
+      expect(verdict).toMatchObject({ chip: 'rounded publication', fit: 'published only' })
+    } else if (inside.includes(value)) {
+      const exact = /^0(\.0+)?$/.test(r.difference_thousands)
+      expect(verdict).toMatchObject({ chip: 'match', fit: exact ? 'exact' : 'within precision' })
+      if (!exact) expect(r.sentence).toContain('agrees at the precision you wrote')
+    } else {
+      expect(chip).not.toBe('match')
+      expect(chip).not.toBe('rounded publication')
+    }
   })
-  expect(finer.result.structuredContent.sentence).toContain('$4,173,000')
+})
+
+it('gives the amount, direction and percentage when there is no diagnosis', async () => {
+  const { result } = await call('explain_difference', { geo: 'Quebec', sales: 'total', month: '2026-09', value: '16000000' })
+  expect(result.structuredContent.chip).toBe('unexplained')
+  expect(result.content[0].text).toContain('$431,182,000 (2.62%) too low.')
 })

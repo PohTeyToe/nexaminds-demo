@@ -21,6 +21,8 @@ export function preset(id: string) {
   return { claim: scenario.claim, knobs, id }
 }
 
+export const openingCase = 'stale'
+
 export function example(id: 'workbook' | 'stale') {
   const { claim, knobs } = preset(id)
   const { cell } = runPipeline(claim, knobs)

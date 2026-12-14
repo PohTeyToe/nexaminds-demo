@@ -510,11 +510,17 @@ em {
   margin: 28px auto 26px;
 }
 .lab h1 {
-  font-size: clamp(49px, 4.4vw, 68px);
+  font-size: clamp(40px, 3.55vw, 56px);
   margin: 10px 0 0;
   text-wrap: balance;
   letter-spacing: -0.055em;
   font-weight: 550;
+}
+.review-counts {
+  margin-top: 9px;
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.3;
 }
 .finding {
   display: inline-flex;
@@ -814,7 +820,7 @@ em {
 }
 @keyframes seek {
   from {
-    left: 90%;
+    left: 10%;
   }
 }
 @keyframes read {
@@ -1018,7 +1024,7 @@ em {
     margin: 18px auto 16px;
   }
   .lab h1 {
-    font-size: clamp(33px, 9.2vw, 46px);
+    font-size: clamp(26px, 7.35vw, 40px);
     margin: 6px 0 16px;
     max-width: 16em;
   }
@@ -1317,7 +1323,18 @@ em {
     margin: 15px auto 13px;
   }
   .lab h1 {
-    margin-bottom: 13px;
+    margin-bottom: 0;
+  }
+  .review-counts {
+    font-size: 13px;
+    margin: 7px 0 12px;
+    text-wrap: balance;
+  }
+  .diagnosis > div {
+    gap: 7px;
+  }
+  .diagnosis a {
+    text-align: right;
   }
   .rail-tools {
     flex-wrap: wrap;
