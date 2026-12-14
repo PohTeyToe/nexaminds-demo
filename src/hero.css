@@ -256,6 +256,7 @@ h1, h2, h3 { font-stretch: 108%; }
   .scenarios { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -1.25rem; padding: 0 1.25rem; flex: 0 0 calc(100% + 2.5rem); min-width: 0; order: 3; }
   .try-line { flex: 1 1 0; min-width: 0; font-size: 0.875rem; }
   .scenarios::-webkit-scrollbar { display: none; }
+  .scenarios button, .pause { min-height: 2.5rem; }
   .scenarios button { white-space: nowrap; }
   .pause { flex: none; margin-left: 0; }
   .flow { grid-template-columns: minmax(0, 1fr); row-gap: 1.1rem; }

@@ -130,11 +130,11 @@ export function genericSentence(s: Series, period: string, value: Num, r: Return
   const h = r.hit?.hypothesis
   if (!h) return `Differs from Statistics Canada's ${when} value (${official}) by ${grouped(plain(abs(sub(value, r.point.value))))}. No known cause fits.`
   if (r.near.length && (r.rounded || r.hit!.fit === 'within tolerance')) {
-    const all = [h, ...r.near].sort((a, b) => Number(b === 'same coordinate') - Number(a === 'same coordinate')).map(x => genericPhrase(s, x))
+    const all = [h, ...r.ties, ...r.near].sort((a, b) => Number(b === 'same coordinate') - Number(a === 'same coordinate')).map(x => genericPhrase(s, x))
     return `At the digits you wrote it fits ${all.length < 3 ? all.join(' and ') : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`}, so the cause is not settled. The ${when} value is ${official}.`
   }
   if (r.near.length)
-    return `It equals ${genericPhrase(s, h)}, but ${r.near.map(x => genericPhrase(s, x)).join(' and ')} ${r.near.length > 1 ? 'are' : 'is'} within one last digit, so at this precision the cause is not settled. The ${when} value is ${official}.`
+    return `It equals ${[h, ...r.ties].map(x => genericPhrase(s, x)).join(' and ')}, but ${r.near.map(x => genericPhrase(s, x)).join(' and ')} ${r.near.length > 1 ? 'are' : 'is'} within one last digit, so at this precision the cause is not settled. The ${when} value is ${official}.`
   if (r.ties.length)
     return `It fits ${[h, ...r.ties].map(x => genericPhrase(s, x)).join(' and ')} equally well, so the cause is not settled. The ${when} value is ${official}.`
   if (h === 'same coordinate') return r.hit!.fit === 'exact' ? `Matches Statistics Canada's ${when} value exactly: ${official}.` : `Agrees with Statistics Canada's ${when} value (${official}) at the digits you wrote.`

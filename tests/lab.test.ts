@@ -156,6 +156,14 @@ describe('any StatCan vector', () => {
     expect(genericSentence(rate, '2026-09', '6.0', r)).toMatch(/^At the digits you wrote it fits .* so the cause is not settled\./)
     expect(genericSentence(rate, '2026-09', '6.0', r)).not.toMatch(/equals/)
   })
+  it('the not-settled sentence names tied periods too', () => {
+    const rate: Series = { ...series, scalar: 0, decimals: 2, points: [
+      { period: '2026-07', value: '6.01', release: '' }, { period: '2026-08', value: '6.01', release: '' }, { period: '2026-09', value: '6.03', release: '' },
+    ] }
+    const r = genericCheck(rate, '2026-09', '6.0', '0.05')
+    const words = genericSentence(rate, '2026-09', '6.0', r)
+    for (const m of ['July', 'August', "Statistics Canada's value"]) expect(words).toContain(m)
+  })
   it('a rounded number that lands exactly on another month is still not settled when its own month fits', () => {
     const cpi: Series = { ...series, scalar: 0, decimals: 1, points: [
       { period: '2026-08', value: '170.1', release: '' }, { period: '2026-09', value: '170.0', release: '' }, { period: '2026-10', value: '170.4', release: '' },
