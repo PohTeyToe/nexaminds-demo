@@ -139,6 +139,7 @@ export function createServer() {
         candidates: z.array(z.object({
           hypothesis: z.string(), chip: z.string(), expected: z.number(), precision: z.number(), reads_input_as: z.string(),
           source: z.string(), csv_lines: z.array(z.number()), difference: z.string(), fit: z.string().nullable(),
+          publicationHalfUnit: z.number().optional(),
         })),
         tolerance_thousands: z.number(),
       }),

@@ -1,6 +1,7 @@
 // Calls the real Vercel handler over HTTP, the way an MCP client does.
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
+import { fromJsonSchema } from '@modelcontextprotocol/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { handleNode } from '../lib/http.js'
 import { allAmounts, rounded } from './amounts.js'
@@ -46,6 +47,19 @@ describe('MCP endpoint', () => {
     const r = await rpc('tools/list')
     const tool = r.result.tools.find((t: any) => t.name === 'get_retail_figure')
     expect(tool.outputSchema.required).toEqual(expect.arrayContaining(['value', 'unit', 'definition', 'release_status', 'source']))
+  })
+
+  // Some MCP clients check each reply against the listed schema and drop the whole answer if it differs.
+  it.each([
+    ['get_retail_figure', { geo: 'Canada', sales: 'total', month: '2026-08' }],
+    ['get_retail_figure', { geo: 'Ontario', sales: 'total', adjustment: 'unadjusted' }],
+    ['explain_difference', { value: 80993895, geo: 'Canada', sales: 'total' }],
+    ['explain_difference', { value: 74567000, geo: 'Canada', sales: 'total', month: '2026-08' }],
+  ])('%s answers in the shape its listed output schema allows', async (name, args) => {
+    const { result } = await rpc('tools/list')
+    const { outputSchema } = result.tools.find((t: any) => t.name === name)
+    const reply = (await call(name, args)).result.structuredContent
+    expect(await fromJsonSchema(outputSchema)['~standard'].validate(reply)).toEqual({ value: reply })
   })
 
   it('returns September Canada with status provisional and The Daily sentence', async () => {
