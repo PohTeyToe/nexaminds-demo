@@ -1,5 +1,5 @@
 import { gapSummary } from './causes.js'
-import { cmp, dec, plain, shift } from './exact.js'
+import { cmp, dec, isZero, plain, shift } from './exact.js'
 import { parseFigure, parseRetail } from './parse.js'
 import { explainDifference, ROWS, TABLE, unsettled, type FigureQuery } from './retail.js'
 import { genericCheck, genericChip, genericSentence, type Series } from './statcan.js'
@@ -46,8 +46,10 @@ export function checkLiveText(text: string, series: Series, period: string) {
 
   const parsed = parseFigure(text, series.scalar, series.measure)
   if ('error' in parsed) return parsed
+  // Fewer decimals than the series publishes: good to half the last digit, with or without
+  // the series' own unit. A coarser unit already carries its precision.
   const digits = dec(parsed.value).scale
-  const tol = !parsed.unit && digits < series.decimals ? plain(shift(5, -digits - 1)) : parsed.tolerance
+  const tol = isZero(parsed.tolerance) && digits < series.decimals ? plain(shift(5, -digits - 1)) : parsed.tolerance
   const result = genericCheck(series, period, parsed.value, tol, !!parsed.unit)
   const chip = result.ties.length || result.near.length ? 'not settled' : genericChip(result)
   return {

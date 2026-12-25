@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { CLEAN, SCENARIOS, STAGES, blocked, check, checkArgs, runPipeline, settle, stagesFor, type Knobs } from '../lib/lab.js'
 import { parseFigure } from '../lib/parse.js'
 import { genericCheck, genericChip, genericSentence, measureFor, parseVector, type Series } from '../lib/statcan.js'
-import { checkRetailText } from '../lib/checker.js'
+import { checkLiveText, checkRetailText } from '../lib/checker.js'
 
 const SEP = { geo: 'Canada', month: '2026-09' }
 
@@ -228,6 +228,20 @@ describe('any StatCan vector', () => {
     ] }
     expect(genericCheck(daily, '2026-12-11', '2.79', '0').hit?.hypothesis).toBe('same coordinate')
     expect(genericCheck(daily, '2026-12-11', '2.78', '0').hit?.hypothesis).toBe('earlier period: 2026-12-10')
+  })
+  it.each([
+    ['percent', '2.27', '2.3', '2.3%', '0.05'],
+    ['percent', '2.27', '2.27', '2.27%', '0'],
+    ['dollars', '12.34', '12.3', '$12.3', '0.05'],
+  ] as const)('a %s value of %s reads %s and %s the same way', (measure, value, bare, labelled, tol) => {
+    const s: Series = { ...series, measure, scalar: 0, decimals: 2, points: [{ period: '2026-09', value, release: '' }] }
+    for (const text of [bare, labelled]) expect(checkLiveText(text, s, '2026-09'), text).toMatchObject({ chip: 'match', tol })
+  })
+  it('a coarser unit keeps its own rounding, and a wrong rate stays unexplained', () => {
+    const s: Series = { ...series, scalar: 6, decimals: 1, points: [{ period: '2026-09', value: '1234.5', release: '' }] }
+    expect(checkLiveText('$1.2 billion', s, '2026-09')).toMatchObject({ chip: 'match', tol: '50' })
+    const rate: Series = { ...series, measure: 'percent', scalar: 0, decimals: 2, points: [{ period: '2026-09', value: '2.27', release: '' }] }
+    expect(checkLiveText('2.4%', rate, '2026-09')).toMatchObject({ chip: 'unexplained' })
   })
   it('refuses a period the series does not have', () => {
     expect(() => genericCheck(series, '2020-01', '1', '0')).toThrow(/No 2020-01/)
