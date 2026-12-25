@@ -168,6 +168,17 @@ describe('any StatCan vector', () => {
     expect(genericCheck(series, '2026-09', '75311.4', '0').hit?.hypothesis).toBe('millions, not thousands')
     expect(genericCheck(series, '2026-09', '75311416', '0').hit).toBeNull()
   })
+  it('a zero is never a unit error, and matches a zero without a tie', () => {
+    const small: Series = { ...series, points: [
+      { period: '2026-08', value: '0', release: '' }, { period: '2026-09', value: '112121', release: '' },
+      { period: '2026-10', value: '112121', release: '' },
+    ] }
+    const at = (period: string, points = small.points) => genericChip(genericCheck({ ...small, points }, period, '0', '0'))
+    expect(at('2026-09', small.points.slice(1))).toBe('unexplained')
+    expect(at('2026-08')).toBe('match')
+    expect(at('2026-09')).toBe('timing difference')
+    expect(genericCheck(small, '2026-09', '0.1', '0').hit?.hypothesis).toBe('billions, not thousands')
+  })
   it('two periods with the same value are a tie, so the cause is not settled', () => {
     const cpi: Series = { ...series, scalar: 0, decimals: 1, points: [
       { period: '2023-10', value: '157.2', release: '' }, { period: '2023-11', value: '157.6', release: '' },

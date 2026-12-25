@@ -3,7 +3,7 @@
 // and for any other vector a visitor pastes.
 import type { Measure } from './parse.js'
 import { fit, monthName, type Fit } from './causes.js'
-import { abs, add as plus, cmp, dec, grouped, plain, shift, sub, toNumber, type Dec, type Num } from './exact.js'
+import { abs, add as plus, cmp, dec, grouped, isZero, plain, shift, sub, toNumber, type Dec, type Num } from './exact.js'
 
 const WDS = 'https://www150.statcan.gc.ca/t1/wds/rest'
 
@@ -88,7 +88,8 @@ export function genericCheck(s: Series, period: string, value: Num, tolerance: N
   add('same coordinate', s.points[at])
   for (let b = 3; b >= 1; b--) if (s.points[at - b]) add(`earlier period: ${s.points[at - b].period}`, s.points[at - b])
   for (let b = 1; b <= 3; b++) if (s.points[at + b]) add(`later period: ${s.points[at + b].period}`, s.points[at + b])
-  if (!explicitUnit && s.scalar >= 3)
+  // A zero reads the same in every unit, so it is never evidence of a unit error.
+  if (!explicitUnit && s.scalar >= 3 && !isZero(value))
     for (const k of SHIFTS.filter(k => k !== s.scalar)) {
       const by = k - s.scalar
       // Written in a coarser unit, the number is good to half its last digit, scaled up.

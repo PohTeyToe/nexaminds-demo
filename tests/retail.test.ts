@@ -8,7 +8,9 @@ import {
   FigureError, GEOS, LATEST_MONTH, ROWS, candidates, dailyRefs, explainDifference, getRetailFigure, money, resolveGeo, unsettled,
   type Adjustment, type Sales,
 } from '../lib/retail.js'
-import { decide, moneyDiff } from '../lib/causes.js'
+import { decide, moneyDiff, readingPrecision, type Candidate } from '../lib/causes.js'
+import { checkRetailText } from '../lib/checker.js'
+import { dec } from '../lib/exact.js'
 
 describe('data loading', () => {
   it('loads the 990-row subset with one row per month, geography, sales type and adjustment', () => {
@@ -371,6 +373,41 @@ describe('explain_difference: round 4 repros (exact decimals)', () => {
 it('formats money the way The Daily does', () => {
   expect(money(75311406)).toBe('$75.3 billion')
   expect(money(340284)).toBe('$340.3 million')
+})
+
+describe('a zero carries no unit', () => {
+  it('is never explained as a unit error, for any of the 990 rows', () => {
+    for (const row of ROWS)
+      for (const value of [0, '-0', '0.000']) {
+        const r = explainDifference({ value, geo: row.geo, sales: row.sales, adjustment: row.adjustment, month: row.ref_date })
+        expect([r.chip, r.explained_by, r.also_fit], `${value} ${row.geo} ${row.ref_date}`).toEqual(['unexplained', null, []])
+        expect(r.candidates.some(c => c.reads_input_as !== 'thousands')).toBe(false)
+      }
+  })
+  it('shows the whole gap instead of agreement', () => {
+    const r = checkRetailText('0', { geo: 'Yukon', sales: TOTAL, adjustment: SA, month: '2026-09' })
+    expect(r).toMatchObject({ chip: 'unexplained', gap: '$112,121,000 (100.00%) too low.' })
+  })
+  // Synthetic references: no row on file is zero.
+  const unitRows = (value: string, expected: number) => [
+    { hypothesis: 'same coordinate', chip: 'match', reads_input_as: 'thousands', precision: dec(0) },
+    { hypothesis: 'dollars, not thousands', chip: 'unit error', reads_input_as: 'dollars', precision: dec(0) },
+    { hypothesis: 'millions, not thousands', chip: 'unit error', reads_input_as: 'millions', precision: readingPrecision(value, 'millions') },
+    { hypothesis: 'billions, not thousands', chip: 'unit error', reads_input_as: 'billions', precision: readingPrecision(value, 'billions') },
+  ].map(c => ({ ...c, expected: dec(expected), source: '', csv_lines: [] }) as Candidate)
+  it.each([
+    ['0', 0, '0', 'same coordinate', 'exact'],
+    ['0', 7, '10', 'same coordinate', 'within tolerance'],
+    ['0', 112121, '0', undefined, undefined],
+    ['0.1', 112121, '0', 'billions, not thousands', 'within precision'],
+    ['112', 112121, '0', 'millions, not thousands', 'within precision'],
+    ['112121000', 112121, '0', 'dollars, not thousands', 'exact'],
+    ['-0.1', 112121, '0', undefined, undefined],
+    ['-0.1', -112121, '0', 'billions, not thousands', 'within precision'],
+  ] as const)('%s against %s with tolerance %s', (value, expected, tolerance, cause, fit) => {
+    const r = decide(value, unitRows(value, expected), tolerance)
+    expect([r.hit?.hypothesis, r.hit?.fit, r.ties, r.fits.length]).toEqual([cause, fit, [], cause ? 1 : 0])
+  })
 })
 
 describe('mislabelled retail rows', () => {

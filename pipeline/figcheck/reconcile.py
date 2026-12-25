@@ -143,9 +143,13 @@ def fit(difference, precision, tolerance) -> str | None:
 def decide(value, rows: list[dict], tolerance=0) -> tuple[dict | None, list[dict], list[dict]]:
     """Rank explanations of a workbook cell with exact decimal arithmetic.
     A release can identify the published number but cannot widen the tolerance.
+    A zero reads the same in every unit, so it is never evidence of a unit
+    error: those readings are removed from `rows`.
     Break ties by table order and report all of them. Mirrors the bare-number
     rules in lib/causes.ts. Returns (hit, ties, fits) and annotates each row."""
     v, tol = exact.dec(value), exact.dec(tolerance)
+    if v == 0:
+        rows[:] = [r for r in rows if not SHIFT[r["reads_input_as"]]]
     for r in rows:
         r["expected"], r["precision"] = exact.dec(r["expected"]), exact.dec(r["precision"])
         r["difference"] = exact.sub(read(v, r["reads_input_as"]), r["expected"]).copy_abs()  # copy_abs: exact; builtin abs() rounds to 28 digits

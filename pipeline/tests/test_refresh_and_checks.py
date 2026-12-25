@@ -212,3 +212,27 @@ def test_decide_difference_is_exact_beyond_28_digits():
     assert hit is None
     hit, _, _ = reconcile.decide("75311406.0078125", rows, tolerance="0.0078125")
     assert hit is not None and hit["fit"] == "within tolerance"
+
+
+@pytest.mark.parametrize("value,expected,tolerance,cause,how", [
+    (0, 112121, 0, None, None),                     # not "written in billions": the whole figure is missing
+    ("0.0", 112121, 0, None, None),
+    ("-0", 112121, 0, None, None),
+    (0, 0, 0, "same coordinate", "exact"),          # synthetic: no row on file is zero
+    (0, 7, 10, "same coordinate", "within tolerance"),
+    ("0.1", 112121, 0, "billions, not thousands", "within precision"),
+    (112, 112121, 0, "millions, not thousands", "within precision"),
+    (112121000, 112121, 0, "dollars, not thousands", "exact"),
+    ("-0.1", 112121, 0, None, None),
+    ("-0.1", -112121, 0, "billions, not thousands", "within precision"),
+])
+def test_a_zero_carries_no_unit(value, expected, tolerance, cause, how):
+    """0 read as billions is "good to" 500,000 thousand, which used to swallow a territory's whole figure."""
+    from figcheck import reconcile
+    rows = [{"hypothesis": "same coordinate", "chip": "match", "reads_input_as": "thousands", "expected": expected, "precision": 0},
+            {"hypothesis": "dollars, not thousands", "chip": "unit error", "reads_input_as": "dollars", "expected": expected, "precision": 0}]
+    rows += [{"hypothesis": f"{u}, not thousands", "chip": "unit error", "reads_input_as": u, "expected": expected,
+              "precision": reconcile.reading_precision(value, u)} for u in ("millions", "billions")]
+    hit, ties, fits = reconcile.decide(value, rows, tolerance)
+    assert (hit and hit["hypothesis"], hit and hit["fit"], ties, len(fits)) == (cause, how, [], 1 if cause else 0)
+    assert any(r["reads_input_as"] != "thousands" for r in rows) == (float(value) != 0)

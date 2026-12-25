@@ -63,8 +63,9 @@ export function fit(difference: Num, precision: Num, tolerance: Num): Fit | null
 const FITS: Fit[] = ['exact', 'within precision', 'published only', 'within tolerance']
 
 /** Compare exact decimals. The writer's last digit controls rounding. A release can
- * explain a printed amount but cannot supply extra tolerance. Among equally good
- * fits, prefer the smallest difference and keep all ties in table order. */
+ * explain a printed amount but cannot supply extra tolerance. A zero reads the same
+ * in every unit, so it is never evidence of a unit error: those readings are left out.
+ * Among equally good fits, prefer the smallest difference and keep all ties in table order. */
 export function decide(value: Num, cands: Candidate[], tolerance: Num, rounding: Num = 0) {
   const official = cands.find(c => c.hypothesis === 'same coordinate')
   const gap = official && abs(sub(value, official.expected))
@@ -72,7 +73,8 @@ export function decide(value: Num, cands: Candidate[], tolerance: Num, rounding:
   // of the amount entered can establish agreement with the table.
   const copied = gap && cmp(gap, rounding) > 0 && cands.some(c =>
     c.chip === 'match' && c.publicationHalfUnit !== undefined && cmp(value, c.expected) === 0)
-  const scored: Scored[] = cands.map(c => {
+  const readings = isZero(value) ? cands.filter(c => c.reads_input_as === 'thousands') : cands
+  const scored: Scored[] = readings.map(c => {
     const difference = abs(sub(read(value, c.reads_input_as), c.expected))
     if (c.publicationHalfUnit !== undefined) {
       const current = c.chip === 'match'

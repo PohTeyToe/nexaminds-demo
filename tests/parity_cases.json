@@ -366,6 +366,32 @@
       "fit": null,
       "ties": [],
       "sentence": "Differs from Statistics Canada by $9,000: 5,682,498 against 5,682,489 thousand. No known cause fits; ask the sheet's owner where it came from."
+    },
+    {
+      "value": 0,
+      "geo": "Yukon",
+      "sales": "Total retail sales",
+      "adjustment": "Seasonally adjusted",
+      "month": "2026-09",
+      "tolerance_thousands": 0,
+      "chip": "unexplained",
+      "explained_by": null,
+      "fit": null,
+      "ties": [],
+      "sentence": "Differs from Statistics Canada by $112.1 million (112,121 thousand): 0 against 112,121 thousand. No known cause fits; ask the sheet's owner where it came from."
+    },
+    {
+      "value": "0.0",
+      "geo": "Yukon",
+      "sales": "Total retail sales",
+      "adjustment": "Seasonally adjusted",
+      "month": "2026-09",
+      "tolerance_thousands": 0,
+      "chip": "unexplained",
+      "explained_by": null,
+      "fit": null,
+      "ties": [],
+      "sentence": "Differs from Statistics Canada by $112.1 million (112,121.0 thousand): 0.0 against 112,121 thousand. No known cause fits; ask the sheet's owner where it came from."
     }
   ]
 }
