@@ -158,3 +158,11 @@ export function genericSentence(s: Series, period: string, value: Num, r: Return
   if (m) return `This is the ${periodLabel(s, m[1])} value filed under ${when}. The ${when} value is ${official}.`
   return `This is Statistics Canada's ${when} value written in ${h.split(',')[0]} where ${scalarName(s.scalar)} were meant. In ${scalarName(s.scalar)} it is ${official}.`
 }
+
+/** Once Statistics Canada has revised a saved figure, which of the two the typed amount fits at the
+ * digits written: today's, the saved one, or null when it fits both or neither. */
+export function fitsRevision(value: Num, tolerance: Num, saved: Num, live: Num): 'today' | 'saved' | null {
+  const fits = (x: Num) => cmp(abs(sub(value, x)), tolerance) <= 0
+  if (fits(saved) === fits(live)) return null
+  return fits(live) ? 'today' : 'saved'
+}

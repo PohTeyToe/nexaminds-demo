@@ -18,7 +18,15 @@ import { Causes } from './Causes'
 import { callTool } from './mcpClient'
 import { checkLiveText, checkRetailText } from '../lib/checker'
 import { parseRetail } from '../lib/parse'
-import { fetchSeries, genericPhrase, parseVector, periodLabel, scalarName, type Series } from '../lib/statcan'
+import {
+  fetchSeries,
+  fitsRevision,
+  genericPhrase,
+  parseVector,
+  periodLabel,
+  scalarName,
+  type Series,
+} from '../lib/statcan'
 
 const MONTHS: string[] = []
 for (let m = LATEST_MONTH; m >= FIRST_MONTH; m = shiftMonth(m, 1)) MONTHS.push(m)
@@ -70,10 +78,12 @@ type Live =
   | { state: 'ok'; value: string; release: string; same: boolean }
 
 function useLive(vector: string | null, month: string | null, pinned: number | null) {
-  const [live, setLive] = useState<Live | null>(null)
+  const key = `${vector} ${month} ${pinned}`
+  const [reply, setReply] = useState<{ key: string; live: Live } | null>(null)
   useEffect(() => {
-    if (!vector || !month || pinned === null) return setLive(null)
+    if (!vector || !month || pinned === null) return setReply(null)
     const ctl = new AbortController()
+    const setLive = (live: Live) => setReply({ key, live })
     setLive({ state: 'loading' })
     fetchSeries(Number(vector.slice(1)), 40, ctl.signal)
       .then((s) => {
@@ -91,8 +101,8 @@ function useLive(vector: string | null, month: string | null, pinned: number | n
         if (e.name !== 'AbortError') setLive({ state: 'error', message: e.message })
       })
     return () => ctl.abort()
-  }, [vector, month, pinned])
-  return live
+  }, [key, vector, month, pinned])
+  return reply?.key === key ? reply.live : null // never another question's reply
 }
 
 function Retail() {
@@ -105,6 +115,11 @@ function Retail() {
   const gap = checked && !('error' in checked) ? checked.gap : null
   const row = done ? findRow(done.geo, done.sales, done.adjustment, done.month) : undefined
   const live = useLive(result ? row!.vector : null, done?.month ?? null, row?.value ?? null)
+  // The verdict comes from the saved table. When the live reply shows a revision, say so in the verdict itself.
+  const revision =
+    live?.state === 'ok' && !live.same && row && parsed && !('error' in parsed)
+      ? { fit: fitsRevision(parsed.value, parsed.tolerance, row.value, live.value), today: live.value }
+      : null
 
   useEffect(() => {
     if (!result || !done || !parsed || 'error' in parsed) return
@@ -230,13 +245,26 @@ function Retail() {
               .
             </p>
             <p
-              className={`verdict-line v-${unsettled(result) ? 'unx' : result.chip === 'match' ? 'ok' : result.chip === 'unexplained' || result.chip === 'rounded publication' ? 'unx' : 'miss'}`}
+              className={`verdict-line v-${revision?.fit === 'today' ? 'ok' : revision?.fit === 'saved' ? 'miss' : unsettled(result) ? 'unx' : result.chip === 'match' ? 'ok' : result.chip === 'unexplained' || result.chip === 'rounded publication' ? 'unx' : 'miss'}`}
             >
-              <strong>{unsettled(result) ? 'not settled' : result.chip}</strong> {gap ?? result.sentence}
+              {revision?.fit ? (
+                <>
+                  <strong>{revision.fit === 'today' ? "today's figure" : 'since revised'}</strong> Statistics Canada now
+                  publishes {grouped(revision.today)} thousand. Your number fits{' '}
+                  {revision.fit === 'today' ? 'that' : `the ${PINNED_RELEASE} table, not that`}.
+                </>
+              ) : (
+                <>
+                  <strong>{unsettled(result) ? 'not settled' : result.chip}</strong>{' '}
+                  {revision && `Against the ${PINNED_RELEASE} table, since revised: `}
+                  {gap ?? result.sentence}
+                </>
+              )}
             </p>
             <details>
               <summary>Compare possible causes</summary>
-              {gap && <p>{result.sentence}</p>}
+              {revision?.fit && <p>Against the {PINNED_RELEASE} table:</p>}
+              {(gap || revision?.fit) && <p>{result.sentence}</p>}
               <Causes
                 rows={result.candidates}
                 winner={unsettled(result) ? null : result.explained_by}
